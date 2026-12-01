@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>잘넷 쿠팡 로켓배송 납품자료 자동 변환기 v5.9</title>
+  <title>잘넷 쿠팡 로켓배송 납품자료 자동 변환기 v6.0</title>
   <!-- SheetJS (xlsx-js-style) for Excel processing -->
   <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
   <style>
@@ -287,7 +287,7 @@
         <h1>📦 잘넷 쿠팡 로켓배송 납품자료 자동 변환기</h1>
         <button type="button" class="v5-badge-btn" onclick="openVersionNotesModal()" title="클릭하여 업데이트 내역 확인">
           <span class="v5-badge-dot"></span>
-          <span>V5.9</span>
+          <span>V6.0</span>
         </button>
       </div>
       <div class="header-actions">
@@ -811,12 +811,12 @@
   <div class="modal-backdrop" id="versionNotesModal" onclick="if(event.target===this) closeVersionNotesModal()">
     <div class="version-modal-card">
       <div class="version-modal-header">
-        <h3>✨ 잘넷 쿠팡 납품자료 자동 변환기 V5.9 업데이트 내역</h3>
+        <h3>✨ 잘넷 쿠팡 납품자료 자동 변환기 V6.0 업데이트 내역</h3>
         <button type="button" class="popup-close-hint" style="border:none; color:#fff;" onclick="closeVersionNotesModal()">닫기 ✕</button>
       </div>
       <div class="version-modal-body">
         <div class="update-note-item green">
-          <div class="u-title">🏭 [신규 반영] 잘넷·벤타코리아 이중 재고 연동 및 출고완료 재고 기준 처리</div>
+          <div class="u-title">🏭 [V6.0 신규] 잘넷·벤타코리아 이중 재고 연동 및 출고완료 재고 기준 처리</div>
           <div class="u-desc">1) <b>벤타잘넷재고현황</b> 엑셀 업로드 시 납품 리스트(마스터)에 등록된 품목코드만 선별하여 <b>잘넷 가용재고</b>와 <b>벤타 재고</b> 수량을 각각 반영합니다.<br/>2) <b>[업로드 시 현재 발주 출고완료 처리]</b> 옵션이 체크된 상태에서 최신 재고를 업로드하면 화면에 남아 있던 직전 발주건은 이미 출고 완료된 건으로 처리되어 불필요한 매입·부족 경보가 표시되지 않으며, 새 발주 LIST 업로드 시 자동으로 재대조됩니다.</div>
         </div>
         <div class="update-note-item green">
@@ -913,7 +913,7 @@
       </div>
     </div>
   </div>
-  <script id="embeddedStateData" type="application/json">{"version":"5.9","savedAt":0,"masterItems":[],"inventoryItems":[],"dateLedgerRecords":[],"logisticsInfoRecords":[],"centerItemRemarks":{},"productRemarks":{},"currentSession":null}</script>
+  <script id="embeddedStateData" type="application/json">{"version":"6.0","savedAt":0,"masterItems":[],"inventoryItems":[],"dateLedgerRecords":[],"logisticsInfoRecords":[],"centerItemRemarks":{},"productRemarks":{},"currentSession":null}</script>
   <script>
  let masterItems = [];
  let inventoryItems = [];
@@ -1292,7 +1292,7 @@
  }
  function buildCurrentStatePayload() {
  return {
-  version: "5.9",
+  version: "6.0",
   savedAt: Date.now(),
   referenceLastModifiedDate: referenceLastModifiedDate || formatLocalTodayYmd(),
   exportedAt: new Date().toISOString(),
@@ -1348,7 +1348,7 @@
  const a = document.createElement('a');
  const refDay = referenceLastModifiedDate || formatLocalTodayYmd();
  a.href = url;
- a.download = `잘넷_쿠팡납품변환기_v5.9_이어하기_${refDay}.html`;
+ a.download = `잘넷_쿠팡납품변환기_v6.0_이어하기_${refDay}.html`;
  document.body.appendChild(a);
  a.click();
  document.body.removeChild(a);
