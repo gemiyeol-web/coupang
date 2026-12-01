@@ -920,6 +920,13 @@
  let logisticsInfoRecords = [];
  let currentOrderDeductionByCode = {};
  let isCurrentOrderStockSettled = false;
+ let settledOrderSignatures = (() => {
+  try {
+   const parsed = JSON.parse(safeGetStorage('jalnet_coupang_settled_orders_v1') || '[]');
+   if (Array.isArray(parsed)) return parsed.filter(x => typeof x === 'string');
+  } catch (e) {}
+  return [];
+ })();
  let highlightedMasterSku = null;
    let lastDeductedSignature = null;
    let deductedOrderSignatures = (() => {
@@ -1279,8 +1286,54 @@
  });
  if (updated) { safeSetStorage('jalnet_coupang_date_records_v1', JSON.stringify(dateLedgerRecords)); }
  }
+ function saveSettledOrderSignatures() {
+  settledOrderSignatures = Array.from(new Set((settledOrderSignatures || []).filter(x => typeof x === 'string' && x))).slice(-500);
+  safeSetStorage('jalnet_coupang_settled_orders_v1', JSON.stringify(settledOrderSignatures));
+ }
+ function computeOrderRowsSignature(rows) {
+  if (!Array.isArray(rows) || rows.length === 0) return '';
+  const fallbackDate = (document.getElementById('defaultDateInput') && document.getElementById('defaultDateInput').value) || formatLocalTodayYmd();
+  const aggMap = {};
+  rows.forEach(row => {
+   const confirmedQty = Number(row['확정수량'] || 0);
+   const center = String(row['물류센터'] || '').trim();
+   const skuId = String(row['SKU 번호'] || row['SKU ID'] || '').trim();
+   const skuName = String(row['SKU 이름'] || row['상품명'] || '').trim();
+   if (confirmedQty <= 0 || !center || !skuName) return;
+   const dStr = extractRowDate(row, row.__resolvedDate || fallbackDate);
+   const mItem = findMasterItem(skuId, skuName);
+   const canonicalName = mItem ? String(mItem.name || '').trim() : skuName;
+   const key = `${dStr}|${center}|${canonicalName}`;
+   aggMap[key] = (aggMap[key] || 0) + confirmedQty;
+  });
+  const entries = Object.entries(aggMap)
+   .filter(([, q]) => q > 0)
+   .sort((a, b) => a[0].localeCompare(b[0]))
+   .map(([k, q]) => `${k}=${q}`);
+  return entries.length > 0 ? entries.join(';') : '';
+ }
+ function markOrderRowsSettled(rows, settled = true) {
+  const sig = computeOrderRowsSignature(rows);
+  if (!sig) return;
+  if (settled) {
+   if (!settledOrderSignatures.includes(sig)) {
+    settledOrderSignatures.push(sig);
+   }
+  } else {
+   settledOrderSignatures = settledOrderSignatures.filter(x => x !== sig);
+  }
+  saveSettledOrderSignatures();
+ }
+ function isOrderRowsSettled(rows) {
+  const sig = computeOrderRowsSignature(rows);
+  if (!sig) return false;
+  return settledOrderSignatures.includes(sig);
+ }
  function toggleCurrentOrderStockSettled(nextVal) {
   isCurrentOrderStockSettled = (typeof nextVal === 'boolean') ? nextVal : !isCurrentOrderStockSettled;
+  if (Array.isArray(uploadedListRows) && uploadedListRows.length > 0) {
+   markOrderRowsSettled(uploadedListRows, isCurrentOrderStockSettled);
+  }
   if (listWb || uploadedListRows.length > 0) {
    processFiles({ skipLedgerUpsert: true });
   } else {
@@ -1305,6 +1358,7 @@
   centerActualBoxOverrides: centerActualBoxOverrides || {},
   poHistoryByDate: poHistoryByDate || {},
    deductedOrderSignatures: deductedOrderSignatures || [],
+   settledOrderSignatures: settledOrderSignatures || [],
   currentSession: {
   uploadedListRows: uploadedListRows || [],
   uploadedListFileNames: uploadedListFileNames || [],
@@ -1413,6 +1467,10 @@
    safeSetStorage('jalnet_coupang_deduction_history_v1', JSON.stringify(deductedOrderSignatures));
    lastDeductedSignature = null;
   }
+  if (Array.isArray(parsed.settledOrderSignatures)) {
+   settledOrderSignatures = Array.from(new Set([...settledOrderSignatures, ...parsed.settledOrderSignatures.filter(x => typeof x === 'string')])).slice(-500);
+   saveSettledOrderSignatures();
+  }
  if (parsed.currentSession && typeof parsed.currentSession === 'object') {
   const sess = parsed.currentSession;
   if (sess.options) {
@@ -1431,7 +1489,10 @@
   backfillDateLedgerPoFromHistory();
   uploadedListFileNames = Array.isArray(sess.uploadedListFileNames) ? sess.uploadedListFileNames : ['이전_작업_데이터'];
   activeLoadedLedgerDate = sess.activeLoadedLedgerDate || null;
-  isCurrentOrderStockSettled = Boolean(sess.isCurrentOrderStockSettled);
+  isCurrentOrderStockSettled = Boolean(sess.isCurrentOrderStockSettled) || isOrderRowsSettled(uploadedListRows);
+  if (isCurrentOrderStockSettled) {
+   markOrderRowsSettled(uploadedListRows, true);
+  }
   const dropEl = document.getElementById('dropList');
   const statusEl = document.getElementById('statusList');
   if (dropEl && statusEl) {
@@ -3099,6 +3160,7 @@ function switchTab(tabId, btnEl) {
  const hasLoadedOrder = Boolean(listWb || uploadedListRows.length > 0);
  if (markCurrentSettled && hasLoadedOrder) {
   isCurrentOrderStockSettled = true;
+  markOrderRowsSettled(uploadedListRows, true);
  }
  if (hasLoadedOrder) {
   processFiles({ skipLedgerUpsert: true });
@@ -3237,6 +3299,10 @@ function switchTab(tabId, btnEl) {
  showToast(`✏️ [${cleanName}] 품목 수정 화면으로 이동했습니다. (검색창 ✕ 버튼으로 즉시 해제 가능)`);
  }
  function deductCurrentOrderFromInventory() {
+  if (isCurrentOrderStockSettled) {
+  showToast('⛔ 현재 발주건은 이미 [출고완료(재고반영됨)] 상태입니다. 추가로 차감하려면 실행 탭에서 [다시 재고 대조하기]를 먼저 눌러주세요.');
+  return;
+ }
   const codes = Object.keys(currentOrderDeductionByCode || {});
  if (codes.length === 0) {
   showToast('⚠️ 차감할 발주 매핑 내역이 없습니다. 먼저 [자동 변환기 실행] 탭에서 발주 LIST를 매핑해 주세요.');
@@ -3271,6 +3337,8 @@ function switchTab(tabId, btnEl) {
    lastDeductedSignature = sig;
     deductedOrderSignatures = [...deductedOrderSignatures.filter(x => x !== sig), sig].slice(-1000);
     safeSetStorage('jalnet_coupang_deduction_history_v1', JSON.stringify(deductedOrderSignatures));
+   isCurrentOrderStockSettled = true;
+   markOrderRowsSettled(uploadedListRows, true);
    lastInventoryDeductionUndo = before;
   saveInventoryItems();
   processFiles({ skipLedgerUpsert: true });
@@ -3426,7 +3494,8 @@ function switchTab(tabId, btnEl) {
   const ventaAvail = inv ? getEffectiveVentaStock(inv) : 0;
   const combinedAvail = avail + ventaAvail;
   const deductGroup = (!slotIgnored && codeUpper) ? currentOrderDeductionByCode[codeUpper] : null;
-  const reqCeil = deductGroup ? (deductGroup.reqQtyCeil || 0) : 0;
+  const rawReqCeil = deductGroup ? (deductGroup.reqQtyCeil || 0) : 0;
+  const reqCeil = isCurrentOrderStockSettled ? 0 : rawReqCeil;
   const remain = avail - reqCeil;
   const isVentaPurchase = Boolean(!slotIgnored && hasInv && reqCeil > 0 && remain < 0 && combinedAvail >= reqCeil);
   const purchaseNeed = isVentaPurchase ? (reqCeil - avail) : 0;
@@ -4387,7 +4456,7 @@ function switchTab(tabId, btnEl) {
    uploadedListRows = mergedRows;
    uploadedListFileNames = results.map(x => x.file.name);
    activeLoadedLedgerDate = null;
-   isCurrentOrderStockSettled = false;
+   isCurrentOrderStockSettled = isOrderRowsSettled(mergedRows);
    lastInventoryDeductionUndo = null;
    const undoButton = document.getElementById('btnUndoInventoryDeduction');
    if (undoButton) undoButton.disabled = true;
@@ -5033,7 +5102,7 @@ function switchTab(tabId, btnEl) {
  uploadedListRows = syntheticRows;
  uploadedListFileNames = [`${rec.date}_실적장부복원`];
  activeLoadedLedgerDate = rec.date;
- isCurrentOrderStockSettled = false;
+ isCurrentOrderStockSettled = isOrderRowsSettled(syntheticRows);
  document.getElementById('defaultDateInput').value = rec.date;
  const m = rec.date.match(/(\d{4})-(\d{2})-(\d{2})/);
  if (m) { document.getElementById('sheetNameInput').value = m[2] + m[3]; }
@@ -5764,9 +5833,6 @@ function switchTab(tabId, btnEl) {
   });
   if (!anyLinkedCode) { unlinkedSkuCount++; }
  });
- if (isCurrentOrderStockSettled) {
-  currentOrderDeductionByCode = {};
- }
  const shortageSummaryList = [];
  const ventaPurchaseSummaryList = [];
  let matchedCodeCount = 0;
@@ -5781,10 +5847,10 @@ function switchTab(tabId, btnEl) {
   group.ventaStock = ventaAvail;
   group.combinedStock = combinedAvail;
   group.remainStock = remain;
-  group.isVentaPurchase = (remain < 0 && combinedAvail >= group.reqQtyCeil);
+  group.isVentaPurchase = (!isCurrentOrderStockSettled && remain < 0 && combinedAvail >= group.reqQtyCeil);
   group.purchaseNeedQty = group.isVentaPurchase ? (group.reqQtyCeil - avail) : 0;
   group.ventaRemainStock = group.isVentaPurchase ? (ventaAvail - group.purchaseNeedQty) : ventaAvail;
-  group.isShortage = (combinedAvail < group.reqQtyCeil);
+  group.isShortage = (!isCurrentOrderStockSettled && combinedAvail < group.reqQtyCeil);
   group.totalShortQty = group.isShortage ? (group.reqQtyCeil - combinedAvail) : 0;
   if (group.isShortage) {
    shortageSummaryList.push(group);
@@ -5833,7 +5899,7 @@ function switchTab(tabId, btnEl) {
    const inv = comp.invItem;
    const avail = inv ? getEffectiveAvailStock(inv) : '';
    const ventaAvail = inv ? getEffectiveVentaStock(inv) : '';
-   const totalCodeReq = isCurrentOrderStockSettled ? 0 : (grp ? grp.reqQtyCeil : comp.reqStockCeil);
+   const totalCodeReq = grp ? grp.reqQtyCeil : comp.reqStockCeil;
    const remain = inv ? (avail - totalCodeReq) : '';
    const combinedAvail = inv ? (avail + ventaAvail) : 0;
    const isVentaPur = Boolean(!isCurrentOrderStockSettled && inv && totalCodeReq > 0 && remain < 0 && combinedAvail >= totalCodeReq);
@@ -5849,12 +5915,12 @@ function switchTab(tabId, btnEl) {
    '매칭 품목코드': comp.itemCode || '미연결',
    '창고 품명': inv ? inv.itemName : '미연결',
    '쿠팡 발주수량': item.rowQty,
-   '실제 재고차감 수량(개)': isCurrentOrderStockSettled ? 0 : comp.reqStockCeil,
+   '실제 재고차감 수량(개)': comp.reqStockCeil,
    '납품가(VAT포함)': splitUnitPrice,
    '매출(VAT포함)': splitSalesVat,
    '세트배수(×)': comp.stockMult,
    '재고포장단위(÷)': comp.stockDiv,
-   '개별 재고차감수량': isCurrentOrderStockSettled ? 0 : comp.reqStockCeil,
+   '개별 재고차감수량': comp.reqStockCeil,
    '동일품목코드 합산차감': totalCodeReq,
    '창고 장부재고': inv ? inv.stock : '',
    '잘넷 가용재고': avail,
@@ -6277,9 +6343,9 @@ function switchTab(tabId, btnEl) {
   const ventaStock = inv ? getEffectiveVentaStock(inv) : 0;
   const combinedStock = availStock + ventaStock;
   const remainStock = inv ? (availStock - totalCodeReq) : 0;
-  const isVentaPurchase = Boolean(!slotIgnored && inv && totalCodeReq > 0 && remainStock < 0 && combinedStock >= totalCodeReq);
+  const isVentaPurchase = Boolean(!isCurrentOrderStockSettled && !slotIgnored && inv && totalCodeReq > 0 && remainStock < 0 && combinedStock >= totalCodeReq);
   const purchaseNeedQty = isVentaPurchase ? (totalCodeReq - availStock) : 0;
-  const isShortage = Boolean(!slotIgnored && inv && totalCodeReq > 0 && combinedStock < totalCodeReq);
+  const isShortage = Boolean(!isCurrentOrderStockSettled && !slotIgnored && inv && totalCodeReq > 0 && combinedStock < totalCodeReq);
   const totalShortQty = isShortage ? (totalCodeReq - combinedStock) : 0;
   const exactStr = slotIgnored
    ? '재고관리 제외'
@@ -6323,7 +6389,9 @@ function switchTab(tabId, btnEl) {
    let availAndRemainHtml = `<span style="color:var(--warning); font-weight:700;">재고 미등록</span>`;
    if (c.inv) {
     const ventaTag = c.ventaStock > 0 ? ` · 벤타 <b>${formatNum(c.ventaStock)}개</b>` : '';
-    if (c.isShortage) {
+    if (isCurrentOrderStockSettled) {
+     availAndRemainHtml = `잘넷 <b>${formatNum(c.availStock)}개</b>${ventaTag} · <b style="color:var(--success);">출고완료(반영됨)</b>`;
+    } else if (c.isShortage) {
      availAndRemainHtml = `잘넷 <b>${formatNum(c.availStock)}개</b>${ventaTag} → <b style="color:var(--danger);">총 부족 ${formatNum(c.totalShortQty)}개</b>`;
     } else if (c.isVentaPurchase) {
      availAndRemainHtml = `잘넷 <b>${formatNum(c.availStock)}개</b>${ventaTag} → <b style="color:#b45309;">🟡 벤타 매입 ${formatNum(c.purchaseNeedQty)}개 필요</b>`;
@@ -6380,11 +6448,13 @@ function switchTab(tabId, btnEl) {
    const compProdName = (c.inv && c.inv.itemName)
    ? c.inv.itemName
    : (c.internalName || (c.slotNum === 1 ? item.name : `${item.name} (세트구성 ${c.slotNum})`));
-   const statusDesc = c.isShortage
-    ? `→ 합산 부족 <b style="color:var(--danger);">${formatNum(c.totalShortQty)}개</b>`
-    : (c.isVentaPurchase
-     ? `→ <b style="color:#b45309;">🟡 벤타 매입 ${formatNum(c.purchaseNeedQty)}개 필요</b>`
-     : `→ 출고후 잘넷 잔여 <b style="color:var(--success);">${formatNum(c.remainStock)}개</b>`);
+   const statusDesc = isCurrentOrderStockSettled
+    ? `→ <b style="color:var(--success);">출고완료 (최신 재고에 이미 반영됨)</b>`
+    : (c.isShortage
+     ? `→ 합산 부족 <b style="color:var(--danger);">${formatNum(c.totalShortQty)}개</b>`
+     : (c.isVentaPurchase
+      ? `→ <b style="color:#b45309;">🟡 벤타 매입 ${formatNum(c.purchaseNeedQty)}개 필요</b>`
+      : `→ 출고후 잘넷 잔여 <b style="color:var(--success);">${formatNum(c.remainStock)}개</b>`));
    return `
    <div style="${cIdx > 0 ? 'margin-top:6px; padding-top:6px; border-top:1px dashed #cbd5e1;' : ''}">
     <div><b>📐 ${item.isBundle ? `[No.${cIdx + 1} · 세트 코드${c.slotNum}] ` : ''}재고환산 공식 (${escapeHtml(compProdName)}):</b> 쿠팡 발주수량 <b>${formatNum(item.rowQty)}개</b> × 세트배수 <b>${c.stockMult}</b> ÷ 포장단위 <b>${c.stockDiv}</b> = <b style="color:${c.slotNum === 1 ? 'var(--accent)' : 'var(--purple)'};">${c.exactStr}</b></div>
@@ -6479,16 +6549,14 @@ function switchTab(tabId, btnEl) {
   const getTagCls = (slotNum) => slotNum === 1 ? 'primary' : (slotNum === 2 ? 'secondary' : 'tertiary');
   const deductCellContent = item.noStockManage
   ? `<span style="color:var(--muted); font-size:12px;" title="${escapeHtml(formulaText)}">- (관리안함)</span>`
-  : (isCurrentOrderStockSettled
-   ? `<span style="color:var(--muted); font-size:12px;">- (출고완료)</span>`
-   : (item.isBundle
+  : (item.isBundle
    ? `<div class="bundle-stack" style="align-items:flex-end;" title="${escapeHtml(formulaText)}">
     ${compDetails.map(c => c.slotIgnored
      ? `<span class="stock-hover-target"><span class="bundle-tag ${getTagCls(c.slotNum)}">${c.slotNum}</span> <span style="font-size:11.5px; color:var(--muted);">- (관리안함)</span></span>`
      : `<span class="stock-hover-target"><span class="bundle-tag ${getTagCls(c.slotNum)}">${c.slotNum}</span> <b style="color:${c.isShortage ? 'var(--danger)' : (c.slotNum === 1 ? 'var(--primary)' : 'var(--purple)')};">${formatNum(c.reqStockCeil)}개</b></span>`
     ).join('')}
     </div>`
-   : `<span class="stock-hover-target" title="${escapeHtml(formulaText)}"><b style="color:${isShortage ? 'var(--danger)' : 'var(--primary)'}; font-size:13.5px;">${formatNum(compDetails[0].reqStockCeil)}개</b></span>`));
+   : `<span class="stock-hover-target" title="${escapeHtml(formulaText)}"><b style="color:${isShortage ? 'var(--danger)' : 'var(--primary)'}; font-size:13.5px;">${formatNum(compDetails[0].reqStockCeil)}개</b></span>`);
   const blockedProdPill = hasBlockedViolation
   ? `<div style="margin-top:3px;"><span class="blocked-center-pill">🚫 출고불가 센터 발주 포함: ${escapeHtml(item.violatedCenters.join(', '))}</span></div>`
   : (item.blockedList && item.blockedList.length > 0
