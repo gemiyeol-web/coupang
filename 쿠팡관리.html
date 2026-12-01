@@ -1325,9 +1325,24 @@
   saveSettledOrderSignatures();
  }
  function isOrderRowsSettled(rows) {
+  if (!Array.isArray(rows) || rows.length === 0) return false;
   const sig = computeOrderRowsSignature(rows);
-  if (!sig) return false;
-  return settledOrderSignatures.includes(sig);
+  if (sig && settledOrderSignatures.includes(sig)) return true;
+  const todayStr = formatLocalTodayYmd();
+  let hasAnyDatedRow = false;
+  let allPastOrToday = true;
+  rows.forEach(row => {
+   const confirmedQty = Number(row['확정수량'] || 0);
+   if (confirmedQty <= 0) return;
+   const dStr = extractRowDate(row, row.__resolvedDate || '');
+   if (dStr && /^\d{4}-\d{2}-\d{2}$/.test(dStr)) {
+    hasAnyDatedRow = true;
+    if (dStr > todayStr) {
+     allPastOrToday = false;
+    }
+   }
+  });
+  return Boolean(hasAnyDatedRow && allPastOrToday);
  }
  function toggleCurrentOrderStockSettled(nextVal) {
   isCurrentOrderStockSettled = (typeof nextVal === 'boolean') ? nextVal : !isCurrentOrderStockSettled;
@@ -5102,7 +5117,12 @@ function switchTab(tabId, btnEl) {
  uploadedListRows = syntheticRows;
  uploadedListFileNames = [`${rec.date}_실적장부복원`];
  activeLoadedLedgerDate = rec.date;
- isCurrentOrderStockSettled = isOrderRowsSettled(syntheticRows);
+ const todayStr = formatLocalTodayYmd();
+ const isPastOrTodayLedger = Boolean(rec.date && rec.date <= todayStr);
+ isCurrentOrderStockSettled = isPastOrTodayLedger || isOrderRowsSettled(syntheticRows);
+ if (isCurrentOrderStockSettled) {
+  markOrderRowsSettled(syntheticRows, true);
+ }
  document.getElementById('defaultDateInput').value = rec.date;
  const m = rec.date.match(/(\d{4})-(\d{2})-(\d{2})/);
  if (m) { document.getElementById('sheetNameInput').value = m[2] + m[3]; }
@@ -5992,9 +6012,9 @@ function switchTab(tabId, btnEl) {
    ${modeLabel} <b>✅ 정합성 검증 완료 (100% 일치):</b> 확정수량 <b>${formatNum(totalListConfirmed)}개</b> · 물류센터 <b>${listActiveCenters.length}곳</b> (${listActiveCenters.join(', ')})
   </div>
   <div style="display:flex; gap:6px; flex-wrap:wrap;">
-   ${isCurrentOrderStockSettled
-    ? `<button type="button" class="btn-outline btn-sm" style="border-color:#0284c7; color:#0369a1;" onclick="toggleCurrentOrderStockSettled(false)">🔄 다시 재고 대조하기</button>`
-    : `<button type="button" class="btn-outline btn-sm" style="border-color:#16a34a; color:#15803d;" onclick="toggleCurrentOrderStockSettled(true)" title="이미 출고가 완료되어 최신 재고 엑셀에 반영된 발주건이라면 클릭하여 재고 대조를 제외합니다.">✅ 이미 출고완료된 발주라면 제외</button>`}
+   ${!isCurrentOrderStockSettled
+    ? `<button type="button" class="btn-outline btn-sm" style="border-color:#16a34a; color:#15803d;" onclick="toggleCurrentOrderStockSettled(true)" title="이미 출고가 완료되어 최신 재고 엑셀에 반영된 발주건이라면 클릭하여 재고 대조를 제외합니다.">✅ 이미 출고완료된 발주라면 제외</button>`
+    : ''}
    <button type="button" class="btn-outline btn-sm" onclick="switchTab('masterTab', document.querySelectorAll('.tab-btn')[2])">🛠️ 마스터·재고 통합 관리</button>
    <button type="button" class="btn-outline btn-sm" onclick="switchTab('dateSummaryTab', document.querySelectorAll('.tab-btn')[1])">📅 연/월/일별 누적 소계</button>
   </div>
@@ -6030,7 +6050,7 @@ function switchTab(tabId, btnEl) {
  if (isCurrentOrderStockSettled) {
   alertHtml += `<div class="alert-box alert-ok" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; background:#f0f9ff; border-color:#bae6fd; color:#0c4a6e;">
   <div>
-   <b>📦 출고완료 발주건 안내:</b> 최신 재고 엑셀 업로드 기준 현재 화면의 발주건은 <b>이미 출고(납품) 완료된 건</b>으로 처리되어 재고 대조 및 벤타 매입 안내에서 제외되었습니다. (새 발주 LIST 업로드 시 자동 해제)
+   <b>📦 출고완료 발주건 안내:</b> 과거·당일 출고기록 또는 최신 재고 반영 기준에 따라 현재 발주건은 <b>이미 출고(납품) 완료된 건</b>으로 처리되어 재고 변동 및 매입 안내에서 제외되었습니다.
   </div>
   <button type="button" class="btn-outline btn-sm" style="border-color:#0284c7; color:#0369a1;" onclick="toggleCurrentOrderStockSettled(false)">🔄 다시 재고 대조하기</button>
   </div>`;
