@@ -553,12 +553,12 @@
           </div>
           <div class="filter-group">
             <label>연도:
-              <select id="tabYearFilter" onchange="renderAllDateTables()">
+              <select id="tabYearFilter" onchange="onManualDateFilterChange()">
                 <option value="ALL">전체 연도</option>
               </select>
             </label>
             <label>월:
-              <select id="tabMonthFilter" onchange="renderAllDateTables()">
+              <select id="tabMonthFilter" onchange="onManualDateFilterChange()">
                 <option value="ALL">전체 월</option>
                 <option value="01">1월</option><option value="02">2월</option><option value="03">3월</option>
                 <option value="04">4월</option><option value="05">5월</option><option value="06">6월</option>
@@ -567,8 +567,8 @@
               </select>
             </label>
             <label>기간:
-              <input type="date" id="tabStartDate" onchange="renderAllDateTables()" /> ~
-              <input type="date" id="tabEndDate" onchange="renderAllDateTables()" />
+              <input type="date" id="tabStartDate" onchange="onManualDateFilterChange()" /> ~
+              <input type="date" id="tabEndDate" onchange="onManualDateFilterChange()" />
             </label>
             <button class="btn-outline btn-sm" onclick="resetDateFilters()">필터 초기화</button>
           </div>
@@ -1327,22 +1327,7 @@
  function isOrderRowsSettled(rows) {
   if (!Array.isArray(rows) || rows.length === 0) return false;
   const sig = computeOrderRowsSignature(rows);
-  if (sig && settledOrderSignatures.includes(sig)) return true;
-  const todayStr = formatLocalTodayYmd();
-  let hasAnyDatedRow = false;
-  let allPastOrToday = true;
-  rows.forEach(row => {
-   const confirmedQty = Number(row['확정수량'] || 0);
-   if (confirmedQty <= 0) return;
-   const dStr = extractRowDate(row, row.__resolvedDate || '');
-   if (dStr && /^\d{4}-\d{2}-\d{2}$/.test(dStr)) {
-    hasAnyDatedRow = true;
-    if (dStr > todayStr) {
-     allPastOrToday = false;
-    }
-   }
-  });
-  return Boolean(hasAnyDatedRow && allPastOrToday);
+  return Boolean(sig && settledOrderSignatures.includes(sig));
  }
  function toggleCurrentOrderStockSettled(nextVal) {
   isCurrentOrderStockSettled = (typeof nextVal === 'boolean') ? nextVal : !isCurrentOrderStockSettled;
@@ -1520,6 +1505,11 @@
   checkReady();
   processFiles({ skipLedgerUpsert: true });
   }
+ }
+ if (parsed.referenceLastModifiedDate) {
+  referenceLastModifiedDate = String(parsed.referenceLastModifiedDate).trim();
+  safeSetStorage('jalnet_coupang_ref_date_v51', referenceLastModifiedDate);
+  syncHeaderRefDateUI();
  }
  updateMasterStatusUI();
  updateInventoryStatusUI();
@@ -3085,23 +3075,29 @@ function switchTab(tabId, btnEl) {
   let autoEnabledCount = 0;
   masterItems.forEach(m => {
   normalizeMasterBundleData(m);
+  let slotTurnedOn = false;
   const matchedInv1 = findInventoryItem(m.itemCode, m.internalName, m.name);
   if (matchedInv1) {
    if (!m.itemCode) m.itemCode = matchedInv1.itemCode;
    if (!m.internalName && matchedInv1.itemName) m.internalName = matchedInv1.itemName;
+   if (m.noStockManageSlot1 && !isComponentStockLocked(m, 1, m.itemCode)) {
+   m.noStockManageSlot1 = false;
+   slotTurnedOn = true;
+   }
   }
-  let anyExtraMatched = false;
-  m.bundleExtras.forEach(ex => {
+  m.bundleExtras.forEach((ex, eIdx) => {
    const matchedEx = findInventoryItem(ex.itemCode, ex.internalName, "");
    if (matchedEx) {
-   anyExtraMatched = true;
    if (!ex.itemCode) ex.itemCode = matchedEx.itemCode;
    if (!ex.internalName && matchedEx.itemName) ex.internalName = matchedEx.itemName;
+   if (ex.noStockManage && !isComponentStockLocked(m, eIdx + 2, ex.itemCode)) {
+    ex.noStockManage = false;
+    slotTurnedOn = true;
+   }
    }
   });
   normalizeMasterBundleData(m);
-  if (!m.noStockManageSlot1 && !m.stockLocked && (matchedInv1 || anyExtraMatched) && m.noStockManage) {
-   m.noStockManage = false;
+  if (slotTurnedOn) {
    autoEnabledCount++;
   }
   });
@@ -3130,11 +3126,20 @@ function switchTab(tabId, btnEl) {
  const file = e.target.files && e.target.files[0];
  if (!file) return;
  const reader = new FileReader();
- reader.onload = function(evt) {
-  const data = new Uint8Array(evt.target.result);
-  const wb = XLSX.read(data, { type: 'array' });
-  parseInventorySheet(wb, file.name);
+ reader.onerror = function() {
+  showToast('⚠️ 재고 엑셀 파일을 읽지 못했습니다.');
   e.target.value = '';
+ };
+ reader.onload = function(evt) {
+  try {
+   const data = new Uint8Array(evt.target.result);
+   const wb = XLSX.read(data, { type: 'array' });
+   parseInventorySheet(wb, file.name);
+  } catch (err) {
+   showToast('⚠️ 재고 엑셀 형식을 처리하지 못했습니다. 파일을 확인해 주세요.');
+  } finally {
+   e.target.value = '';
+  }
  };
  reader.readAsArrayBuffer(file);
  }
@@ -3264,6 +3269,10 @@ function switchTab(tabId, btnEl) {
  showToast(`✏️ [${cleanName}] 품목 수정 화면으로 이동했습니다. (검색창 ✕ 버튼으로 즉시 해제 가능)`);
  }
  function deductCurrentOrderFromInventory() {
+  if (isCurrentOrderStockSettled) {
+   showToast('⛔ 현재 발주건은 이미 출고완료(재고 반영됨) 상태입니다. 중복 차감은 차단했습니다.');
+   return;
+  }
   const codes = Object.keys(currentOrderDeductionByCode || {});
  if (codes.length === 0) {
   showToast('⚠️ 차감할 발주 매핑 내역이 없습니다. 먼저 [자동 변환기 실행] 탭에서 발주 LIST를 매핑해 주세요.');
@@ -3299,6 +3308,8 @@ function switchTab(tabId, btnEl) {
     deductedOrderSignatures = [...deductedOrderSignatures.filter(x => x !== sig), sig].slice(-1000);
     safeSetStorage('jalnet_coupang_deduction_history_v1', JSON.stringify(deductedOrderSignatures));
    lastInventoryDeductionUndo = before;
+  isCurrentOrderStockSettled = true;
+  markOrderRowsSettled(uploadedListRows, true);
   saveInventoryItems();
   processFiles({ skipLedgerUpsert: true });
   renderMasterTable();
@@ -3322,6 +3333,8 @@ function switchTab(tabId, btnEl) {
     lastDeductedSignature = null;
     deductedOrderSignatures = deductedOrderSignatures.filter(x => x !== undoneSignature);
     safeSetStorage('jalnet_coupang_deduction_history_v1', JSON.stringify(deductedOrderSignatures));
+   isCurrentOrderStockSettled = false;
+   markOrderRowsSettled(uploadedListRows, false);
    saveInventoryItems();
    if (listWb || uploadedListRows.length > 0) processFiles({ skipLedgerUpsert: true });
    renderMasterTable();
@@ -3600,12 +3613,12 @@ function switchTab(tabId, btnEl) {
    ${blockedSlotsHtml}
   </div>
   `;
-  const jsSafeItemName = String(item.name || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
-  const jsSafeItemSku = String(item.skuId || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+  const jsSafeItemName = jsArg(item.name);
+  const jsSafeItemSku = jsArg(item.skuId);
   const remarkCellHtml = `
   <input type="text" class="inline-input-remark" placeholder="비고 입력..." value="${escapeHtml(prodRemark)}"
    title="제품별 비고를 입력하면 품목별 박스 내역 팝업의 비고 란과 실시간 연동됩니다"
-   onchange="updateProductRemarkFromList('${jsSafeItemName}', '${jsSafeItemSku}', this.value, ${idx})" />
+   onchange="updateProductRemarkFromList(${jsSafeItemName}, ${jsSafeItemSku}, this.value, ${idx})" />
   `;
   const codeRowsHtml = compEval.map(c => {
   const tagCls = getTagClass(c.slotNum);
@@ -3776,6 +3789,9 @@ function switchTab(tabId, btnEl) {
  }
  function escapeHtml(str) {
  return String(str || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+ }
+ function jsArg(value) {
+ return escapeHtml(JSON.stringify(String(value === undefined || value === null ? '' : value)));
  }
  function syncMasterSalePriceSilently(idx, rawVal) {
  if (!masterItems[idx]) return;
@@ -4144,6 +4160,8 @@ function switchTab(tabId, btnEl) {
   const finalRemark = rawRemarkCol !== '' ? rawRemarkCol : (prevMaster && prevMaster.remark ? prevMaster.remark : getProductRemark(name, skuId));
   if (finalRemark) { productRemarks[name] = finalRemark; }
   if (existingInParsed) {
+  existingInParsed.cost = Math.round(Number(existingInParsed.cost || 0) + cost);
+  existingInParsed.price = Math.round(Number(existingInParsed.price || 0) + price);
   const extraCode = cleanCode || (inv ? inv.itemCode : '');
   const extraName = cleanIntName || (inv ? inv.itemName : '');
   if (extraCode || extraName) {
@@ -4201,14 +4219,23 @@ function switchTab(tabId, btnEl) {
  }
  }
  function handleMasterExcelUpload(e) {
- const file = e.target.files[0];
+ const file = e.target.files && e.target.files[0];
  if (!file) return;
  const reader = new FileReader();
- reader.onload = function(evt) {
-  const data = new Uint8Array(evt.target.result);
-  const wb = XLSX.read(data, { type: 'array' });
-  parseMasterSheet(wb, file.name);
+ reader.onerror = function() {
+  showToast('⚠️ 납품품목 엑셀 파일을 읽지 못했습니다.');
   e.target.value = '';
+ };
+ reader.onload = function(evt) {
+  try {
+   const data = new Uint8Array(evt.target.result);
+   const wb = XLSX.read(data, { type: 'array' });
+   parseMasterSheet(wb, file.name);
+  } catch (err) {
+   showToast('⚠️ 납품품목 엑셀 형식을 처리하지 못했습니다. 파일을 확인해 주세요.');
+  } finally {
+   e.target.value = '';
+  }
  };
  reader.readAsArrayBuffer(file);
  }
@@ -4346,6 +4373,7 @@ function switchTab(tabId, btnEl) {
   if (type === 'list') handleListFiles(files, statusEl, dropEl);
   else handleFile(files[0], statusEl, dropEl, type);
   }
+  e.target.value = '';
  });
  }
   async function handleListFiles(fileList, statusEl, dropEl) {
@@ -4367,21 +4395,32 @@ function switchTab(tabId, btnEl) {
       const keys = Object.keys(rows[0]);
       if (!keys.includes('물류센터') || !keys.includes('확정수량')) throw new Error('필수 열(물류센터, 확정수량)을 찾을 수 없습니다.');
       if (!keys.some(k => ['SKU 이름', '상품명', 'SKU 번호', 'SKU ID'].includes(k))) throw new Error('상품 식별 열(SKU 이름, 상품명, SKU 번호, SKU ID)을 찾을 수 없습니다.');
-      const invalidRows = rows.map((r, i) => {
+      const validRows = [];
+      const invalidRows = [];
+      rows.forEach((r, i) => {
+       const centerVal = String(r['물류센터'] || '').trim();
+       const skuVal = String(r['SKU 이름'] || r['상품명'] || r['SKU 번호'] || r['SKU ID'] || '').trim();
        const rawQty = String(r['확정수량'] ?? '').replace(/,/g, '').trim();
-       const qty = Number(rawQty);
-       return (!String(r['물류센터'] || '').trim() || !rawQty || !Number.isFinite(qty) || qty < 0) ? i + 2 : null;
-      }).filter(Boolean);
-      if (invalidRows.length) throw new Error(`물류센터가 비었거나 확정수량이 잘못된 행이 ${invalidRows.length}개 있습니다. 행: ${invalidRows.slice(0, 8).join(', ')}${invalidRows.length > 8 ? ' 외' : ''}`);
+       if ((!centerVal && !skuVal) || centerVal === '합계' || centerVal === '총계' || skuVal === '합계' || skuVal === '총계') return;
+       if (!centerVal) return;
+       const qty = rawQty === '' ? 0 : Number(rawQty);
+       if (!Number.isFinite(qty) || qty < 0) {
+        invalidRows.push(i + 2);
+        return;
+       }
+       r['확정수량'] = qty;
+       validRows.push(r);
+      });
+      if (invalidRows.length) throw new Error(`확정수량이 잘못된 행이 ${invalidRows.length}개 있습니다. 행: ${invalidRows.slice(0, 8).join(', ')}${invalidRows.length > 8 ? ' 외' : ''}`);
+      if (!validRows.length) throw new Error('유효한 발주 행이 없습니다.');
       let fallbackDate = document.getElementById('defaultDateInput').value || formatLocalTodayYmd();
       const dateMatch = file.name.match(/(20\d{2})[-_.]?(\d{2})[-_.]?(\d{2})/);
       if (dateMatch) fallbackDate = `${dateMatch[1]}-${dateMatch[2]}-${dateMatch[3]}`;
-      rows.forEach(r => {
-       r['확정수량'] = Number(String(r['확정수량']).replace(/,/g, '').trim());
+      validRows.forEach(r => {
        r.__resolvedDate = extractRowDate(r, fallbackDate);
        r.__sourceFile = file.name;
       });
-      resolve({ file, wb, rows });
+      resolve({ file, wb, rows: validRows });
      } catch (err) { reject(new Error(`${file.name}: ${err.message || '파일 형식을 확인해 주세요.'}`)); }
     };
     reader.readAsArrayBuffer(file);
@@ -4408,6 +4447,8 @@ function switchTab(tabId, btnEl) {
    uploadedListRows = mergedRows;
    uploadedListFileNames = results.map(x => x.file.name);
    activeLoadedLedgerDate = null;
+   centerActualBoxOverrides = {};
+   saveCenterActualBoxOverrides();
    isCurrentOrderStockSettled = isOrderRowsSettled(mergedRows);
    lastInventoryDeductionUndo = null;
    const undoButton = document.getElementById('btnUndoInventoryDeduction');
@@ -5054,6 +5095,7 @@ function switchTab(tabId, btnEl) {
  uploadedListRows = syntheticRows;
  uploadedListFileNames = [`${rec.date}_실적장부복원`];
  activeLoadedLedgerDate = rec.date;
+ centerActualBoxOverrides = {};
  isCurrentOrderStockSettled = true;
  markOrderRowsSettled(syntheticRows, true);
  document.getElementById('defaultDateInput').value = rec.date;
@@ -5174,7 +5216,8 @@ function switchTab(tabId, btnEl) {
    border
   };
   for (let c = 0; c < 24; c++) setWorksheetCellStyle(ws, 0, c, header);
-  if (ws['!rows']) ws['!rows'][0] = { ...(ws['!rows'][0] || {}), hpt: 30 };
+  ws['!rows'] = ws['!rows'] || [];
+  ws['!rows'][0] = { ...(ws['!rows'][0] || {}), hpt: 30 };
   for (let r = 1; r <= rowCount; r++) {
    const fill = r % 2 === 0 ? 'F8FAFC' : 'FFFFFF';
    const style = {
@@ -5234,7 +5277,7 @@ function switchTab(tabId, btnEl) {
   maxProdRow = Math.max(built.maxProductRowIdx, 1);
  }
  const centerColMap = {};
- let nextEmptyCol = 3;
+ const emptyCenterCols = [];
  if (onlyListCenters || isStandaloneMode) {
   for (let c = 3; c <= 29; c++) {
   const addr = XLSX.utils.encode_cell({ r: 0, c: c });
@@ -5246,16 +5289,14 @@ function switchTab(tabId, btnEl) {
   if (cIdx <= 29) {
    centerColMap[centerName] = cIdx;
    ws[XLSX.utils.encode_cell({ r: 0, c: cIdx })] = { t: 's', v: centerName };
-   nextEmptyCol = cIdx + 1;
   }
   });
+  for (let c = 3 + listActiveCenters.length; c <= 29; c++) { emptyCenterCols.push(c); }
  } else {
   for (let c = 3; c <= 29; c++) {
   const cell = ws[XLSX.utils.encode_cell({ r: 0, c: c })];
   const val = cell && cell.v ? String(cell.v).trim() : "";
-  if (val) { centerColMap[val] = c; } else if (nextEmptyCol === 3) {
-   nextEmptyCol = c;
-  }
+  if (val) { centerColMap[val] = c; } else { emptyCenterCols.push(c); }
   }
  }
  for (let r = 1; r <= maxProdRow; r++) {
@@ -5331,8 +5372,8 @@ function switchTab(tabId, btnEl) {
   totalListConfirmed += confirmedQty;
   confirmedRowCount++;
   let cIdx = centerColMap[center];
-  if (cIdx === undefined && nextEmptyCol <= 29) {
-   cIdx = nextEmptyCol++;
+  if (cIdx === undefined && emptyCenterCols.length > 0) {
+   cIdx = emptyCenterCols.shift();
    centerColMap[center] = cIdx;
    ws[XLSX.utils.encode_cell({ r: 0, c: cIdx })] = { t: 's', v: center };
   }
@@ -5399,7 +5440,7 @@ function switchTab(tabId, btnEl) {
     });
    }
   } else {
-   unmatchedProducts.push({ skuId, skuName, center, confirmedQty });
+   unmatchedProducts.push({ skuId, skuName, center, confirmedQty, reason: cIdx === undefined ? '센터 열 한도(27개) 초과' : '양식에 미등록 품목' });
   }
   }
  });
@@ -5531,7 +5572,7 @@ function switchTab(tabId, btnEl) {
   ws[`AI${excelRow}`] = { t: 'n', f: `AE${excelRow}*A${excelRow}`, v: fin.costSupply };
   ws[`AJ${excelRow}`] = { t: 'n', f: `AG${excelRow}-AI${excelRow}`, v: fin.profitSupply };
   ws[`AK${excelRow}`] = { t: 'n', f: `IFERROR(AJ${excelRow}/AG${excelRow},"")`, v: fin.revSupply > 0 ? fin.profitSupply / fin.revSupply : "" };
-  if (rowQty > 0 && hasValidSkuId(meta.skuId)) {
+  if (rowQty > 0) {
   activeSkuCount++;
   totalRevSupply += fin.revSupply;
   totalRevVat += fin.revVat;
@@ -5540,7 +5581,7 @@ function switchTab(tabId, btnEl) {
   grandTotalBoxesCeil += rowBoxesCeil;
   detailTableRows.push({
    excelRow,
-   skuId: meta.skuId,
+   skuId: meta.skuId || '-',
    name: meta.name,
    boxQty: meta.boxQty || 1,
    cost: meta.cost,
@@ -5944,9 +5985,9 @@ function switchTab(tabId, btnEl) {
   </div>
   </div>`;
  } else {
-  const listHtml = unmatchedProducts.map(u => `<li><b>${u.skuName}</b> (SKU: ${u.skuId} / ${u.center} 센터: ${u.confirmedQty}개)</li>`).join('');
+  const listHtml = unmatchedProducts.map(u => `<li><b>${escapeHtml(u.skuName)}</b> (SKU: ${escapeHtml(u.skuId)} / ${escapeHtml(u.center)} 센터: ${u.confirmedQty}개${u.reason ? ` · ${escapeHtml(u.reason)}` : ''})</li>`).join('');
   alertHtml += `<div class="alert-box alert-warn">
-  ${modeLabel} <b>⚠️ 미매칭 품목 발생 (${unmatchedProducts.length}건):</b> 아래 상품이 양식에 없습니다.<ul style="margin-top:6px; margin-left:20px;">${listHtml}</ul>
+  ${modeLabel} <b>⚠️ 미매칭 품목 발생 (${unmatchedProducts.length}건):</b> 아래 항목이 양식에 반영되지 않았습니다.<ul style="margin-top:6px; margin-left:20px;">${listHtml}</ul>
   </div>`;
  }
  if (isCurrentOrderStockSettled) {
@@ -5959,13 +6000,13 @@ function switchTab(tabId, btnEl) {
  }
  if (blockedCenterViolations.length > 0) {
   const vioItemsHtml = blockedCenterViolations.map(v => {
-  const jsCenter = String(v.center || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
-  const jsName = String(v.name || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
-  const jsSku = String(v.skuId || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+  const jsCenter = jsArg(v.center);
+  const jsName = jsArg(v.name);
+  const jsSku = jsArg(v.skuId);
   return `<li style="margin-bottom:4px;">
    <b>[${escapeHtml(v.name)}]</b> (SKU: ${escapeHtml(v.skuId)}) → 출고불가 지정 센터인 <b style="color:#dc2626; text-decoration:underline;">[${escapeHtml(v.center)}]</b> 센터에 <b>${formatNum(v.qty)}개 (${formatNum(v.boxesCeil)}박스)</b> 발주가 포함되어 있습니다!
    <button type="button" class="btn-danger" style="padding:2px 8px; font-size:11px; margin-left:6px;"
-   onclick="deleteCenterItemFromPopup('${jsCenter}', '${jsName}', '${jsSku}')">🚫 ${escapeHtml(v.center)} 출고 제외(0개)</button>
+   onclick="deleteCenterItemFromPopup(${jsCenter}, ${jsName}, ${jsSku})">🚫 ${escapeHtml(v.center)} 출고 제외(0개)</button>
   </li>`;
   }).join('');
   alertHtml += `<div class="alert-box alert-danger" style="border-width:2px;">
@@ -6182,8 +6223,8 @@ function switchTab(tabId, btnEl) {
   const popupRowsHtml = item.details.map((d, idx) => {
   const rem = getCenterItemRemark(d.center, item.name);
   const blkPill = d.isBlocked ? `<span class="blocked-center-pill" style="margin-left:5px;">🚫 출고불가 센터!</span>` : '';
-  const jsSafeDcenter = String(d.center || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
-  const jsSafePname = String(item.name || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+  const jsSafeDcenter = jsArg(d.center);
+  const jsSafePname = jsArg(item.name);
   const dDeductQty = d.stockDeductQty !== undefined ? d.stockDeductQty : calcProductStockDeductQty(item.skuId, item.name, d.qty);
   const dUnitPrice = resolveItemUnitPrice(item.skuId, item.name, d.unitPrice || prodUnitPrice, d.qty, d.revVat);
   const dSalesVat = Math.round(Number(d.qty || 0) * dUnitPrice);
@@ -6195,7 +6236,7 @@ function switchTab(tabId, btnEl) {
    <td>
     <input type="text" class="popup-inline-note" placeholder="특이건 메모 입력..."
     value="${escapeHtml(rem)}"
-    onchange="updateCenterItemRemark('${jsSafeDcenter}', '${jsSafePname}', this.value)" />
+    onchange="updateCenterItemRemark(${jsSafeDcenter}, ${jsSafePname}, this.value)" />
    </td>
    <td class="num"><b>${formatNum(d.qty)}개</b></td>
    <td class="num"><b style="color:var(--primary);">${formatNum(dDeductQty)}개</b></td>
@@ -6477,8 +6518,8 @@ function switchTab(tabId, btnEl) {
   const tr = document.createElement('tr');
   if (hasBlockedViolation) tr.className = 'row-blocked-violation';
   else if (isShortage) tr.className = 'row-shortage';
-  const jsSafeSku = String(item.skuId || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
-  const jsSafeName = String(item.name || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+  const jsSafeSku = jsArg(item.skuId);
+  const jsSafeName = jsArg(item.name);
   const curProdRemark = getProductRemark(item.name, item.skuId);
   const prodSearchHay = `${item.skuId || ''} ${item.name || ''} ${curProdRemark || ''} ${item.details.map(d => `${d.center} ${d.poNumber || ''}`).join(' ')} ${compDetails.map(c => `${c.itemCode || ''} ${c.internalName || ''}`).join(' ')}`;
   tr.setAttribute('data-search-hay', prodSearchHay);
@@ -6488,7 +6529,7 @@ function switchTab(tabId, btnEl) {
    ${item.isBundle ? `<div style="margin-top:2px;"><span class="bundle-tag secondary">${compDetails.length}종 세트</span></div>` : ''}
   </td>
   <td class="sticky-prod-col">
-   <span class="clickable-prod-link" onclick="jumpToMasterProduct(${jsSafeSku}, '${jsSafeName}', ${item.boxQty || 1}, ${item.cost || 0}, ${item.price || 0})">${escapeHtml(item.name)}</span>
+   <span class="clickable-prod-link" onclick="jumpToMasterProduct(${jsSafeSku}, ${jsSafeName}, ${item.boxQty || 1}, ${item.cost || 0}, ${item.price || 0})">${escapeHtml(item.name)}</span>
    ${blockedProdPill}
   </td>
   <td class="hover-pop-cell"
@@ -6510,7 +6551,7 @@ function switchTab(tabId, btnEl) {
    <input type="text" class="inline-input-remark" placeholder="비고 입력..."
    value="${escapeHtml(curProdRemark)}"
    title="비고를 입력하면 품목별 박스 내역 팝업의 비고 란과 즉시 연동됩니다"
-   onchange="updateProductRemarkFromList('${jsSafeName}', ${jsSafeSku}, this.value)" />
+   onchange="updateProductRemarkFromList(${jsSafeName}, ${jsSafeSku}, this.value)" />
   </td>
   `;
   prodTbody.appendChild(tr);
@@ -6536,6 +6577,13 @@ function switchTab(tabId, btnEl) {
  }
  const badge = document.getElementById('dateRecordCountBadge');
  if (badge) badge.textContent = dateLedgerRecords.length;
+ }
+ function onManualDateFilterChange() {
+ document.querySelectorAll('.date-quick-btn').forEach(btn => {
+  btn.classList.remove('active');
+  btn.setAttribute('aria-pressed', 'false');
+ });
+ renderAllDateTables();
  }
  function resetDateFilters() {
  document.getElementById('tabYearFilter').value = 'ALL';
