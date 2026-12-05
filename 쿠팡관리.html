@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>잘넷 쿠팡 로켓배송 납품자료 자동 변환기 v6.0</title>
+  <title>잘넷 쿠팡 로켓배송 납품자료 자동 변환기 v6.1</title>
   <!-- SheetJS (xlsx-js-style) for Excel processing -->
   <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
   <style>
@@ -287,7 +287,7 @@
         <h1>📦 잘넷 쿠팡 로켓배송 납품자료 자동 변환기</h1>
         <button type="button" class="v5-badge-btn" onclick="openVersionNotesModal()" title="클릭하여 업데이트 내역 확인">
           <span class="v5-badge-dot"></span>
-          <span>V6.0</span>
+          <span>V6.1</span>
         </button>
       </div>
       <div class="header-actions">
@@ -412,6 +412,7 @@
             </div>
             <div class="btn-group" style="align-items:center;">
               <button type="button" class="btn-success btn-sm" onclick="exportAllCenterItemsToExcel()" title="모든 물류센터의 품목별 납품수량 및 출고박스 상세 내역을 엑셀로 다운로드합니다.">📥 전체 센터 품목·출고박스 엑셀 다운로드</button>
+              <button type="button" class="btn-outline btn-sm" style="border-color:#d97706; color:#92400e;" onclick="exportShipmentWaybillExcel()" title="쉽먼트(택배, 9박스 이하) 센터만 모아 쿠팡물류정보 배송지를 결합한 송장용 엑셀을 다운로드합니다.">📦 쉽먼트(택배) 송장용 엑셀</button>
               <div class="header-search-wrap">
                 <input type="text" id="centerSummarySearchInput" class="header-search-input" placeholder="🔍 센터명, 상품명, 발주번호 통합검색..." oninput="filterCenterSummaryTable()" />
                 <button type="button" id="btnClearCenterSummarySearch" class="search-clear-x" onclick="clearCenterSummarySearch()" title="검색어 지우기">✕</button>
@@ -798,7 +799,7 @@
     <div class="popup-body" id="popupBodyContent"></div>
   </div>
   <div id="toastContainer"></div>
-  <div class="modal-backdrop" id="confirmModal">
+  <div class="modal-backdrop" id="confirmModal" onclick="if(event.target===this) closeConfirmModal(false)">
     <div class="modal-card">
       <h4 id="confirmModalTitle">확인</h4>
       <p id="confirmModalMessage">진행하시겠습니까?</p>
@@ -811,10 +812,14 @@
   <div class="modal-backdrop" id="versionNotesModal" onclick="if(event.target===this) closeVersionNotesModal()">
     <div class="version-modal-card">
       <div class="version-modal-header">
-        <h3>✨ 잘넷 쿠팡 납품자료 자동 변환기 V6.0 업데이트 내역</h3>
+        <h3>✨ 잘넷 쿠팡 납품자료 자동 변환기 V6.1 업데이트 내역</h3>
         <button type="button" class="popup-close-hint" style="border:none; color:#fff;" onclick="closeVersionNotesModal()">닫기 ✕</button>
       </div>
       <div class="version-modal-body">
+        <div class="update-note-item green">
+          <div class="u-title">🚀 [V6.1 신규] 설치형(Tauri/WebView2) 네이티브 저장 · 벤타 매입 발주서 · 쉽먼트 송장 엑셀 · 안정성 보강</div>
+          <div class="u-desc">1) <b>백업·HTML 저장·전체 엑셀 다운로드</b>에 Tauri 네이티브 저장 대화상자(1순위) → 브라우저 저장창(2순위) → 지연 해제 Blob(3순위) 분기를 적용해 경로 지정 완료 후에만 저장 알림이 표시됩니다.<br/>2) <b>벤타코리아 매입 필요 안내</b> 배너에 <b>[벤타 매입 발주서 엑셀]</b>, 물류센터 요약에 <b>[쉽먼트(택배) 송장용 엑셀]</b> 원클릭 다운로드가 추가되었습니다.<br/>3) 마스터 엑셀 재업로드 시 잘넷·벤타 재고열 복원 및 덮어쓰기 확인, 일괄 실적 업로드 검증, 무양식 센터 27개 한도 해제, CSS 오타 및 전체 모달 Esc 닫기를 수정했습니다.</div>
+        </div>
         <div class="update-note-item green">
           <div class="u-title">🏭 [V6.0 신규] 잘넷·벤타코리아 이중 재고 연동 및 출고완료 재고 기준 처리</div>
           <div class="u-desc">1) <b>벤타잘넷재고현황</b> 엑셀 업로드 시 납품 리스트(마스터)에 등록된 품목코드만 선별하여 <b>잘넷 가용재고</b>와 <b>벤타 재고</b> 수량을 각각 반영합니다.<br/>2) <b>[업로드 시 현재 발주 출고완료 처리]</b> 옵션이 체크된 상태에서 최신 재고를 업로드하면 화면에 남아 있던 직전 발주건은 이미 출고 완료된 건으로 처리되어 불필요한 매입·부족 경보가 표시되지 않으며, 새 발주 LIST 업로드 시 자동으로 재대조됩니다.</div>
@@ -913,7 +918,7 @@
       </div>
     </div>
   </div>
-  <script id="embeddedStateData" type="application/json">{"version":"6.0","savedAt":0,"masterItems":[],"inventoryItems":[],"dateLedgerRecords":[],"logisticsInfoRecords":[],"centerItemRemarks":{},"productRemarks":{},"currentSession":null}</script>
+  <script id="embeddedStateData" type="application/json">{"version":"6.1","savedAt":0,"masterItems":[],"inventoryItems":[],"dateLedgerRecords":[],"logisticsInfoRecords":[],"centerItemRemarks":{},"productRemarks":{},"currentSession":null}</script>
   <script>
  let masterItems = [];
  let inventoryItems = [];
@@ -1345,7 +1350,7 @@
  }
  function buildCurrentStatePayload() {
  return {
-  version: "6.0",
+  version: "6.1",
   savedAt: Date.now(),
   referenceLastModifiedDate: referenceLastModifiedDate || formatLocalTodayYmd(),
   exportedAt: new Date().toISOString(),
@@ -1376,7 +1381,103 @@
   }
  };
  }
- function exportSelfContainedHtml() {
+ async function saveFileNativeFirst({
+  fileName,
+  data,
+  isBinary = false,
+  description = '파일',
+  mimeType = 'application/octet-stream',
+  ext = 'txt',
+  successMsg = '',
+  cancelMsg = '파일 저장을 취소했습니다.'
+ }) {
+  const cleanExt = String(ext || '').replace(/^\./, '').toLowerCase();
+  const tauri = window.__TAURI__;
+  const tauriDialog = tauri && tauri.dialog;
+  const tauriFs = tauri && tauri.fs;
+  if (typeof (tauriDialog && tauriDialog.save) === 'function' && tauriFs) {
+   let selectedPath = null;
+   let dialogOpened = false;
+   try {
+    selectedPath = await tauriDialog.save({
+     defaultPath: fileName,
+     filters: [{ name: description, extensions: [cleanExt] }]
+    });
+    dialogOpened = true;
+   } catch (dialogErr) {
+    console.warn('Tauri dialog.save fallback:', dialogErr);
+   }
+   if (dialogOpened) {
+    if (!selectedPath) {
+     showToast(cancelMsg);
+     return 'cancelled';
+    }
+    try {
+     if (isBinary) {
+      const bytes = data instanceof Uint8Array ? data : new Uint8Array(data);
+      if (typeof tauriFs.writeFile === 'function') await tauriFs.writeFile(selectedPath, bytes);
+      else if (typeof tauriFs.writeBinaryFile === 'function') await tauriFs.writeBinaryFile(selectedPath, bytes);
+      else throw new Error('Tauri 바이너리 쓰기 API를 찾을 수 없습니다.');
+     } else {
+      const textContent = String(data === undefined || data === null ? '' : data);
+      if (typeof tauriFs.writeTextFile === 'function') await tauriFs.writeTextFile(selectedPath, textContent);
+      else if (typeof tauriFs.writeFile === 'function') await tauriFs.writeFile(selectedPath, new TextEncoder().encode(textContent));
+      else throw new Error('Tauri 텍스트 쓰기 API를 찾을 수 없습니다.');
+     }
+     if (successMsg) showToast(successMsg);
+     return 'saved';
+    } catch (writeErr) {
+     console.error('Tauri fs write failed:', writeErr);
+     showToast(`⚠️ 파일 저장 실패(Tauri fs 권한 확인 필요): ${writeErr && writeErr.message ? writeErr.message : writeErr}`);
+     return 'cancelled';
+    }
+   }
+  }
+  const blob = new Blob([data], { type: mimeType });
+  if (window.showSaveFilePicker) {
+   try {
+    const fileHandle = await window.showSaveFilePicker({
+     suggestedName: fileName,
+     types: [{ description, accept: { [mimeType]: [`.${cleanExt}`] } }]
+    });
+    const writable = await fileHandle.createWritable();
+    await writable.write(blob);
+    await writable.close();
+    if (successMsg) showToast(successMsg);
+    return 'saved';
+   } catch (pickerErr) {
+    if (pickerErr && pickerErr.name === 'AbortError') {
+     showToast(cancelMsg);
+     return 'cancelled';
+    }
+    console.warn('showSaveFilePicker fallback:', pickerErr);
+   }
+  }
+  const blobUrl = URL.createObjectURL(blob);
+  const dlAnchor = document.createElement('a');
+  dlAnchor.href = blobUrl;
+  dlAnchor.download = fileName;
+  document.body.appendChild(dlAnchor);
+  dlAnchor.click();
+  document.body.removeChild(dlAnchor);
+  setTimeout(() => URL.revokeObjectURL(blobUrl), 1500);
+  showToast(`📥 [${fileName}] 다운로드를 시작했습니다. 저장 창 또는 다운로드 폴더를 확인하세요.`);
+  return 'fallback';
+ }
+ async function saveWorkbookFile(wb, fileName, successMsg = '') {
+  const wbout = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
+  return await saveFileNativeFirst({
+   fileName,
+   data: new Uint8Array(wbout),
+   isBinary: true,
+   description: 'Excel 통합 문서',
+   mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+   ext: 'xlsx',
+   successMsg,
+   cancelMsg: '엑셀 파일 저장을 취소했습니다.'
+  });
+ }
+ async function exportSelfContainedHtml() {
  const payload = buildCurrentStatePayload();
  const safeJson = JSON.stringify(payload).replace(/<\//g, '<\\/');
  const liveScriptEl = document.getElementById('embeddedStateData');
@@ -1390,38 +1491,46 @@
  if (cloneModal) cloneModal.style.display = 'none';
  const cloneVerModal = clone.querySelector('#versionNotesModal');
  if (cloneVerModal) cloneVerModal.style.display = 'none';
+ const cloneLogModal = clone.querySelector('#logisticsInfoModal');
+ if (cloneLogModal) cloneLogModal.style.display = 'none';
  const clonePopup = clone.querySelector('#floatingHoverPopup');
  if (clonePopup) clonePopup.style.display = 'none';
+ const cloneAlert = clone.querySelector('#alertContainer');
+ if (cloneAlert) cloneAlert.innerHTML = '';
+ const cloneDash = clone.querySelector('#dateSummaryDashboard');
+ if (cloneDash) cloneDash.innerHTML = '';
+ const cloneRes = clone.querySelector('#resultSection');
+ if (cloneRes) cloneRes.style.display = 'none';
  ['#centerSummaryTable tbody', '#productDetailTable tbody', '#tabDateSummaryTable tbody', '#masterTable tbody', '#logisticsInfoTable tbody'].forEach(sel => {
   const tb = clone.querySelector(sel);
   if (tb) tb.innerHTML = '';
  });
  const fullHtml = '<!DOCTYPE html>\n' + clone.outerHTML;
- const blob = new Blob([fullHtml], { type: "text/html;charset=utf-8" });
- const url = URL.createObjectURL(blob);
- const a = document.createElement('a');
  const refDay = referenceLastModifiedDate || formatLocalTodayYmd();
- a.href = url;
- a.download = `잘넷_쿠팡납품변환기_v6.0_이어하기_${refDay}.html`;
- document.body.appendChild(a);
- a.click();
- document.body.removeChild(a);
- URL.revokeObjectURL(url);
- showToast(`🌐 다른 PC 이어하기용 HTML 저장 완료! (품목 ${masterItems.length}종 · 재고 ${inventoryItems.length}종 · 실적 ${dateLedgerRecords.length}일 포함)`);
+ await saveFileNativeFirst({
+  fileName: `잘넷_쿠팡납품변환기_v6.1_이어하기_${refDay}.html`,
+  data: fullHtml,
+  isBinary: false,
+  description: 'HTML 파일',
+  mimeType: 'text/html;charset=utf-8',
+  ext: 'html',
+  successMsg: `🌐 다른 PC 이어하기용 HTML 저장 완료! (품목 ${masterItems.length}종 · 재고 ${inventoryItems.length}종 · 실적 ${dateLedgerRecords.length}일 포함)`,
+  cancelMsg: 'HTML 파일 저장을 취소했습니다.'
+ });
  }
- function exportFullBackup() {
+ async function exportFullBackup() {
  const backupPayload = buildCurrentStatePayload();
- const blob = new Blob([JSON.stringify(backupPayload, null, 2)], { type: "application/json;charset=utf-8" });
- const url = URL.createObjectURL(blob);
- const a = document.createElement('a');
-  const today = formatLocalTodayYmd();
- a.href = url;
- a.download = `잘넷_쿠팡납품_통합백업_${today}.json`;
- document.body.appendChild(a);
- a.click();
- document.body.removeChild(a);
- URL.revokeObjectURL(url);
- showToast(`💾 통합 백업 완료 (품목 ${masterItems.length}종 · 실적 ${dateLedgerRecords.length}일)`);
+ const today = formatLocalTodayYmd();
+ await saveFileNativeFirst({
+  fileName: `잘넷_쿠팡납품_통합백업_${today}.json`,
+  data: JSON.stringify(backupPayload, null, 2),
+  isBinary: false,
+  description: 'JSON 백업 파일',
+  mimeType: 'application/json;charset=utf-8',
+  ext: 'json',
+  successMsg: `💾 통합 백업 저장 완료 (품목 ${masterItems.length}종 · 실적 ${dateLedgerRecords.length}일)`,
+  cancelMsg: '통합 백업 저장을 취소했습니다.'
+ });
  }
  function applyRestoredState(parsed, sourceLabel) {
  if (!parsed || (!Array.isArray(parsed.masterItems) && !Array.isArray(parsed.dateLedgerRecords) && !Array.isArray(parsed.inventoryItems) && !Array.isArray(parsed.logisticsInfoRecords))) {
@@ -1756,8 +1865,8 @@ function logisticsInfoSheet(headersOnly) {
  const rows=headersOnly?[headers]:[headers,...logisticsInfoRecords.map(r=>[r['점포'],r['점포명(고객명)'],r['전화번호1'],r['전화번호2'],r['우편번호'],r['주소'],r['E-mail'],'',r['비고']])];
  const ws=XLSX.utils.aoa_to_sheet(rows);ws['!cols']=[{wch:16},{wch:24},{wch:18},{wch:18},{wch:12},{wch:42},{wch:28},{wch:3},{wch:30}];return ws;
 }
-function downloadLogisticsInfoTemplate(){const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,logisticsInfoSheet(true),'쿠팡물류정보_양식');XLSX.writeFile(wb,'쿠팡물류정보_업로드양식.xlsx');}
-function exportLogisticsInfoToExcel(){if(!logisticsInfoRecords.length){showToast('⚠️ 다운로드할 물류정보가 없습니다.');return;}const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,logisticsInfoSheet(false),'쿠팡물류정보');XLSX.writeFile(wb,'쿠팡물류정보.xlsx');}
+async function downloadLogisticsInfoTemplate(){const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,logisticsInfoSheet(true),'쿠팡물류정보_양식');await saveWorkbookFile(wb,'쿠팡물류정보_업로드양식.xlsx','📄 쿠팡물류정보 업로드 양식 저장 완료!');}
+async function exportLogisticsInfoToExcel(){if(!logisticsInfoRecords.length){showToast('⚠️ 다운로드할 물류정보가 없습니다.');return;}const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,logisticsInfoSheet(false),'쿠팡물류정보');await saveWorkbookFile(wb,'쿠팡물류정보.xlsx','💾 쿠팡물류정보 엑셀 저장 완료!');}
 function getCenterOrderNumbers(stat){const seen=new Set(),out=[];(stat.items||[]).forEach(it=>String(it.poNumber||'').split(/[,/]+/).map(x=>x.trim()).filter(x=>x&&x!=='-').forEach(x=>{if(!seen.has(x)){seen.add(x);out.push(x);}}));return out.join('/');}
 
 function switchTab(tabId, btnEl) {
@@ -1817,7 +1926,7 @@ function switchTab(tabId, btnEl) {
   .replace(/^_|_$/g, '')
   .slice(0, 60) || '팝업상세내역';
  }
- function exportCurrentPopupToExcel(customKey = null) {
+ async function exportCurrentPopupToExcel(customKey = null) {
  const key = customKey || popupPinnedKey;
  if (!key || !popupDataRegistry[key]) {
   showToast('⚠️ 다운로드할 팝업 데이터가 없습니다.');
@@ -1841,8 +1950,7 @@ function switchTab(tabId, btnEl) {
   XLSX.utils.book_append_sheet(wb, ws, safeShName);
   });
   if (wb.SheetNames.length > 0) {
-  XLSX.writeFile(wb, baseFileName);
-  showToast(`📥 [${sanitizeExcelFileName(data.title)}] 엑셀 다운로드 완료!`);
+  await saveWorkbookFile(wb, baseFileName, `📥 [${sanitizeExcelFileName(data.title)}] 엑셀 저장 완료!`);
   return;
   }
  }
@@ -1894,8 +2002,7 @@ function switchTab(tabId, btnEl) {
  }));
  const sheetName = sanitizeExcelFileName(meta.sheetName || data.title).slice(0, 31) || '상세내역';
  XLSX.utils.book_append_sheet(wb, ws, sheetName);
- XLSX.writeFile(wb, baseFileName);
- showToast(`📥 [${sanitizeExcelFileName(data.title)}] 엑셀 다운로드 완료!`);
+ await saveWorkbookFile(wb, baseFileName, `📥 [${sanitizeExcelFileName(data.title)}] 엑셀 저장 완료!`);
  }
  document.addEventListener('mousedown', function(e) {
  const popup = document.getElementById('floatingHoverPopup');
@@ -1906,11 +2013,18 @@ function switchTab(tabId, btnEl) {
  });
  document.addEventListener('keydown', function(e) {
  if (e.key === 'Escape') {
+  const confirmEl = document.getElementById('confirmModal');
+  if (confirmEl && confirmEl.style.display === 'flex') { closeConfirmModal(false); return; }
+  const logEl = document.getElementById('logisticsInfoModal');
+  if (logEl && logEl.style.display === 'flex') { closeLogisticsInfoModal(); return; }
+  const verEl = document.getElementById('versionNotesModal');
+  if (verEl && verEl.style.display === 'flex') { closeVersionNotesModal(); return; }
   const popup = document.getElementById('floatingHoverPopup');
   if (popup && popup.style.display === 'flex') { unpinAndHidePopup(); }
  }
  });
  let latestCenterTotals = {};
+ let latestVentaPurchaseList = [];
  function hasAnyLinkedInventoryInMaster() {
  if (!Array.isArray(inventoryItems) || inventoryItems.length === 0) return false;
  return masterItems.some(m => {
@@ -2011,13 +2125,13 @@ function switchTab(tabId, btnEl) {
   });
  });
  }
- function exportSingleCenterItemsToExcel(centerName) {
+ async function exportSingleCenterItemsToExcel(centerName) {
  const stat = latestCenterTotals && latestCenterTotals[centerName];
  if (!stat || !Array.isArray(stat.items) || stat.items.length === 0) {
   showToast(`⚠️ [${centerName}] 센터의 품목 내역 데이터가 없습니다.`);
   return;
  }
-  const sheetNameInputVal = (document.getElementById('sheetNameInput') ? document.getElementById('sheetNameInput').value.trim() : '') || formatLocalTodayYmd();
+ const sheetNameInputVal = (document.getElementById('sheetNameInput') ? document.getElementById('sheetNameInput').value.trim() : '') || formatLocalTodayYmd();
  const rows = [];
  appendCenterItemsExcelRows(centerName, stat, rows);
  const ws = XLSX.utils.json_to_sheet(rows);
@@ -2026,16 +2140,15 @@ function switchTab(tabId, btnEl) {
  const wb = XLSX.utils.book_new();
  const safeSheetName = String(`${centerName}_품목별박스`).replace(/[\\/?*\[\]:]/g, '').slice(0, 31) || '품목별박스내역';
  XLSX.utils.book_append_sheet(wb, ws, safeSheetName);
- XLSX.writeFile(wb, `쿠팡_${centerName}_품목별출고박스_${sheetNameInputVal}.xlsx`);
- showToast(`📥 [${centerName} 센터] 품목 수량 및 출고박스 엑셀 다운로드 완료!`);
+ await saveWorkbookFile(wb, `쿠팡_${centerName}_품목별출고박스_${sheetNameInputVal}.xlsx`, `📥 [${centerName} 센터] 품목 수량 및 출고박스 엑셀 저장 완료!`);
  }
- function exportAllCenterItemsToExcel() {
+ async function exportAllCenterItemsToExcel() {
  const centerNames = Object.keys(latestCenterTotals || {}).filter(c => latestCenterTotals[c] && latestCenterTotals[c].qtySum > 0);
  if (centerNames.length === 0) {
   showToast('⚠️ 다운로드할 물류센터 품목 내역이 없습니다. 먼저 자동 매핑을 실행해 주세요.');
   return;
  }
-  const sheetNameInputVal = (document.getElementById('sheetNameInput') ? document.getElementById('sheetNameInput').value.trim() : '') || formatLocalTodayYmd();
+ const sheetNameInputVal = (document.getElementById('sheetNameInput') ? document.getElementById('sheetNameInput').value.trim() : '') || formatLocalTodayYmd();
  const allRows = [];
  centerNames.forEach(cname => appendCenterItemsExcelRows(cname, latestCenterTotals[cname], allRows));
  const ws = XLSX.utils.json_to_sheet(allRows);
@@ -2043,8 +2156,99 @@ function switchTab(tabId, btnEl) {
  formatCenterItemsWorksheet(ws, allRows.length);
  const wb = XLSX.utils.book_new();
  XLSX.utils.book_append_sheet(wb, ws, '전체센터_품목별출고박스');
- XLSX.writeFile(wb, `쿠팡_전체물류센터_품목별출고박스_${sheetNameInputVal}.xlsx`);
- showToast(`📥 전체 ${centerNames.length}개 물류센터 품목·출고박스 엑셀 다운로드 완료!`);
+ await saveWorkbookFile(wb, `쿠팡_전체물류센터_품목별출고박스_${sheetNameInputVal}.xlsx`, `📥 전체 ${centerNames.length}개 물류센터 품목·출고박스 엑셀 저장 완료!`);
+ }
+ async function exportVentaPurchaseToExcel() {
+ if (!Array.isArray(latestVentaPurchaseList) || latestVentaPurchaseList.length === 0) {
+  showToast('ℹ️ 현재 벤타코리아 매입이 필요한 품목이 없습니다.');
+  return;
+ }
+ const sheetNameInputVal = (document.getElementById('sheetNameInput') ? document.getElementById('sheetNameInput').value.trim() : '') || formatLocalTodayYmd();
+ let sumReq = 0, sumBuy = 0, sumAmtEx = 0, sumAmtInc = 0;
+ const rows = latestVentaPurchaseList.map((g, idx) => {
+  const firstSku = g.skus && g.skus[0];
+  const mItem = firstSku ? findMasterItem(firstSku.skuId, firstSku.name) : null;
+  const comps = mItem ? getAllSkuComponents(mItem, mItem.name) : [];
+  const compCount = Math.max(1, comps.length);
+  const compIdx = Math.max(0, comps.findIndex(c => String(c.itemCode || '').trim().toUpperCase() === String(g.itemCode || '').trim().toUpperCase()));
+  const unitCostEx = mItem ? calcSplitComponentPriceAndSales(mItem.cost || 0, 1, compIdx, compCount).splitUnitPrice : 0;
+  const buyQty = Number(g.ventaNeededQty || 0);
+  const amtEx = Math.round(buyQty * unitCostEx);
+  const amtInc = Math.round(amtEx * 1.1);
+  sumReq += Number(g.reqQtyCeil || 0);
+  sumBuy += buyQty;
+  sumAmtEx += amtEx;
+  sumAmtInc += amtInc;
+  return {
+   'No': idx + 1,
+   '품목코드': g.itemCode || '',
+   '품명': (g.invItem && g.invItem.itemName) || '',
+   '필요 출고수량(개)': Number(g.reqQtyCeil || 0),
+   '잘넷 가용재고(개)': Number(g.availStock || 0),
+   '벤타 재고(개)': Number(g.ventaAvailStock || 0),
+   '벤타 매입필요 수량(개)': buyQty,
+   '입고가(VAT별도)': unitCostEx,
+   '매입합계(VAT별도)': amtEx,
+   '매입합계(VAT포함)': amtInc,
+   '관련 쿠팡 발주 SKU': (g.skus || []).map(s => `${s.name}(발주 ${s.orderQty}→차감 ${s.reqQtyCeil})`).join(' / ')
+  };
+ });
+ rows.push({
+  'No': '합계',
+  '품목코드': `${latestVentaPurchaseList.length}종`,
+  '품명': '',
+  '필요 출고수량(개)': sumReq,
+  '잘넷 가용재고(개)': '',
+  '벤타 재고(개)': '',
+  '벤타 매입필요 수량(개)': sumBuy,
+  '입고가(VAT별도)': '',
+  '매입합계(VAT별도)': sumAmtEx,
+  '매입합계(VAT포함)': sumAmtInc,
+  '관련 쿠팡 발주 SKU': ''
+ });
+ const ws = XLSX.utils.json_to_sheet(rows);
+ ws['!cols'] = [{ wch: 7 }, { wch: 16 }, { wch: 30 }, { wch: 16 }, { wch: 16 }, { wch: 14 }, { wch: 18 }, { wch: 15 }, { wch: 17 }, { wch: 17 }, { wch: 44 }];
+ const wb = XLSX.utils.book_new();
+ XLSX.utils.book_append_sheet(wb, ws, '벤타매입발주서');
+ await saveWorkbookFile(wb, `쿠팡_벤타코리아_매입발주서_${sheetNameInputVal}.xlsx`, `🟡 벤타코리아 매입 발주서 (${latestVentaPurchaseList.length}종 · 총 ${formatNum(sumBuy)}개) 저장 완료!`);
+ }
+ async function exportShipmentWaybillExcel() {
+ const shipCenters = Object.entries(latestCenterTotals || {}).filter(([cname, stat]) => {
+  if (!stat || stat.qtySum <= 0) return false;
+  const info = classifyCenterShipping(cname, stat.boxesCeilSum, stat.boxesExactSum, Boolean(stat.hasManualBoxOverride));
+  return info.type === '쉽먼트(택배)';
+ });
+ if (shipCenters.length === 0) {
+  showToast('ℹ️ 현재 쉽먼트(택배, 9박스 이하)로 판정된 물류센터가 없습니다.');
+  return;
+ }
+ const sheetNameInputVal = (document.getElementById('sheetNameInput') ? document.getElementById('sheetNameInput').value.trim() : '') || formatLocalTodayYmd();
+ const rows = shipCenters.map(([cname, stat], idx) => {
+  const logi = findLogisticsInfoByCenter(cname) || {};
+  const poStr = getCenterOrderNumbers(stat);
+  const itemSummary = (stat.items || []).map(it => `${it.name}(${it.qty}개/${it.boxesCeil}박스)`).join(' / ');
+  const remarkSummary = (stat.items || []).map(it => getCenterItemRemark(cname, it.name)).filter(Boolean).join(' / ');
+  return {
+   'No': idx + 1,
+   '물류센터(점포)': cname,
+   '받는분(점포명)': logi['점포명(고객명)'] || cname,
+   '전화번호1': logi['전화번호1'] || '',
+   '전화번호2': logi['전화번호2'] || '',
+   '우편번호': logi['우편번호'] || '',
+   '배송주소': logi['주소'] || '',
+   '출고박스수': stat.boxesCeilSum,
+   '총납품수량(개)': stat.qtySum,
+   '발주번호': poStr || '-',
+   '품목내역': itemSummary,
+   '물류비고': logi['비고'] || '',
+   '특이건메모': remarkSummary
+  };
+ });
+ const ws = XLSX.utils.json_to_sheet(rows);
+ ws['!cols'] = [{ wch: 6 }, { wch: 14 }, { wch: 24 }, { wch: 16 }, { wch: 16 }, { wch: 10 }, { wch: 42 }, { wch: 12 }, { wch: 14 }, { wch: 20 }, { wch: 46 }, { wch: 22 }, { wch: 24 }];
+ const wb = XLSX.utils.book_new();
+ XLSX.utils.book_append_sheet(wb, ws, '쉽먼트_송장양식');
+ await saveWorkbookFile(wb, `쿠팡_쉽먼트_택배송장양식_${sheetNameInputVal}.xlsx`, `📦 쉽먼트(택배) ${shipCenters.length}개 센터 송장용 엑셀 저장 완료!`);
  }
  function getCenterRemarkKey(centerName, prodName) {
  return `${String(centerName || '').trim()}__${String(prodName || '').trim()}`;
@@ -4111,11 +4315,17 @@ function switchTab(tabId, btnEl) {
    }
   }
   }
-  const hasStockCol = (r['현재 가용재고'] !== undefined || r['가용재고'] !== undefined || r['재고'] !== undefined);
+  const rawStockCell = r['현재 가용재고(잘넷)'] !== undefined ? r['현재 가용재고(잘넷)'] : (r['현재 가용재고'] !== undefined ? r['현재 가용재고'] : (r['가용재고'] !== undefined ? r['가용재고'] : r['재고']));
+  const rawVentaCell = r['벤타 재고'] !== undefined ? r['벤타 재고'] : r['벤타새상품'];
+  const hasStockCol = (rawStockCell !== undefined || rawVentaCell !== undefined);
   if (hasStockCol) {
-  const rawSt = String(r['현재 가용재고'] !== undefined ? r['현재 가용재고'] : (r['가용재고'] !== undefined ? r['가용재고'] : r['재고'])).replace(/,/g, '').trim();
-  if (rawSt !== '' && rawSt !== '-' && rawSt !== '재고 미등록' && !isNaN(Number(rawSt))) {
-   const stVal = Math.round(Number(rawSt));
+  const rawSt = String(rawStockCell === undefined ? '' : rawStockCell).replace(/,/g, '').trim();
+  const rawVt = String(rawVentaCell === undefined ? '' : rawVentaCell).replace(/,/g, '').trim();
+  const hasValidSt = (rawSt !== '' && rawSt !== '-' && rawSt !== '재고 미등록' && !isNaN(Number(rawSt)));
+  const hasValidVt = (rawVt !== '' && rawVt !== '-' && rawVt !== '재고 미등록' && !isNaN(Number(rawVt)));
+  if (hasValidSt || hasValidVt) {
+   const stVal = hasValidSt ? Math.round(Number(rawSt)) : (inv ? Number(inv.stock || 0) : 0);
+   const vtVal = hasValidVt ? Math.round(Number(rawVt)) : (inv ? Number(inv.ventaStock || 0) : 0);
    if (noStockManage) {
    noStockManage = false;
    autoTurnedOnCount++;
@@ -4123,8 +4333,11 @@ function switchTab(tabId, btnEl) {
    const targetCode = cleanCode || (inv ? inv.itemCode : `SKU-${skuId}`);
    if (inv) {
    if (!slotLocked) {
-    inv.stock = stVal;
-    inv.availStock = stVal;
+    if (hasValidSt) {
+     inv.stock = stVal;
+     inv.availStock = stVal;
+    }
+    if (hasValidVt) inv.ventaStock = vtVal;
     stockUpdated = true;
    }
    } else if (targetCode) {
@@ -4136,6 +4349,7 @@ function switchTab(tabId, btnEl) {
     location: '',
     safeStock: 0,
     stock: stVal,
+    ventaStock: vtVal,
     pendingQty: 0,
     availStock: stVal
    };
@@ -4230,7 +4444,27 @@ function switchTab(tabId, btnEl) {
   try {
    const data = new Uint8Array(evt.target.result);
    const wb = XLSX.read(data, { type: 'array' });
-   parseMasterSheet(wb, file.name);
+   const ws = wb.Sheets[wb.SheetNames[0]];
+   const previewRows = ws ? XLSX.utils.sheet_to_json(ws, { defval: "" }) : [];
+   const validSkuSet = new Set();
+   previewRows.forEach(r => {
+    const nm = String(r['상품명'] || r['SKU 이름'] || r['쿠팡 상품명'] || r['품명'] || "").trim();
+    const sId = String(r['SKU ID'] || r['SKU 번호'] || r['SKU_ID'] || "").trim();
+    if (nm && hasValidSkuId(sId)) validSkuSet.add(sId);
+   });
+   if (validSkuSet.size === 0) {
+    showToast('⚠️ 유효한 [SKU ID]와 [상품명]이 있는 행을 찾을 수 없습니다. 기존 목록을 유지했습니다.');
+    return;
+   }
+   if (masterItems.length > 0) {
+    showConfirmModal(
+     '납품품목 마스터 엑셀 업로드 확인',
+     `파일: ${file.name}\n인식된 SKU: ${validSkuSet.size}종\n\n현재 등록된 마스터 품목 ${masterItems.length}종을 업로드 파일 기준으로 교체합니다. 계속하시겠습니까?`,
+     () => parseMasterSheet(wb, file.name)
+    );
+   } else {
+    parseMasterSheet(wb, file.name);
+   }
   } catch (err) {
    showToast('⚠️ 납품품목 엑셀 형식을 처리하지 못했습니다. 파일을 확인해 주세요.');
   } finally {
@@ -4239,7 +4473,7 @@ function switchTab(tabId, btnEl) {
  };
  reader.readAsArrayBuffer(file);
  }
- function exportMasterToExcel() {
+ async function exportMasterToExcel() {
  const validItems = masterItems.filter(m => m && hasValidSkuId(m.skuId));
  if (validItems.length === 0) {
   showToast('⚠️ 다운로드할 품목 데이터가 없습니다.');
@@ -4297,7 +4531,7 @@ function switchTab(tabId, btnEl) {
  const ws = XLSX.utils.json_to_sheet(exportRows);
  const wb = XLSX.utils.book_new();
  XLSX.utils.book_append_sheet(wb, ws, '마스터_및_재고통합');
-  XLSX.writeFile(wb, `쿠팡납품마스터_및_재고통합_${formatLocalTodayYmd()}.xlsx`);
+ await saveWorkbookFile(wb, `쿠팡납품마스터_및_재고통합_${formatLocalTodayYmd()}.xlsx`, `💾 마스터·재고 통합 엑셀 (${validItems.length}종) 저장 완료!`);
  }
  function normalizeDateString(rawVal, fallbackDate) {
  if (rawVal !== undefined && rawVal !== null && rawVal !== "") {
@@ -4642,20 +4876,16 @@ function switchTab(tabId, btnEl) {
  ws['A1'] = { t: 's', v: '입고가(VAT별도)', s: headerStyle };
  ws['B1'] = { t: 's', v: '납품가(VAT포함)', s: headerStyle };
  ws['C1'] = { t: 's', v: '상품명', s: headerStyle };
+ const centerEndCol = Math.max(29, 3 + listActiveCenters.length - 1);
+ const sumStartCol = centerEndCol + 1;
  listActiveCenters.forEach((cname, idx) => {
   const cIdx = 3 + idx;
-  if (cIdx <= 29) {
   const addr = XLSX.utils.encode_cell({ r: 0, c: cIdx });
   ws[addr] = { t: 's', v: cname, s: centerHeaderStyle };
-  }
  });
- ws['AE1'] = { t: 's', v: '총 발주수량', s: headerStyle };
- ws['AF1'] = { t: 's', v: '총 박스수', s: headerStyle };
- ws['AG1'] = { t: 's', v: '매출합계(공급가)', s: headerStyle };
- ws['AH1'] = { t: 's', v: '매출합계(VAT포함)', s: headerStyle };
- ws['AI1'] = { t: 's', v: '매입합계(원가·VAT별도)', s: headerStyle };
- ws['AJ1'] = { t: 's', v: '수익금(공급가기준)', s: headerStyle };
- ws['AK1'] = { t: 's', v: '수익률', s: headerStyle };
+ ['총 발주수량', '총 박스수', '매출합계(공급가)', '매출합계(VAT포함)', '매입합계(원가·VAT별도)', '수익금(공급가기준)', '수익률'].forEach((label, offset) => {
+  ws[XLSX.utils.encode_cell({ r: 0, c: sumStartCol + offset })] = { t: 's', v: label, s: headerStyle };
+ });
  let itemsToPlace = [];
  if (rowMode === 'active' || masterItems.length === 0) {
   const seenNames = new Set();
@@ -4717,13 +4947,14 @@ function switchTab(tabId, btnEl) {
   ws[XLSX.utils.encode_cell({ r, c: 2 })] = { t: 's', v: item.name };
  });
  const lastRow = Math.max(itemsToPlace.length + 5, 6);
- ws['!ref'] = XLSX.utils.encode_range({ s: { r: 0, c: 0 }, e: { r: lastRow, c: 36 } });
+ const lastColIdx = sumStartCol + 6;
+ ws['!ref'] = XLSX.utils.encode_range({ s: { r: 0, c: 0 }, e: { r: lastRow, c: lastColIdx } });
  const cols = [
   { wch: 14 },
   { wch: 14 },
   { wch: 42 }
  ];
- for (let c = 3; c <= 29; c++) {
+ for (let c = 3; c <= centerEndCol; c++) {
   cols.push({ wch: c < 3 + listActiveCenters.length ? 11 : 6 });
  }
  cols.push(
@@ -4737,7 +4968,7 @@ function switchTab(tabId, btnEl) {
  );
  ws['!cols'] = cols;
  XLSX.utils.book_append_sheet(wb, ws, sheetName);
- return { wb, maxProductRowIdx: itemsToPlace.length };
+ return { wb, maxProductRowIdx: itemsToPlace.length, centerEndCol };
  }
  function computeDateRecordsFromRows(listRows, mappedProductSet) {
   const fallbackDate = document.getElementById('defaultDateInput').value || formatLocalTodayYmd();
@@ -5096,6 +5327,7 @@ function switchTab(tabId, btnEl) {
  uploadedListFileNames = [`${rec.date}_실적장부복원`];
  activeLoadedLedgerDate = rec.date;
  centerActualBoxOverrides = {};
+ saveCenterActualBoxOverrides();
  isCurrentOrderStockSettled = true;
  markOrderRowsSettled(syntheticRows, true);
  document.getElementById('defaultDateInput').value = rec.date;
@@ -5120,7 +5352,10 @@ function switchTab(tabId, btnEl) {
   ws[addr] = { ...cell, s: style };
   if (numberFormat) ws[addr].z = numberFormat;
  }
- function styleDeliveryWorksheet(ws, centerTotals, rowMode, maxProdRow, sumQtyRow, sumFinRow, sumVatRow, shipRow) {
+ function styleDeliveryWorksheet(ws, centerTotals, rowMode, maxProdRow, sumQtyRow, sumFinRow, sumVatRow, shipRow, centerEndCol = 29) {
+  const sumStartCol = centerEndCol + 1;
+  const lastColIdx = sumStartCol + 6;
+  const colQtyLetter = XLSX.utils.encode_col(sumStartCol);
   const border = {
    top: { style: 'thin', color: { rgb: 'D7DEE8' } },
    bottom: { style: 'thin', color: { rgb: 'D7DEE8' } },
@@ -5141,24 +5376,24 @@ function switchTab(tabId, btnEl) {
   const qtyFormat = '#,##0;[Red]-#,##0;"–"';
   const moneyFormat = '#,##0;[Red]-#,##0;"–"';
   const cols = ws['!cols'] || [];
-  for (let c = 0; c <= 36; c++) {
+  for (let c = 0; c <= lastColIdx; c++) {
    if (!cols[c]) cols[c] = {};
-   if (c >= 3 && c <= 29 && rowMode === 'active') {
+   if (c >= 3 && c <= centerEndCol && rowMode === 'active') {
     const active = Object.values(centerTotals || {}).some(st => st && st.col === c && Number(st.qtySum || 0) > 0);
     cols[c].hidden = !active;
     if (active && !cols[c].wch) cols[c].wch = 12;
    }
    if ((c === 0 || c === 1) && !cols[c].wch) cols[c].wch = 14;
    if (c === 2 && !cols[c].wch) cols[c].wch = 38;
-   if (c >= 30 && !cols[c].wch) cols[c].wch = 16;
+   if (c >= sumStartCol && !cols[c].wch) cols[c].wch = 16;
   }
   ws['!cols'] = cols;
   ws['!rows'] = ws['!rows'] || [];
   ws['!rows'][0] = { ...(ws['!rows'][0] || {}), hpt: 30 };
-  for (let c = 0; c <= 36; c++) setWorksheetCellStyle(ws, 0, c, headerStyle);
+  for (let c = 0; c <= lastColIdx; c++) setWorksheetCellStyle(ws, 0, c, headerStyle);
   for (let r = 1; r <= maxProdRow; r++) {
    const excelRow = r + 1;
-   const qtyCell = ws[`AE${excelRow}`];
+   const qtyCell = ws[`${colQtyLetter}${excelRow}`];
    const qty = Number(qtyCell && qtyCell.v || 0);
    const hasOrder = Number.isFinite(qty) && qty > 0;
    if (rowMode === 'active') {
@@ -5168,11 +5403,11 @@ function switchTab(tabId, btnEl) {
    }
    const fill = r % 2 === 0 ? 'F8FAFC' : 'FFFFFF';
    const rowStyle = { ...bodyBase, fill: { patternType: 'solid', fgColor: { rgb: fill } } };
-   for (let c = 0; c <= 36; c++) {
+   for (let c = 0; c <= lastColIdx; c++) {
     let fmt = null;
-    if (c === 0 || c === 1 || (c >= 32 && c <= 35)) fmt = moneyFormat;
-    else if ((c >= 3 && c <= 30) || c === 31) fmt = qtyFormat;
-    else if (c === 36) fmt = '0.0%';
+    if (c === 0 || c === 1 || (c >= sumStartCol + 2 && c <= sumStartCol + 5)) fmt = moneyFormat;
+    else if ((c >= 3 && c <= sumStartCol) || c === sumStartCol + 1) fmt = qtyFormat;
+    else if (c === lastColIdx) fmt = '0.0%';
     setWorksheetCellStyle(ws, r, c, rowStyle, fmt);
    }
   }
@@ -5189,8 +5424,8 @@ function switchTab(tabId, btnEl) {
     alignment: { vertical: 'center' },
     border
    };
-   for (let c = 0; c <= 36; c++) {
-    const fmt = c === 36 ? '0.0%' : ((c >= 30 && c <= 35) ? moneyFormat : qtyFormat);
+   for (let c = 0; c <= lastColIdx; c++) {
+    const fmt = c === lastColIdx ? '0.0%' : ((c >= sumStartCol && c <= sumStartCol + 5) ? moneyFormat : qtyFormat);
     setWorksheetCellStyle(ws, r, c, style, fmt);
    }
    ws['!rows'][r] = { ...(ws['!rows'][r] || {}), hpt: 23 };
@@ -5198,7 +5433,7 @@ function switchTab(tabId, btnEl) {
   if (ws['!ref']) {
    const range = XLSX.utils.decode_range(ws['!ref']);
    range.e.r = Math.min(range.e.r, shipRow - 1);
-   range.e.c = Math.max(range.e.c, 36);
+   range.e.c = Math.max(range.e.c, lastColIdx);
    ws['!ref'] = XLSX.utils.encode_range(range);
   }
  }
@@ -5276,31 +5511,42 @@ function switchTab(tabId, btnEl) {
   ws = wbOut.Sheets[targetSheetName];
   maxProdRow = Math.max(built.maxProductRowIdx, 1);
  }
+ const centerEndCol = isStandaloneMode ? Math.max(29, 3 + listActiveCenters.length - 1) : 29;
+ const sumStartCol = centerEndCol + 1;
+ const lastColIdx = sumStartCol + 6;
+ const cCenterEnd = XLSX.utils.encode_col(centerEndCol);
+ const cQty = XLSX.utils.encode_col(sumStartCol);
+ const cBox = XLSX.utils.encode_col(sumStartCol + 1);
+ const cRevSup = XLSX.utils.encode_col(sumStartCol + 2);
+ const cRevVat = XLSX.utils.encode_col(sumStartCol + 3);
+ const cCost = XLSX.utils.encode_col(sumStartCol + 4);
+ const cProfit = XLSX.utils.encode_col(sumStartCol + 5);
+ const cMargin = XLSX.utils.encode_col(sumStartCol + 6);
  const centerColMap = {};
  const emptyCenterCols = [];
  if (onlyListCenters || isStandaloneMode) {
-  for (let c = 3; c <= 29; c++) {
+  for (let c = 3; c <= centerEndCol; c++) {
   const addr = XLSX.utils.encode_cell({ r: 0, c: c });
   if (ws[addr]) ws[addr].v = "";
   delete ws[addr];
   }
   listActiveCenters.forEach((centerName, idx) => {
   const cIdx = 3 + idx;
-  if (cIdx <= 29) {
+  if (cIdx <= centerEndCol) {
    centerColMap[centerName] = cIdx;
    ws[XLSX.utils.encode_cell({ r: 0, c: cIdx })] = { t: 's', v: centerName };
   }
   });
-  for (let c = 3 + listActiveCenters.length; c <= 29; c++) { emptyCenterCols.push(c); }
+  for (let c = 3 + listActiveCenters.length; c <= centerEndCol; c++) { emptyCenterCols.push(c); }
  } else {
-  for (let c = 3; c <= 29; c++) {
+  for (let c = 3; c <= centerEndCol; c++) {
   const cell = ws[XLSX.utils.encode_cell({ r: 0, c: c })];
   const val = cell && cell.v ? String(cell.v).trim() : "";
   if (val) { centerColMap[val] = c; } else { emptyCenterCols.push(c); }
   }
  }
  for (let r = 1; r <= maxProdRow; r++) {
-  for (let c = 3; c <= 29; c++) {
+  for (let c = 3; c <= centerEndCol; c++) {
   delete ws[XLSX.utils.encode_cell({ r: r, c: c })];
   }
  }
@@ -5563,15 +5809,15 @@ function switchTab(tabId, btnEl) {
   const rowBoxesCeil = details.reduce((acc, x) => acc + x.boxesCeil, 0);
   const meta = rowMeta[r] || { name: "", cost: 0, price: 0, skuId: "", boxQty: 1 };
   const fin = calcRowFinancials(rowQty, meta.cost, meta.price);
-  ws[`AE${excelRow}`] = { t: 'n', f: `SUM(D${excelRow}:AD${excelRow})`, v: rowQty };
+  ws[`${cQty}${excelRow}`] = { t: 'n', f: `SUM(D${excelRow}:${cCenterEnd}${excelRow})`, v: rowQty };
   if (isStandaloneMode) {
-  ws[`AF${excelRow}`] = { t: 'n', v: rowBoxesCeil };
+  ws[`${cBox}${excelRow}`] = { t: 'n', v: rowBoxesCeil };
   }
-  ws[`AG${excelRow}`] = { t: 'n', f: `ROUND((AE${excelRow}*B${excelRow})/1.1,0)`, v: fin.revSupply };
-  ws[`AH${excelRow}`] = { t: 'n', f: `AE${excelRow}*B${excelRow}`, v: fin.revVat };
-  ws[`AI${excelRow}`] = { t: 'n', f: `AE${excelRow}*A${excelRow}`, v: fin.costSupply };
-  ws[`AJ${excelRow}`] = { t: 'n', f: `AG${excelRow}-AI${excelRow}`, v: fin.profitSupply };
-  ws[`AK${excelRow}`] = { t: 'n', f: `IFERROR(AJ${excelRow}/AG${excelRow},"")`, v: fin.revSupply > 0 ? fin.profitSupply / fin.revSupply : "" };
+  ws[`${cRevSup}${excelRow}`] = { t: 'n', f: `ROUND((${cQty}${excelRow}*B${excelRow})/1.1,0)`, v: fin.revSupply };
+  ws[`${cRevVat}${excelRow}`] = { t: 'n', f: `${cQty}${excelRow}*B${excelRow}`, v: fin.revVat };
+  ws[`${cCost}${excelRow}`] = { t: 'n', f: `${cQty}${excelRow}*A${excelRow}`, v: fin.costSupply };
+  ws[`${cProfit}${excelRow}`] = { t: 'n', f: `${cRevSup}${excelRow}-${cCost}${excelRow}`, v: fin.profitSupply };
+  ws[`${cMargin}${excelRow}`] = { t: 'n', f: `IFERROR(${cProfit}${excelRow}/${cRevSup}${excelRow},"")`, v: fin.revSupply > 0 ? fin.profitSupply / fin.revSupply : "" };
   if (rowQty > 0) {
   activeSkuCount++;
   totalRevSupply += fin.revSupply;
@@ -5601,21 +5847,21 @@ function switchTab(tabId, btnEl) {
  if (Object.values(centerTotals).some(st => st.hasManualBoxOverride)) { grandTotalBoxesCeil = Object.values(centerTotals).reduce((acc, st) => acc + (st.qtySum > 0 ? st.boxesCeilSum : 0), 0); }
  const totalProfitSupply = totalRevSupply - totalCostSupply;
  const totalProfitVat = totalRevVat - totalCostVat;
- ws[`AE${sumQtyRow}`] = { t: 'n', f: `SUM(AE2:AE${lastDataExcelRow})`, v: totalMappedQty };
+ ws[`${cQty}${sumQtyRow}`] = { t: 'n', f: `SUM(${cQty}2:${cQty}${lastDataExcelRow})`, v: totalMappedQty };
  if (isStandaloneMode) {
-  ws[`AF${sumQtyRow}`] = { t: 'n', f: `SUM(AF2:AF${lastDataExcelRow})`, v: grandTotalBoxesCeil };
+  ws[`${cBox}${sumQtyRow}`] = { t: 'n', f: `SUM(${cBox}2:${cBox}${lastDataExcelRow})`, v: grandTotalBoxesCeil };
  }
- ws[`AG${sumFinRow}`] = { t: 'n', f: `SUM(AG2:AG${lastDataExcelRow})`, v: totalRevSupply };
- ws[`AH${sumFinRow}`] = { t: 'n', f: `SUM(AH2:AH${lastDataExcelRow})`, v: totalRevVat };
- ws[`AI${sumFinRow}`] = { t: 'n', f: `SUM(AI2:AI${lastDataExcelRow})`, v: totalCostSupply };
- ws[`AJ${sumFinRow}`] = { t: 'n', f: `SUM(AJ2:AJ${lastDataExcelRow})`, v: totalProfitSupply };
- ws[`AK${sumFinRow}`] = { t: 'n', f: `IFERROR(AJ${sumFinRow}/AG${sumFinRow},0)`, v: totalRevSupply > 0 ? totalProfitSupply / totalRevSupply : 0 };
- ws[`AG${sumVatRow}`] = { t: 'n', f: `SUM(AH2:AH${lastDataExcelRow})`, v: totalRevVat };
- ws[`AI${sumVatRow}`] = { t: 'n', f: `ROUND(AI${sumFinRow}*1.1,0)`, v: totalCostVat };
- ws[`AJ${sumVatRow}`] = { t: 'n', f: `AG${sumVatRow}-AI${sumVatRow}`, v: totalProfitVat };
- ws[`AK${sumVatRow}`] = { t: 'n', f: `IFERROR(AJ${sumVatRow}/AG${sumVatRow},0)`, v: totalRevVat > 0 ? totalProfitVat / totalRevVat : 0 };
- ws['!ref'] = XLSX.utils.encode_range({ s: { r: 0, c: 0 }, e: { r: shipRow + 2, c: 36 } });
- styleDeliveryWorksheet(ws, centerTotals, rowMode, maxProdRow, sumQtyRow, sumFinRow, sumVatRow, shipRow);
+ ws[`${cRevSup}${sumFinRow}`] = { t: 'n', f: `SUM(${cRevSup}2:${cRevSup}${lastDataExcelRow})`, v: totalRevSupply };
+ ws[`${cRevVat}${sumFinRow}`] = { t: 'n', f: `SUM(${cRevVat}2:${cRevVat}${lastDataExcelRow})`, v: totalRevVat };
+ ws[`${cCost}${sumFinRow}`] = { t: 'n', f: `SUM(${cCost}2:${cCost}${lastDataExcelRow})`, v: totalCostSupply };
+ ws[`${cProfit}${sumFinRow}`] = { t: 'n', f: `SUM(${cProfit}2:${cProfit}${lastDataExcelRow})`, v: totalProfitSupply };
+ ws[`${cMargin}${sumFinRow}`] = { t: 'n', f: `IFERROR(${cProfit}${sumFinRow}/${cRevSup}${sumFinRow},0)`, v: totalRevSupply > 0 ? totalProfitSupply / totalRevSupply : 0 };
+ ws[`${cRevSup}${sumVatRow}`] = { t: 'n', f: `SUM(${cRevVat}2:${cRevVat}${lastDataExcelRow})`, v: totalRevVat };
+ ws[`${cCost}${sumVatRow}`] = { t: 'n', f: `ROUND(${cCost}${sumFinRow}*1.1,0)`, v: totalCostVat };
+ ws[`${cProfit}${sumVatRow}`] = { t: 'n', f: `${cRevSup}${sumVatRow}-${cCost}${sumVatRow}`, v: totalProfitVat };
+ ws[`${cMargin}${sumVatRow}`] = { t: 'n', f: `IFERROR(${cProfit}${sumVatRow}/${cRevSup}${sumVatRow},0)`, v: totalRevVat > 0 ? totalProfitVat / totalRevVat : 0 };
+ ws['!ref'] = XLSX.utils.encode_range({ s: { r: 0, c: 0 }, e: { r: shipRow + 2, c: lastColIdx } });
+ styleDeliveryWorksheet(ws, centerTotals, rowMode, maxProdRow, sumQtyRow, sumFinRow, sumVatRow, shipRow, centerEndCol);
  currentRunDateRecords = computeDateRecordsFromRows(listRows, mappedProductNamesSet);
  if (!opts.skipLedgerUpsert && document.getElementById('chkAutoSaveDateLedger').checked) { upsertLedgerRecords(currentRunDateRecords); } else {
   renderAllDateTables();
@@ -6020,6 +6266,7 @@ function switchTab(tabId, btnEl) {
   <ul style="margin-top:8px; margin-left:20px; line-height:1.65;">${vioItemsHtml}</ul>
   </div>`;
  }
+ latestVentaPurchaseList = ventaPurchaseList;
  if (ventaPurchaseList.length > 0) {
   const ventaItemsHtml = ventaPurchaseList.map(g => {
   const skuDesc = g.skus.map(s => `${escapeHtml(s.name)}(발주 ${formatNum(s.orderQty)}개 ×${s.mult}÷${s.div} → 차감 ${formatNum(s.reqQtyCeil)}개)`).join(', ');
@@ -6028,7 +6275,10 @@ function switchTab(tabId, btnEl) {
   alertHtml += `<div class="alert-box alert-warn" style="border-width:1.5px;">
   <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
    <b>🟡 벤타코리아 매입 필요 안내 (${ventaPurchaseList.length}개 품목코드): 잘넷 재고 부족분을 벤타코리아 재고에서 매입해 납품 가능합니다!</b>
-   <button type="button" class="btn-outline btn-sm" style="border-color:#d97706; color:#92400e;" onclick="jumpToVentaPurchaseInMaster()">🟡 벤타 매입 품목만 보기</button>
+   <div style="display:flex; gap:6px; flex-wrap:wrap;">
+    <button type="button" class="btn-success btn-sm" onclick="exportVentaPurchaseToExcel()">📥 벤타 매입 발주서 엑셀</button>
+    <button type="button" class="btn-outline btn-sm" style="border-color:#d97706; color:#92400e;" onclick="jumpToVentaPurchaseInMaster()">🟡 벤타 매입 품목만 보기</button>
+   </div>
   </div>
   <ul style="margin-top:6px; margin-left:20px; line-height:1.6;">${ventaItemsHtml}</ul>
   </div>`;
@@ -7026,7 +7276,7 @@ function switchTab(tabId, btnEl) {
       <th class="num">매출(VAT포함)</th>
       <th class="num">박스수</th>
       <th class="num">매출(공급가)</th>
-      <th class="num">예상수익(VAT별도)</th>
+      <th class="num">예상수익(${vatMode === 'vat' ? 'VAT포함' : 'VAT별도'})</th>
       </tr>
      </thead>
      <tbody>${skuRowsHtml}</tbody>
@@ -7283,8 +7533,20 @@ function switchTab(tabId, btnEl) {
    return;
   }
   const recs = computeDateRecordsFromRows(mergedRows, null);
-  upsertLedgerRecords(recs);
-  showToast(`✅ ${files.length}개 파일에서 총 ${recs.length}일치 실적이 집계·저장되었습니다.`);
+  const overlapDates = recs.map(r => r.date).filter(d => dateLedgerRecords.some(ex => ex.date === d));
+  if (overlapDates.length > 0) {
+   showConfirmModal(
+    '기존 실적 일자 덮어쓰기 확인',
+    `이미 등록된 납품일자(${overlapDates.slice(0, 6).join(', ')}${overlapDates.length > 6 ? ' 외' : ''})가 포함되어 있습니다.\n\n총 ${recs.length}일치 실적을 새 파일 기준으로 반영(기존 동일 일자 교체)하시겠습니까?`,
+    () => {
+     upsertLedgerRecords(recs);
+     showToast(`✅ ${files.length}개 파일에서 총 ${recs.length}일치 실적이 집계·저장되었습니다.`);
+    }
+   );
+  } else {
+   upsertLedgerRecords(recs);
+   showToast(`✅ ${files.length}개 파일에서 총 ${recs.length}일치 실적이 집계·저장되었습니다.`);
+  }
  };
  files.forEach(file => {
   const reader = new FileReader();
@@ -7301,15 +7563,27 @@ function switchTab(tabId, btnEl) {
     if (!ws) throw new Error('첫 번째 시트를 찾을 수 없습니다.');
     const rows = XLSX.utils.sheet_to_json(ws, { defval: "" });
     if (!rows.length) throw new Error('발주 행이 없습니다.');
-    let fileFallbackDate = document.getElementById('defaultDateInput').value;
+    const keys = Object.keys(rows[0]);
+    if (!keys.includes('물류센터') || !keys.includes('확정수량')) throw new Error('필수 열(물류센터, 확정수량)을 찾을 수 없습니다.');
+    let fileFallbackDate = document.getElementById('defaultDateInput').value || formatLocalTodayYmd();
     const fnMatchFull = file.name.match(/(20\d{2})[-_.]?(\d{2})[-_.]?(\d{2})/);
     if (fnMatchFull) {
      fileFallbackDate = `${fnMatchFull[1]}-${fnMatchFull[2]}-${fnMatchFull[3]}`;
     }
+    let validInFile = 0;
     rows.forEach(r => {
+     const centerVal = String(r['물류센터'] || '').trim();
+     const skuVal = String(r['SKU 이름'] || r['상품명'] || r['SKU 번호'] || r['SKU ID'] || '').trim();
+     const rawQty = String(r['확정수량'] === undefined || r['확정수량'] === null ? '' : r['확정수량']).replace(/,/g, '').trim();
+     if ((!centerVal && !skuVal) || centerVal === '합계' || centerVal === '총계' || skuVal === '합계' || skuVal === '총계' || !centerVal) return;
+     const qty = rawQty === '' ? 0 : Number(rawQty);
+     if (!Number.isFinite(qty) || qty < 0) throw new Error('확정수량 숫자 오류');
+     r['확정수량'] = qty;
      r.__resolvedDate = extractRowDate(r, fileFallbackDate);
      mergedRows.push(r);
+     validInFile++;
     });
+    if (!validInFile) throw new Error('유효한 발주 행이 없습니다.');
    } catch (err) {
     failures.push(true);
    }
@@ -7439,7 +7713,7 @@ function switchTab(tabId, btnEl) {
  });
  return rowsOut;
  }
- function exportDateSummaryToExcel() {
+ async function exportDateSummaryToExcel() {
  const source = dateLedgerRecords.length > 0 ? dateLedgerRecords : currentRunDateRecords;
  if (!source || source.length === 0) {
   showToast('⚠️ 다운로드할 연/월/일별 실적 데이터가 없습니다.');
@@ -7454,11 +7728,11 @@ function switchTab(tabId, btnEl) {
  ];
  const wb = XLSX.utils.book_new();
  XLSX.utils.book_append_sheet(wb, ws, '연월일별_실적소계');
- XLSX.writeFile(wb, '쿠팡_연월일별_납품실적_및_소계.xlsx');
+ await saveWorkbookFile(wb, '쿠팡_연월일별_납품실적_및_소계.xlsx', '💾 연/월/일별 납품 실적 및 소계 엑셀 저장 완료!');
  }
- function downloadResult() {
+ async function downloadResult() {
  if (!outputWb) return;
- XLSX.writeFile(outputWb, outputFilename);
+ await saveWorkbookFile(outputWb, outputFilename, `💾 [${outputFilename}] 저장 완료!`);
  }
  window.addEventListener('DOMContentLoaded', initMasterItems);
  </script>
