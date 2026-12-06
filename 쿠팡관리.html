@@ -11225,85 +11225,8 @@ function switchTab(tabId, btnEl) {
 })();
 </script>
 
-<script id="zalnet-series-v74-savefix-js">
-(function() {
-  /* showSaveFilePicker가 MIME 파라미터(;charset=utf-8)를 받더라도 안전하게 정제 + iframe 상위 창 폴백 */
-  function sanitizePickerOptions(options) {
-    if (!options || typeof options !== 'object') return options;
-    const cloned = Object.assign({}, options);
-    if (Array.isArray(options.types)) {
-      cloned.types = options.types.map((t) => {
-        if (!t || !t.accept || typeof t.accept !== 'object') return t;
-        const cleanAccept = {};
-        Object.keys(t.accept).forEach((k) => {
-          const baseMime = String(k || 'application/octet-stream').split(';')[0].trim() || 'application/octet-stream';
-          cleanAccept[baseMime] = t.accept[k];
-        });
-        return Object.assign({}, t, { accept: cleanAccept });
-      });
-    }
-    return cloned;
-  }
 
-  function getTopPickerSafe() {
-    try {
-      if (window.top && window.top !== window && typeof window.top.showSaveFilePicker === 'function') {
-        return window.top.showSaveFilePicker.bind(window.top);
-      }
-    } catch (_) {}
-    return null;
-  }
 
-  if (typeof window.showSaveFilePicker === 'function' && !window.showSaveFilePicker.__zalnetV74Wrapped) {
-    const origPicker = window.showSaveFilePicker.bind(window);
-    const wrappedPicker = async function(options) {
-      const safeOpts = sanitizePickerOptions(options);
-      try {
-        return await origPicker(safeOpts);
-      } catch (err) {
-        if (err && err.name === 'AbortError') throw err;
-        /* 런처 iframe 내부에서 SecurityError 발생 시 상위 창 Picker로 1회 시도 */
-        const topPicker = getTopPickerSafe();
-        if (topPicker) {
-          return await topPicker(safeOpts);
-        }
-        throw err;
-      }
-    };
-    wrappedPicker.__zalnetV74Wrapped = true;
-    window.showSaveFilePicker = wrappedPicker;
-  }
 
-  /* saveFileNativeFirst 중복 호출(저장 창 2번 팝업) 완전 차단 락 */
-  let saveInFlight = false;
-  let lastSaveDoneAt = 0;
-
-  function wrapSaveFileNativeFirst() {
-    if (typeof window.saveFileNativeFirst !== 'function' || window.saveFileNativeFirst.__zalnetV74Locked) return;
-    const origSave = window.saveFileNativeFirst;
-    const lockedSave = async function(opts) {
-      const now = Date.now();
-      if (saveInFlight || (now - lastSaveDoneAt) < 700) {
-        return 'cancelled';
-      }
-      saveInFlight = true;
-      try {
-        return await origSave.apply(this, arguments);
-      } finally {
-        saveInFlight = false;
-        lastSaveDoneAt = Date.now();
-      }
-    };
-    lockedSave.__zalnetV74Locked = true;
-    window.saveFileNativeFirst = lockedSave;
-  }
-
-  wrapSaveFileNativeFirst();
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', wrapSaveFileNativeFirst);
-  }
-  window.addEventListener('load', wrapSaveFileNativeFirst);
-})();
-</script>
 </body>
 </html>
