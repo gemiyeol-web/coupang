@@ -1542,6 +1542,178 @@ html.zalnet-dark body [data-z-io-box="1"] {
   border-color: #334155 !important;
 }
 </style>
+
+<style id="zalnet-series-v71-coupang-ui-css">
+/* ZALNET V7.1 — 쿠팡관리 중복 불러오기 버튼 제거 & 상단 메뉴탭 숫자/텍스트 수직 가운데 정렬 */
+
+/* 1. 실적 소계 테이블 '관리' 열의 중복 불러오기 버튼 숨김 + 삭제 버튼 중앙 정돈 */
+html body [data-z-v71-hide-load="1"] {
+  display: none !important;
+}
+html body td[data-z-v71-manage-cell="1"] {
+  white-space: nowrap !important;
+  text-align: center !important;
+  padding-left: 8px !important;
+  padding-right: 8px !important;
+}
+html body td[data-z-v71-manage-cell="1"] > div {
+  justify-content: center !important;
+  gap: 4px !important;
+}
+
+/* 2. 상단 메뉴탭 아이콘 · 한글 텍스트 · 숫자 높이 통일 및 수직 가운데 정렬 */
+html body [data-z-v71-tab="1"] {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  line-height: 1.25 !important;
+  vertical-align: middle !important;
+}
+html body [data-z-v71-tab="1"] .z-v71-tab-icon {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  line-height: 1 !important;
+  flex-shrink: 0 !important;
+}
+html body [data-z-v71-tab="1"] .z-v71-tab-label {
+  display: inline-block !important;
+  line-height: 1.25 !important;
+  vertical-align: middle !important;
+}
+html body [data-z-v71-tab="1"] [data-z-v71-num="1"] {
+  display: inline !important;
+  font-size: 1em !important;
+  font-family: inherit !important;
+  font-weight: inherit !important;
+  line-height: inherit !important;
+  vertical-align: baseline !important;
+  position: static !important;
+  top: auto !important;
+  transform: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  font-variant-numeric: tabular-nums !important;
+}
+</style>
+
+
+
+<style id="zalnet-series-v73-coupang-summary-css">
+html body #z-v73-quick-bar {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+  padding: 8px 12px !important;
+  margin-bottom: 8px !important;
+  border-radius: 10px !important;
+  border: 1px solid #e2e8f0 !important;
+  background: #f8fafc !important;
+}
+html.zalnet-dark body #z-v73-quick-bar {
+  background: #14171f !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+}
+html body #z-v73-quick-bar .z-v73-btn-group {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  gap: 6px !important;
+}
+html body #z-v73-quick-bar .z-v73-qbtn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  height: 28px !important;
+  padding: 0 10px !important;
+  border-radius: 8px !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  cursor: pointer !important;
+  border: 1px solid #cbd5e1 !important;
+  background: #ffffff !important;
+  color: #334155 !important;
+  transition: all 0.14s ease !important;
+}
+html body #z-v73-quick-bar .z-v73-qbtn:hover {
+  background: #f1f5f9 !important;
+  border-color: #94a3b8 !important;
+}
+html body #z-v73-quick-bar .z-v73-qbtn.is-active {
+  background: #2563eb !important;
+  border-color: #1d4ed8 !important;
+  color: #ffffff !important;
+}
+html.zalnet-dark body #z-v73-quick-bar .z-v73-qbtn {
+  background: #1c202a !important;
+  border-color: rgba(255, 255, 255, 0.16) !important;
+  color: #cbd5e1 !important;
+}
+html.zalnet-dark body #z-v73-quick-bar .z-v73-qbtn.is-active {
+  background: #3b82f6 !important;
+  border-color: #60a5fa !important;
+  color: #ffffff !important;
+}
+html body .z-v73-table-scroll {
+  max-height: 62vh !important;
+  overflow-y: auto !important;
+  overflow-x: auto !important;
+  position: relative !important;
+  scrollbar-width: thin;
+}
+html body .z-v73-table-scroll table {
+  border-collapse: separate !important;
+  border-spacing: 0 !important;
+}
+html body .z-v73-table-scroll thead th {
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 12 !important;
+  background-color: #f1f5f9 !important;
+  box-shadow: inset 0 -1px 0 #cbd5e1 !important;
+}
+html.zalnet-dark body .z-v73-table-scroll thead th {
+  background-color: #181c26 !important;
+  box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.14) !important;
+}
+html body .z-v73-table-scroll tr.z-v73-grand-row td {
+  position: sticky !important;
+  bottom: 0 !important;
+  z-index: 11 !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18) !important;
+}
+html body tr.z-v73-month-row {
+  cursor: pointer !important;
+  user-select: none !important;
+}
+html body tr.z-v73-month-row:hover td {
+  filter: brightness(0.97);
+}
+html body tr.z-v73-row-hidden {
+  display: none !important;
+}
+html body .z-v73-chev {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 18px !important;
+  height: 18px !important;
+  margin-right: 6px !important;
+  border-radius: 4px !important;
+  font-size: 11px !important;
+  font-weight: 800 !important;
+  background: rgba(37, 99, 235, 0.12) !important;
+  color: #1d4ed8 !important;
+  vertical-align: middle !important;
+}
+html.zalnet-dark body .z-v73-chev {
+  background: rgba(96, 165, 250, 0.2) !important;
+  color: #93c5fd !important;
+}
+</style>
 </head>
 <body>
   <div class="container">
@@ -2701,7 +2873,7 @@ html.zalnet-dark body [data-z-io-box="1"] {
    try {
     const fileHandle = await window.showSaveFilePicker({
      suggestedName: fileName,
-     types: [{ description, accept: { [mimeType]: [`.${cleanExt}`] } }]
+     types: [{ description, accept: { [String(mimeType || 'application/octet-stream').split(';')[0].trim() || 'application/octet-stream']: [`.${cleanExt}`] } }]
     });
     const writable = await fileHandle.createWritable();
     await writable.write(blob);
@@ -10590,6 +10762,547 @@ function switchTab(tabId, btnEl) {
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initV64);
   else initV64();
+})();
+</script>
+
+<script id="zalnet-series-v71-coupang-ui-js">
+(function() {
+  const EMOJI_LEAD_RE = /^(\s*(?:[\u{1F300}-\u{1FAFF}\u2600-\u27BF][\uFE0F\u200D]?)+)\s*/u;
+  const TAB_TEXT_RE = /자동\s*변환기|실적\s*&\s*소계|납품\s*리스트|쿠팡물류정보/;
+
+  function cleanLabel(str) {
+    return String(str || '')
+      .replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF\uFE0F]/gu, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  /* 1. 실적 소계 테이블 내 '불러오기' 버튼만 선택적으로 숨김 */
+  function hideRowLoadButtons() {
+    const tables = document.querySelectorAll('table');
+    for (let t = 0; t < tables.length; t++) {
+      const tbl = tables[t];
+      const headerTxt = tbl.tHead ? (tbl.tHead.textContent || '') : (tbl.textContent || '').slice(0, 300);
+      if (!(/일자/.test(headerTxt) && /(?:발주건수|확정수량|예상\s*매출)/.test(headerTxt))) continue;
+
+      const btns = tbl.querySelectorAll('tbody td button, tbody td a');
+      for (let i = 0; i < btns.length; i++) {
+        const b = btns[i];
+        if (cleanLabel(b.textContent) === '불러오기') {
+          b.setAttribute('data-z-v71-hide-load', '1');
+          const td = b.closest('td');
+          if (td) td.setAttribute('data-z-v71-manage-cell', '1');
+        }
+      }
+    }
+  }
+
+  /* 2. 상단 메뉴탭 내부 텍스트와 숫자 <span>을 하나의 인라인 기준선으로 통합 정렬 */
+  function alignMenuTabs() {
+    const candidates = document.querySelectorAll('button[onclick*="switchTab"], [role="tab"], nav button, header button, button');
+    for (let i = 0; i < candidates.length; i++) {
+      const btn = candidates[i];
+      if (btn.closest('table, [id*="modal" i], [role="dialog"]')) continue;
+      const txt = (btn.textContent || '').replace(/\s+/g, ' ').trim();
+      if (!txt || txt.length > 55) continue;
+
+      const isTab = (btn.getAttribute('onclick') || '').indexOf('switchTab') !== -1 ||
+                    btn.getAttribute('role') === 'tab' ||
+                    TAB_TEXT_RE.test(txt);
+      if (!isTab) continue;
+
+      btn.setAttribute('data-z-v71-tab', '1');
+
+      if (!btn.querySelector('.z-v71-tab-label')) {
+        const nodes = Array.from(btn.childNodes);
+        const iconNodes = [];
+        const labelNodes = [];
+        let seenLabel = false;
+
+        for (let n = 0; n < nodes.length; n++) {
+          const node = nodes[n];
+          if (!seenLabel && node.nodeType === 1) {
+            const tag = node.tagName;
+            const nodeTxt = (node.textContent || '').trim();
+            if (tag === 'I' || tag === 'SVG' || (nodeTxt.length > 0 && cleanLabel(nodeTxt) === '')) {
+              iconNodes.push(node);
+              continue;
+            }
+          }
+          if (!seenLabel && node.nodeType === 3) {
+            const raw = node.nodeValue || '';
+            if (!raw.trim()) continue;
+            const m = raw.match(EMOJI_LEAD_RE);
+            if (m) {
+              const iconSpan = document.createElement('span');
+              iconSpan.className = 'z-v71-tab-icon';
+              iconSpan.textContent = m[1].trim();
+              iconNodes.push(iconSpan);
+              const rest = raw.slice(m[0].length);
+              if (rest) labelNodes.push(document.createTextNode(rest));
+              seenLabel = true;
+              continue;
+            }
+          }
+          seenLabel = true;
+          labelNodes.push(node);
+        }
+
+        if (labelNodes.length > 0) {
+          const labelSpan = document.createElement('span');
+          labelSpan.className = 'z-v71-tab-label';
+          labelNodes.forEach((ln) => labelSpan.appendChild(ln));
+
+          while (btn.firstChild) btn.removeChild(btn.firstChild);
+          if (iconNodes.length > 0) {
+            const icoWrap = document.createElement('span');
+            icoWrap.className = 'z-v71-tab-icon';
+            iconNodes.forEach((ic) => icoWrap.appendChild(ic));
+            btn.appendChild(icoWrap);
+          }
+          btn.appendChild(labelSpan);
+        }
+      }
+
+      /* 라벨 내부 숫자·텍스트 span의 폰트/기준선 통일 (배경 뱃지형 pill 제외) */
+      const labelEl = btn.querySelector('.z-v71-tab-label') || btn;
+      labelEl.querySelectorAll('span, strong, b, em').forEach((sp) => {
+        const cls = String(sp.className || '');
+        if (/\b(?:bg-|badge|pill)\b/.test(cls)) return;
+        sp.setAttribute('data-z-v71-num', '1');
+      });
+    }
+  }
+
+  function runAll() {
+    hideRowLoadButtons();
+    alignMenuTabs();
+  }
+
+  function wrapSummaryRender() {
+    if (typeof window.renderDateSummaryTable === 'function' && !window.renderDateSummaryTable.__zalnetV71Wrapped) {
+      const orig = window.renderDateSummaryTable;
+      const wrapped = function() {
+        const res = orig.apply(this, arguments);
+        hideRowLoadButtons();
+        return res;
+      };
+      wrapped.__zalnetV71Wrapped = true;
+      window.renderDateSummaryTable = wrapped;
+    }
+  }
+
+  let timer = null;
+  function scheduleRun(delay) {
+    clearTimeout(timer);
+    timer = setTimeout(runAll, delay || 60);
+  }
+
+  function initV71() {
+    wrapSummaryRender();
+    runAll();
+    setTimeout(() => { wrapSummaryRender(); runAll(); }, 220);
+    setTimeout(runAll, 650);
+
+    if (typeof MutationObserver !== 'undefined' && document.body) {
+      new MutationObserver((mutations) => {
+        for (let i = 0; i < mutations.length; i++) {
+          if (mutations[i].addedNodes && mutations[i].addedNodes.length > 0) {
+            scheduleRun(70);
+            break;
+          }
+        }
+      }).observe(document.body, { childList: true, subtree: true });
+    }
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initV71);
+  else initV71();
+})();
+</script>
+
+
+
+<script id="zalnet-series-v73-coupang-summary-js">
+(function() {
+  /* 1. 동일 파일명 <a download>가 0.6초 내 중복 호출될 때만 가볍게 차단 (showSaveFilePicker 정상 유지) */
+  let lastDlName = '';
+  let lastDlAt = 0;
+  if (typeof HTMLAnchorElement !== 'undefined' && HTMLAnchorElement.prototype && !HTMLAnchorElement.prototype.click.__zalnetV73Guarded) {
+    const origClick = HTMLAnchorElement.prototype.click;
+    const guardedClick = function() {
+      if (this && this.hasAttribute && this.hasAttribute('download')) {
+        const now = Date.now();
+        const name = (this.getAttribute('download') || '').trim();
+        if (name && name === lastDlName && (now - lastDlAt) < 600) {
+          return;
+        }
+        lastDlName = name;
+        lastDlAt = now;
+      }
+      return origClick.apply(this, arguments);
+    };
+    guardedClick.__zalnetV73Guarded = true;
+    HTMLAnchorElement.prototype.click = guardedClick;
+  }
+
+  /* 2. 연/월/일별 실적 & 소계 아코디언 + 최신순 + 연도 퀵 버튼 + Sticky */
+  const expandedMonths = new Set();
+  let userTouchedAccordion = false;
+  let isEnhancing = false;
+
+  function findSummaryTable() {
+    const tables = document.querySelectorAll('table');
+    for (let i = 0; i < tables.length; i++) {
+      const tbl = tables[i];
+      const head = tbl.tHead ? (tbl.tHead.textContent || '') : (tbl.textContent || '').slice(0, 300);
+      if (/일자/.test(head) && /(?:발주건수|확정수량|예상\s*매출)/.test(head)) return tbl;
+    }
+    return null;
+  }
+
+  function findYearSelect(table) {
+    const scope = table.closest('.tab-content, section, main') || document;
+    const selects = scope.querySelectorAll('select');
+    for (let i = 0; i < selects.length; i++) {
+      const sel = selects[i];
+      const optText = Array.from(sel.options).map((o) => o.textContent || '').join(' ');
+      if (/20\d{2}년/.test(optText) && !/1월.*12월/.test(optText)) return sel;
+    }
+    return null;
+  }
+
+  function pad2(n) { return String(n).padStart(2, '0'); }
+
+  function classifyRow(tr) {
+    const txt = (tr.textContent || '').replace(/\s+/g, ' ').trim();
+    if (/전체\s*총계|Grand\s*Total/i.test(txt)) return { type: 'grand', tr };
+    if (/연도별\s*소계|연간\s*합계/.test(txt)) {
+      const ym = txt.match(/(20\d{2})\s*년/);
+      return { type: 'year', year: ym ? ym[1] : '0000', tr };
+    }
+    if (/월별\s*소계/.test(txt)) {
+      const m = txt.match(/(20\d{2})\s*년\s*(\d{1,2})\s*월/);
+      const y = m ? m[1] : '0000';
+      const mo = m ? pad2(m[2]) : '00';
+      return { type: 'month', year: y, ym: y + '-' + mo, tr };
+    }
+    const dm = txt.match(/(20\d{2})-(\d{2})-(\d{2})/);
+    if (dm) return { type: 'day', year: dm[1], ym: dm[1] + '-' + dm[2], date: dm[0], tr };
+    return { type: 'other', tr };
+  }
+
+  function updateChevron(tr, isOpen) {
+    let chev = tr.querySelector('.z-v73-chev');
+    if (!chev) {
+      const cell = tr.cells && tr.cells.length >= 3 ? tr.cells[2] : (tr.cells && tr.cells[0]);
+      if (cell) {
+        chev = document.createElement('span');
+        chev.className = 'z-v73-chev';
+        cell.insertBefore(chev, cell.firstChild);
+      }
+    }
+    if (chev) chev.textContent = isOpen ? '▾' : '▸';
+  }
+
+  function syncMonthVisibility(tbody) {
+    if (!tbody) return;
+    tbody.querySelectorAll('tr.z-v73-month-row').forEach((tr) => {
+      const ym = tr.getAttribute('data-z-ym');
+      updateChevron(tr, expandedMonths.has(ym));
+    });
+    tbody.querySelectorAll('tr.z-v73-day-row').forEach((tr) => {
+      const ym = tr.getAttribute('data-z-ym');
+      const hasMonthHeader = tr.getAttribute('data-z-has-month') === '1';
+      const shouldHide = hasMonthHeader && !expandedMonths.has(ym);
+      tr.classList.toggle('z-v73-row-hidden', shouldHide);
+      tr.style.display = shouldHide ? 'none' : '';
+    });
+  }
+
+  function bindTbodyDelegation(tbody) {
+    if (!tbody || tbody.dataset.zV73Delegated === '1') return;
+    tbody.dataset.zV73Delegated = '1';
+    tbody.addEventListener('click', function(e) {
+      const monthRow = e.target && e.target.closest ? e.target.closest('tr.z-v73-month-row') : null;
+      if (!monthRow || !tbody.contains(monthRow)) return;
+
+      /* 보라색 '팝업' 버튼이나 삭제 버튼 클릭만 제외하고, 월별 소계 행 어디를 눌러도 아코디언 토글 */
+      const hitBtn = e.target.closest('button, a, input');
+      if (hitBtn) {
+        const bTxt = (hitBtn.textContent || '').trim();
+        if (/팝업|삭제|불러오기|상세/.test(bTxt)) return;
+      }
+
+      const ym = monthRow.getAttribute('data-z-ym');
+      if (!ym) return;
+      userTouchedAccordion = true;
+      if (expandedMonths.has(ym)) expandedMonths.delete(ym);
+      else expandedMonths.add(ym);
+      syncMonthVisibility(tbody);
+    });
+  }
+
+  function renderQuickBar(table, tbody) {
+    const scrollWrap = table.closest('.overflow-x-auto, .overflow-auto') || table.parentElement;
+    if (!scrollWrap || !scrollWrap.parentElement) return;
+    scrollWrap.classList.add('z-v73-table-scroll');
+
+    const oldBar = document.getElementById('z-v72-quick-bar');
+    if (oldBar) oldBar.remove();
+
+    let bar = document.getElementById('z-v73-quick-bar');
+    if (!bar) {
+      bar = document.createElement('div');
+      bar.id = 'z-v73-quick-bar';
+      scrollWrap.parentElement.insertBefore(bar, scrollWrap);
+    }
+
+    const yearSelect = findYearSelect(table);
+    bar.innerHTML = '';
+
+    const leftGroup = document.createElement('div');
+    leftGroup.className = 'z-v73-btn-group';
+    if (yearSelect) {
+      const opts = Array.from(yearSelect.options);
+      const allOpts = opts.filter((o) => !/20\d{2}/.test(o.textContent || ''));
+      const yearOpts = opts
+        .filter((o) => /20\d{2}/.test(o.textContent || ''))
+        .sort((a, b) => (b.textContent || '').localeCompare(a.textContent || ''));
+      [...allOpts, ...yearOpts].forEach((opt) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'z-v73-qbtn' + (yearSelect.value === opt.value ? ' is-active' : '');
+        btn.textContent = (opt.textContent || '').trim() || '전체';
+        btn.addEventListener('click', () => {
+          yearSelect.value = opt.value;
+          userTouchedAccordion = false;
+          yearSelect.dispatchEvent(new Event('change', { bubbles: true }));
+        });
+        leftGroup.appendChild(btn);
+      });
+    }
+
+    const rightGroup = document.createElement('div');
+    rightGroup.className = 'z-v73-btn-group';
+
+    const btnExpandAll = document.createElement('button');
+    btnExpandAll.type = 'button';
+    btnExpandAll.className = 'z-v73-qbtn';
+    btnExpandAll.textContent = '▾ 모두 펼치기';
+    btnExpandAll.addEventListener('click', () => {
+      userTouchedAccordion = true;
+      tbody.querySelectorAll('tr.z-v73-month-row').forEach((tr) => {
+        const ym = tr.getAttribute('data-z-ym');
+        if (ym) expandedMonths.add(ym);
+      });
+      syncMonthVisibility(tbody);
+    });
+
+    const btnCollapseAll = document.createElement('button');
+    btnCollapseAll.type = 'button';
+    btnCollapseAll.className = 'z-v73-qbtn';
+    btnCollapseAll.textContent = '▸ 모두 접기';
+    btnCollapseAll.addEventListener('click', () => {
+      userTouchedAccordion = true;
+      expandedMonths.clear();
+      syncMonthVisibility(tbody);
+    });
+
+    rightGroup.appendChild(btnExpandAll);
+    rightGroup.appendChild(btnCollapseAll);
+    bar.appendChild(leftGroup);
+    bar.appendChild(rightGroup);
+  }
+
+  function enhanceSummaryTable() {
+    if (isEnhancing) return;
+    const table = findSummaryTable();
+    if (!table || !table.tBodies || !table.tBodies[0]) return;
+    const tbody = table.tBodies[0];
+
+    isEnhancing = true;
+    try {
+      const rawRows = Array.from(tbody.querySelectorAll(':scope > tr'));
+      if (rawRows.length === 0) return;
+
+      const parsed = rawRows.map(classifyRow);
+      const grandRows = [], otherRows = [];
+      const yearMap = new Map();
+
+      function ensureYear(y) {
+        if (!yearMap.has(y)) yearMap.set(y, { yearRow: null, months: new Map() });
+        return yearMap.get(y);
+      }
+
+      parsed.forEach((item) => {
+        if (item.type === 'grand') {
+          item.tr.classList.add('z-v73-grand-row');
+          grandRows.push(item.tr);
+        } else if (item.type === 'year') {
+          ensureYear(item.year).yearRow = item.tr;
+        } else if (item.type === 'month') {
+          const yObj = ensureYear(item.year);
+          if (!yObj.months.has(item.ym)) yObj.months.set(item.ym, { monthRow: null, days: [] });
+          yObj.months.get(item.ym).monthRow = item.tr;
+        } else if (item.type === 'day') {
+          const yObj = ensureYear(item.year);
+          if (!yObj.months.has(item.ym)) yObj.months.set(item.ym, { monthRow: null, days: [] });
+          yObj.months.get(item.ym).days.push(item);
+        } else {
+          otherRows.push(item.tr);
+        }
+      });
+
+      const sortedYears = Array.from(yearMap.keys()).sort((a, b) => b.localeCompare(a));
+      const allMonthKeysDesc = [];
+      const frag = document.createDocumentFragment();
+
+      sortedYears.forEach((y) => {
+        const yObj = yearMap.get(y);
+        const sortedMonths = Array.from(yObj.months.keys()).sort((a, b) => b.localeCompare(a));
+        sortedMonths.forEach((ym) => {
+          const mObj = yObj.months.get(ym);
+          const hasMonthRow = !!mObj.monthRow;
+          if (hasMonthRow) {
+            allMonthKeysDesc.push(ym);
+            mObj.monthRow.classList.add('z-v73-month-row');
+            mObj.monthRow.setAttribute('data-z-ym', ym);
+            frag.appendChild(mObj.monthRow);
+          }
+          mObj.days.sort((a, b) => b.date.localeCompare(a.date)).forEach((d) => {
+            d.tr.classList.add('z-v73-day-row');
+            d.tr.setAttribute('data-z-ym', ym);
+            d.tr.setAttribute('data-z-has-month', hasMonthRow ? '1' : '0');
+            frag.appendChild(d.tr);
+          });
+        });
+        if (yObj.yearRow) {
+          yObj.yearRow.classList.add('z-v73-year-row');
+          frag.appendChild(yObj.yearRow);
+        }
+      });
+
+      otherRows.forEach((tr) => frag.appendChild(tr));
+      grandRows.forEach((tr) => frag.appendChild(tr));
+      tbody.appendChild(frag);
+
+      if (!userTouchedAccordion && allMonthKeysDesc.length > 0) {
+        expandedMonths.clear();
+        expandedMonths.add(allMonthKeysDesc[0]);
+      }
+
+      bindTbodyDelegation(tbody);
+      syncMonthVisibility(tbody);
+      renderQuickBar(table, tbody);
+    } finally {
+      isEnhancing = false;
+    }
+  }
+
+  function wrapSummaryRender() {
+    if (typeof window.renderDateSummaryTable === 'function' && !window.renderDateSummaryTable.__zalnetV73Wrapped) {
+      const orig = window.renderDateSummaryTable;
+      const wrapped = function() {
+        const res = orig.apply(this, arguments);
+        enhanceSummaryTable();
+        return res;
+      };
+      wrapped.__zalnetV73Wrapped = true;
+      window.renderDateSummaryTable = wrapped;
+    }
+  }
+
+  function initV73() {
+    wrapSummaryRender();
+    enhanceSummaryTable();
+    setTimeout(() => { wrapSummaryRender(); enhanceSummaryTable(); }, 220);
+    setTimeout(enhanceSummaryTable, 650);
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initV73);
+  else initV73();
+})();
+</script>
+
+<script id="zalnet-series-v74-savefix-js">
+(function() {
+  /* showSaveFilePicker가 MIME 파라미터(;charset=utf-8)를 받더라도 안전하게 정제 + iframe 상위 창 폴백 */
+  function sanitizePickerOptions(options) {
+    if (!options || typeof options !== 'object') return options;
+    const cloned = Object.assign({}, options);
+    if (Array.isArray(options.types)) {
+      cloned.types = options.types.map((t) => {
+        if (!t || !t.accept || typeof t.accept !== 'object') return t;
+        const cleanAccept = {};
+        Object.keys(t.accept).forEach((k) => {
+          const baseMime = String(k || 'application/octet-stream').split(';')[0].trim() || 'application/octet-stream';
+          cleanAccept[baseMime] = t.accept[k];
+        });
+        return Object.assign({}, t, { accept: cleanAccept });
+      });
+    }
+    return cloned;
+  }
+
+  function getTopPickerSafe() {
+    try {
+      if (window.top && window.top !== window && typeof window.top.showSaveFilePicker === 'function') {
+        return window.top.showSaveFilePicker.bind(window.top);
+      }
+    } catch (_) {}
+    return null;
+  }
+
+  if (typeof window.showSaveFilePicker === 'function' && !window.showSaveFilePicker.__zalnetV74Wrapped) {
+    const origPicker = window.showSaveFilePicker.bind(window);
+    const wrappedPicker = async function(options) {
+      const safeOpts = sanitizePickerOptions(options);
+      try {
+        return await origPicker(safeOpts);
+      } catch (err) {
+        if (err && err.name === 'AbortError') throw err;
+        /* 런처 iframe 내부에서 SecurityError 발생 시 상위 창 Picker로 1회 시도 */
+        const topPicker = getTopPickerSafe();
+        if (topPicker) {
+          return await topPicker(safeOpts);
+        }
+        throw err;
+      }
+    };
+    wrappedPicker.__zalnetV74Wrapped = true;
+    window.showSaveFilePicker = wrappedPicker;
+  }
+
+  /* saveFileNativeFirst 중복 호출(저장 창 2번 팝업) 완전 차단 락 */
+  let saveInFlight = false;
+  let lastSaveDoneAt = 0;
+
+  function wrapSaveFileNativeFirst() {
+    if (typeof window.saveFileNativeFirst !== 'function' || window.saveFileNativeFirst.__zalnetV74Locked) return;
+    const origSave = window.saveFileNativeFirst;
+    const lockedSave = async function(opts) {
+      const now = Date.now();
+      if (saveInFlight || (now - lastSaveDoneAt) < 700) {
+        return 'cancelled';
+      }
+      saveInFlight = true;
+      try {
+        return await origSave.apply(this, arguments);
+      } finally {
+        saveInFlight = false;
+        lastSaveDoneAt = Date.now();
+      }
+    };
+    lockedSave.__zalnetV74Locked = true;
+    window.saveFileNativeFirst = lockedSave;
+  }
+
+  wrapSaveFileNativeFirst();
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', wrapSaveFileNativeFirst);
+  }
+  window.addEventListener('load', wrapSaveFileNativeFirst);
 })();
 </script>
 </body>
