@@ -15,15 +15,17 @@ html:is(.dark,.zalnet-dark,.theme-dark) #cp-rail .cp-info>div output{background:
 <meta charset="utf-8">
 <style id="cp-workspace-css" media="screen">
 @layer cpWorkspace{
-html.cp-ready{--rail:clamp(224px,15.5vw,242px);--gap:14px;--cp-x:clamp(16px,1.55vw,26px);--cp-top:0px;--cp-bottom:0px;--cp-glass:linear-gradient(145deg,#ffffffb8,#ffffff54);--cp-edge:#ffffffcc;--cp-shadow:inset 0 1px 1px #ffffffae,inset 0 -1px 1px #ffffff66,0 3px 9px #17396215;--cp-faint:#ffffff40;--cp-green:#087257;--cp-warn:#965006;--cp-red:#bb213e;--cp-muted:#405671;--cp-blue:#1657c7;--cp-purple:#6541b7}
+html.cp-ready{--rail:clamp(206px,15.5vw,242px);--gap:clamp(14px,1.4vw,24px);--cp-x:clamp(16px,1.55vw,26px);--cp-top:0px;--cp-bottom:0px;--cp-glass:linear-gradient(145deg,#ffffffb8,#ffffff54);--cp-edge:#ffffffcc;--cp-shadow:inset 0 1px 1px #ffffffae,inset 0 -1px 1px #ffffff66,0 3px 9px #17396215;--cp-faint:#ffffff40;--cp-green:#087257;--cp-warn:#965006;--cp-red:#bb213e;--cp-muted:#405671;--cp-blue:#1657c7;--cp-purple:#6541b7}
 html.cp-ready:is(.dark,.zalnet-dark,.theme-dark){--cp-glass:linear-gradient(140deg,#c0dfff29,#89b5f515);--cp-edge:#d1e7ff40;--cp-shadow:inset 0 1px 1px #ffffff20,0 3px 9px #06152728;--cp-faint:#c2ddff10;--cp-green:#7be9b9;--cp-warn:#ffd081;--cp-red:#ff98ae;--cp-muted:#bfd2ec;--cp-blue:#92c5ff;--cp-purple:#ccafff}
-html.cp-ready.cp-mini{--rail:66px}
+html.cp-ready.cp-mini{--rail:76px}
+html.cp-ready.cp-desktop-host{--gap:14px}
+@media(max-height:700px){html.cp-ready:not(.cp-desktop-host){--gap:12px}}
 html.cp-ready.cp-white-blue body{background:radial-gradient(ellipse at right top,#fff,transparent 68%),linear-gradient(145deg,#fff,#e8f4ff 44%,#bbdbff 77%,#86b6fa) fixed!important}
 html.cp-ready.cp-white-blue:is(.dark,.zalnet-dark,.theme-dark) body{background:linear-gradient(145deg,#324f79,#101f39) fixed!important}
 html.cp-ready body{padding:calc(var(--gap) + var(--cp-top)) var(--gap) calc(var(--gap) + var(--cp-bottom)) calc(var(--rail) + var(--gap))!important;width:100%!important;box-sizing:border-box!important;margin:0!important;min-height:100dvh!important}
 html.cp-ready body>.container{width:100%!important;min-width:0!important;max-width:none!important;min-height:calc(100dvh - 2 * var(--gap) - var(--cp-top) - var(--cp-bottom))!important;margin:0!important;padding:var(--cp-x)!important;background:var(--cp-faint)!important;border:1px solid var(--cp-edge)!important;border-radius:0 28px 28px 0!important;box-shadow:0 12px 40px #18386110!important}
 html.cp-ready :is(.nav-tabs,#z-v995-row-tabs,#zalnet-fullbleed-header-shell,body>.container>header,.zalnet-theme-switch){display:none!important}
-#cp-rail{position:fixed!important;inset:calc(var(--gap) + var(--cp-top)) auto calc(var(--gap) + var(--cp-bottom)) var(--gap)!important;width:var(--rail)!important;box-sizing:border-box!important;display:flex!important;flex-direction:column!important;gap:4px!important;padding:18px 14px!important;overflow:auto!important;scrollbar-width:thin!important;z-index:45!important;border-radius:28px 0 0 28px!important;border:1px solid var(--cp-edge)!important;border-right:0!important;background:linear-gradient(125deg,var(--cp-faint),transparent 78%)!important;backdrop-filter:blur(24px) saturate(130%)!important;color:var(--zs-ink)!important}
+#cp-rail{position:fixed!important;inset:calc(var(--gap) + var(--cp-top)) auto calc(var(--gap) + var(--cp-bottom)) var(--gap)!important;width:var(--rail)!important;box-sizing:border-box!important;display:flex!important;flex-direction:column!important;gap:4px!important;padding:18px 14px!important;overflow:auto!important;z-index:45!important;border-radius:28px 0 0 28px!important;border:1px solid var(--cp-edge)!important;border-right:0!important;background:linear-gradient(125deg,var(--cp-faint),transparent 78%)!important;backdrop-filter:blur(24px) saturate(130%)!important;color:var(--zs-ink)!important}
 #cp-rail *{box-sizing:border-box!important}
 #cp-rail>*{flex:none!important}
 #cp-rail .cp-brand{display:flex!important;align-items:center!important;justify-content:space-between!important;padding:0 4px 4px 9px!important}
@@ -66,7 +68,7 @@ html.cp-ready :is(.nav-tabs,#z-v995-row-tabs,#zalnet-fullbleed-header-shell,body
 #cp-settings :is(input,select){padding:7px 10px!important;border-radius:12px!important;background:var(--zs-btn)!important;color:var(--zs-ink)!important;border:1px solid var(--cp-edge)!important;width:155px!important}
 #cp-settings>button{margin:6px 0!important;color:var(--zs-ink)!important}
 @media(max-height:740px){#cp-rail{padding-block:10px!important}#cp-rail .cp-info{display:none!important}#cp-rail .cp-bottom{padding-top:3px!important}#cp-rail .cp-files{margin-bottom:8px!important}#cp-rail .cp-admin{padding-top:4px!important}#cp-rail nav button,#cp-rail .cp-admin button{height:36px!important}}
-@media(max-width:750px){html.cp-ready{--gap:7px;--cp-x:12px}html.cp-ready:not(.cp-mini) body{padding-left:73px!important}html.cp-ready:not(.cp-mini) #cp-rail{background:var(--zs-head)!important;box-shadow:0 0 0 100vmax #12234244!important}#cp-heading p{display:none!important}}
+@media(max-width:750px){html.cp-ready:not(.cp-desktop-host){--gap:7px}html.cp-ready{--cp-x:12px}html.cp-ready:not(.cp-mini) body{padding-left:calc(var(--gap) + 76px)!important}html.cp-ready:not(.cp-mini) #cp-rail{background:var(--zs-head)!important;box-shadow:0 0 0 100vmax #12234244!important}#cp-heading p{display:none!important}}
 #cp-rail .cp-files button svg{width:14px!important;height:14px!important}
 #cp-rail .cp-themes button{flex:none!important;border-radius:99px!important}
 #cp-rail .cp-themes button svg{width:17px!important;height:17px!important}
@@ -109,8 +111,22 @@ html.cp-ready #masterTable .cp-empty{width:min(100%,var(--cp-table-width,65vw));
 html.cp-ready #masterTable .cp-empty>div:first-child{color:var(--zs-ink)!important}
 html.cp-ready .table-wrap:has(#masterTable){container-type:inline-size}
 @supports (width:1cqi){html.cp-ready #masterTable .cp-empty{--cp-table-width:100cqi}}
-html.cp-ready,html.cp-ready body{overflow:hidden!important}html.cp-ready body>.container{position:fixed!important;inset:calc(var(--gap) + var(--cp-top)) var(--gap) calc(var(--gap) + var(--cp-bottom)) calc(var(--gap) + var(--rail))!important;width:auto!important;height:auto!important;min-height:0!important;overflow:auto!important;scrollbar-width:thin}
-@media(max-width:750px){html.cp-ready:not(.cp-mini) body>.container{left:73px!important}}
+html.cp-ready,html.cp-ready body{overflow:hidden!important}html.cp-ready body>.container{position:fixed!important;inset:calc(var(--gap) + var(--cp-top)) var(--gap) calc(var(--gap) + var(--cp-bottom)) calc(var(--gap) + var(--rail))!important;width:auto!important;height:auto!important;min-height:0!important;overflow:auto!important}
+@media(max-width:750px){html.cp-ready:not(.cp-mini) body>.container{left:calc(var(--gap) + 76px)!important}}
+/* Keep the initial heading below the launcher but let scrolling content pass behind it. */
+html.cp-ready.cp-under-launcher body>.container{
+  top:var(--gap)!important;
+  padding-top:calc(var(--cp-x) + var(--cp-top))!important;
+  scroll-padding-top:calc(var(--cp-top) + var(--cp-x))!important;
+}
+html.cp-ready.cp-under-launcher #cp-rail{
+  top:var(--gap)!important;
+  padding-top:calc(var(--cp-rail-pad-top,18px) + var(--cp-top))!important;
+  scroll-padding-top:var(--cp-top)!important;
+}
+html.cp-mini{--cp-rail-pad-top:14px}
+@media(max-height:820px){html.cp-mini{--cp-rail-pad-top:8px}}
+
 html.cp-ready #dropList{min-height:0!important;padding:12px!important;gap:5px!important}
 html.cp-ready #dropList p,html.cp-ready #dropList:before{display:none!important}
 html.cp-ready .side-upload-stack{gap:6px!important}
@@ -10239,6 +10255,10 @@ else initV93();
      if(frame&&outer){
        const bounds=frame.getBoundingClientRect(),scale=bounds.height/Math.max(1,innerHeight);
        const head=outer.getElementById('top-header')?.getBoundingClientRect(),foot=outer.getElementById('zalnet-utility-footer')?.getBoundingClientRect();
+       root.classList.toggle('cp-desktop-host',Boolean(head||foot));
+       const split=frame.parentElement?.classList.contains('z-v50-split-active');
+       root.classList.toggle('cp-under-launcher',Boolean(head?.height&&!split));
+
        if(scale>0&&head?.height)top=Math.min(90,Math.max(0,(head.bottom-bounds.top)/scale));
        if(scale>0&&foot?.height)bot=Math.min(70,Math.max(0,(bounds.bottom-foot.top)/scale));
      }
@@ -10267,4 +10287,25 @@ else initV93();
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount,{once:true});else mount();
 })();
 </script>
+<style id="cp-beurer-scrollbar" media="screen">
+/* Match BeurerDesk visual tokens without changing which region scrolls. */
+html.cp-ready :is(#cp-rail,body>.container,.table-wrap,.overflow-x-auto,#compare-matrix-container,#cp-settings) {
+  scrollbar-width:auto !important;
+  scrollbar-color:auto !important;
+}
+html.cp-ready :is(#cp-rail,body>.container,.table-wrap,.overflow-x-auto,#compare-matrix-container,#cp-settings)::-webkit-scrollbar {
+  width:7px !important;
+  height:7px !important;
+}
+html.cp-ready :is(#cp-rail,body>.container,.table-wrap,.overflow-x-auto,#compare-matrix-container,#cp-settings)::-webkit-scrollbar-track {
+  background:transparent !important;
+}
+html.cp-ready :is(#cp-rail,body>.container,.table-wrap,.overflow-x-auto,#compare-matrix-container,#cp-settings)::-webkit-scrollbar-thumb {
+  background:rgba(100,116,139,.28) !important;
+  border-radius:99px !important;
+}
+html.cp-ready :is(#cp-rail,body>.container,.table-wrap,.overflow-x-auto,#compare-matrix-container,#cp-settings)::-webkit-scrollbar-thumb:hover {
+  background:rgba(100,116,139,.48) !important;
+}
+</style>
 </body></html>
