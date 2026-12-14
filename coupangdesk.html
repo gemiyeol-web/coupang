@@ -55,7 +55,7 @@ html.cp-ready :is(.nav-tabs,#z-v995-row-tabs,#zalnet-fullbleed-header-shell,body
 .cp-mini #cp-rail .cp-files{grid-template-columns:1fr!important}
 .cp-mini #cp-rail .cp-themes{flex-direction:column!important;padding:2px!important}
 .cp-mini #cp-rail .cp-themes button{width:34px!important}
-#cp-heading{display:flex!important;align-items:center!important;gap:14px!important;flex-wrap:wrap!important;padding-bottom:17px!important;border-bottom:1px solid var(--zs-line)!important;margin-bottom:16px!important}
+#cp-heading{display:flex!important;align-items:center!important;gap:14px!important;flex-wrap:wrap!important;padding-bottom:0!important;border:0!important;margin-bottom:16px!important}
 #cp-heading h2,#cp-settings h2{font:750 21px/1.2 Pretendard,sans-serif!important;letter-spacing:-.8px!important;color:var(--zs-ink)!important;margin:0!important}
 #cp-heading p{font:500 12px/1.5 Pretendard,sans-serif!important;color:var(--cp-muted)!important;margin:4px 0 0!important}
 #cp-heading>button{margin-left:auto!important;padding:9px 15px!important;border-radius:20px!important;cursor:pointer!important;font-size:12px!important}
@@ -221,6 +221,38 @@ html.cp-ready :is(.badge-margin-low,.badge-stock-warn){--tone:var(--cp-warn)}
 html.cp-ready :is(.badge-margin-loss,.badge-stock-short){--tone:var(--cp-red)}
 html.cp-ready [class^="badge-margin-"]::before{content:'';width:5px;height:5px;background:currentColor;border-radius:50%}
 @media(max-width:1060px){html.cp-ready .upload-layout{grid-template-columns:1fr!important}html.cp-ready .side-upload-stack{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}}
+/* Keep purchase-order upload controls compact without changing drop targets. */
+html.cp-ready #converterTab>.upload-layout{
+  grid-template-columns:minmax(0,1.35fr) repeat(2,minmax(0,1fr))!important;
+  gap:8px!important;margin-bottom:8px!important;
+}
+html.cp-ready #converterTab .side-upload-stack{display:contents!important}
+html.cp-ready #converterTab #dropList,
+html.cp-ready #converterTab .side-upload-stack>.mini-upload-card{
+  display:flex!important;flex-direction:column!important;
+  align-items:stretch!important;justify-content:center!important;
+  min-height:66px!important;padding:9px 13px!important;
+  gap:4px!important;text-align:left!important;border-radius:14px!important;
+}
+html.cp-ready #converterTab .side-upload-stack .mini-upload-info{
+  display:flex!important;flex:0 0 auto!important;flex-direction:column!important;
+  align-items:flex-start!important;gap:4px!important;
+}
+html.cp-ready #converterTab #dropList :is(h3,.file-status),
+html.cp-ready #converterTab .side-upload-stack :is(h4,.mini-status){
+  margin:0!important;white-space:normal!important;overflow-wrap:anywhere;
+}
+html.cp-ready #converterTab :is(.tag-req,.tag-opt){padding:3px 7px!important}
+html.cp-ready #converterTab>.action-bar{padding:6px 9px!important;gap:6px!important}
+html.cp-ready #converterTab>.action-bar>:is(.options,.btn-group){padding:1px!important;gap:6px!important}
+@media(max-width:1200px){
+  html.cp-ready #converterTab>.upload-layout{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  html.cp-ready #converterTab #dropList{grid-column:1/-1}
+}
+@media(max-width:680px){
+  html.cp-ready #converterTab>.upload-layout{grid-template-columns:minmax(0,1fr)!important}
+}
+
 }
 </style>
 <style>@layer deskNoLogo{html body :is(#zalnet-side-logo-dock,#zalnet-brand-logo-modal,#brand-logo-button,#btnLogoSlot,#zalnet-coupang-logo-modal){display:none!important}}</style>
@@ -668,7 +700,7 @@ setTimeout(reveal, 700);
     <div id="converterTab" class="tab-content active">
       <div class="upload-layout">
         <div class="upload-card" id="dropList" onclick="document.getElementById('fileList').click()">
-          <h3>쿠팡 발주 리스트 <span class="tag-req">필수 · 클릭 또는 파일 끌어놓기</span></h3>
+          <h3>쿠팡 발주 리스트 <span class="tag-req">필수 · 클릭/끌어놓기</span></h3>
           <p>Supplier Hub에서 받은 PO_SKU_LIST 엑셀 파일(1개 또는 여러 일자 파일)을 클릭하거나 끌어다 놓으세요</p>
           <div class="file-status" id="statusList">대기 중 (파일을 선택해 주세요)</div>
           <input type="file" id="fileList" accept=".xlsx,.xls,.csv" multiple />
