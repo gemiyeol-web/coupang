@@ -126,6 +126,26 @@ html.cp-ready.cp-under-launcher #cp-rail{
 }
 html.cp-mini{--cp-rail-pad-top:14px}
 @media(max-height:820px){html.cp-mini{--cp-rail-pad-top:8px}}
+/* The frame runs behind the launcher footer. Keep the final scroll targets above it. */
+html.cp-ready.cp-under-footer body>.container{
+  bottom:0!important;
+  padding-bottom:calc(var(--cp-x) + var(--gap) + var(--cp-bottom))!important;
+  scroll-padding-bottom:calc(var(--cp-x) + var(--gap) + var(--cp-bottom))!important;
+}
+html.cp-ready.cp-under-footer #cp-rail{
+  bottom:0!important;
+  padding-bottom:calc(var(--cp-rail-pad-top,18px) + var(--gap) + var(--cp-bottom))!important;
+  scroll-padding-bottom:calc(var(--gap) + var(--cp-bottom))!important;
+}
+@media(prefers-reduced-motion:no-preference){
+  html.cp-ready.cp-rail-moving #cp-rail{
+    transition:width .24s cubic-bezier(.22,1,.36,1),padding .24s ease!important;
+  }
+  html.cp-ready.cp-rail-moving body>.container{
+    transition:left .24s cubic-bezier(.22,1,.36,1)!important;
+  }
+}
+
 
 html.cp-ready #dropList{min-height:0!important;padding:12px!important;gap:5px!important}
 html.cp-ready #dropList p,html.cp-ready #dropList:before{display:none!important}
@@ -10194,7 +10214,12 @@ else initV93();
  b.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+icons[icon]+'"/></svg>';
  add(b,'span',name);b.onclick=fn;return b}
  const brand=add(rail,'div');brand.className='cp-brand';add(add(brand,'b','Coupang'),'span','Desk');
- const fold=button(brand,'사이드바 접기 / 펼치기',7,()=>{size(!root.classList.contains('cp-mini'));try{localStorage.setItem('cp.rail.mini',root.classList.contains('cp-mini')?'1':'0')}catch{}});
+ let railMotionTimer;
+ const fold=button(brand,'사이드바 접기 / 펼치기',7,()=>{
+   root.classList.add('cp-rail-moving');
+   clearTimeout(railMotionTimer);
+   railMotionTimer=setTimeout(()=>root.classList.remove('cp-rail-moving'),300);
+   size(!root.classList.contains('cp-mini'));try{localStorage.setItem('cp.rail.mini',root.classList.contains('cp-mini')?'1':'0')}catch{}});
  fold.querySelector('span').remove();
  function size(mini){root.classList.toggle('cp-mini',mini);fold.setAttribute('aria-expanded',String(!mini))}
  let mini=innerWidth<1050;try{mini=innerWidth<750||(localStorage.getItem('cp.rail.mini')??String(+mini))==='1'}catch{}size(mini);
@@ -10249,7 +10274,7 @@ else initV93();
    item.setAttribute('aria-pressed',String((root.dataset.zalnetPref||'sync')===pref));
  }
  function fit(){
-   let top=0,bot=0;
+   let top=0,bot=0,footerOverlay=false;
    try{
      const frame=window.frameElement,outer=frame?.ownerDocument;
      if(frame&&outer){
@@ -10261,9 +10286,11 @@ else initV93();
 
        if(scale>0&&head?.height)top=Math.min(90,Math.max(0,(head.bottom-bounds.top)/scale));
        if(scale>0&&foot?.height)bot=Math.min(70,Math.max(0,(bounds.bottom-foot.top)/scale));
+       footerOverlay=bot>0&&!split;
      }
    }catch{}
    root.style.setProperty('--cp-top',Math.ceil(top)+'px');root.style.setProperty('--cp-bottom',Math.ceil(bot)+'px');
+   root.classList.toggle('cp-under-footer',footerOverlay);
  }
  window.addEventListener('resize',fit);window.addEventListener('load',fit);fit();requestAnimationFrame(fit);setTimeout(fit,400);
  try{if(window.frameElement)new ResizeObserver(fit).observe(window.frameElement)}catch{}
