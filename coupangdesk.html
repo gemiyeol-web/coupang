@@ -221,8 +221,37 @@ html.cp-ready :is(.badge-margin-low,.badge-stock-warn){--tone:var(--cp-warn)}
 html.cp-ready :is(.badge-margin-loss,.badge-stock-short){--tone:var(--cp-red)}
 html.cp-ready [class^="badge-margin-"]::before{content:'';width:5px;height:5px;background:currentColor;border-radius:50%}
 @media(max-width:1060px){html.cp-ready .upload-layout{grid-template-columns:1fr!important}html.cp-ready .side-upload-stack{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}}
+
+/* One shared glass frame, rather than separate outlines around the content and rail. */
+html.cp-ready{
+  --cp-shell-fill:linear-gradient(135deg,#f5f8fa34,#f1f2f324 55%,#f9f9f931);
+  --cp-shell-edge:#ffffff6b;--cp-shell-rim:#ffffff6e;--cp-shell-line:#ffffff69;
+}
+html.cp-ready:is(.dark,.zalnet-dark,.theme-dark){
+  --cp-shell-fill:linear-gradient(155deg,#25385169,#19284070);
+  --cp-shell-edge:#ffffff21;--cp-shell-rim:#ffffff23;--cp-shell-line:#ffffff20;
+}
+html.cp-ready .cp-shell-frame{
+  position:fixed!important;
+  inset:calc(var(--gap) + var(--cp-top)) var(--gap) calc(var(--gap) + var(--cp-bottom)) var(--gap)!important;
+  border-radius:28px!important;
+  border:1px solid var(--cp-shell-edge)!important;
+  box-shadow:inset 0 1px 0 var(--cp-shell-rim),0 16px 40px #162b401c!important;
+  background:var(--cp-shell-fill)!important;
+  z-index:0;pointer-events:none!important;box-sizing:border-box!important;
+}
+html.cp-ready.cp-under-launcher.cp-scrolled .cp-shell-frame{top:var(--gap)!important}
+html.cp-ready.cp-under-footer .cp-shell-frame{bottom:0!important}
+html.cp-ready body>.container{
+  border:0!important;background:transparent!important;box-shadow:none!important;
+}
+html.cp-ready #cp-rail{
+  border:0!important;border-right:1px solid var(--cp-shell-line)!important;
+  box-shadow:none!important;backdrop-filter:none!important;
+}
+
 /* Keep purchase-order upload controls compact without changing drop targets. */
-html.cp-ready #converterTab>.upload-layout{
+html.cp-ready #converterTab>.cp-order-panel>.upload-layout{
   grid-template-columns:minmax(0,1.35fr) repeat(2,minmax(0,1fr))!important;
   gap:8px!important;margin-bottom:8px!important;
 }
@@ -243,15 +272,41 @@ html.cp-ready #converterTab .side-upload-stack :is(h4,.mini-status){
   margin:0!important;white-space:normal!important;overflow-wrap:anywhere;
 }
 html.cp-ready #converterTab :is(.tag-req,.tag-opt){padding:3px 7px!important}
-html.cp-ready #converterTab>.action-bar{padding:6px 9px!important;gap:6px!important}
-html.cp-ready #converterTab>.action-bar>:is(.options,.btn-group){padding:1px!important;gap:6px!important}
+html.cp-ready #converterTab>.cp-order-panel>.action-bar{padding:6px 9px!important;gap:6px!important}
+html.cp-ready #converterTab>.cp-order-panel>.action-bar>:is(.options,.btn-group){padding:1px!important;gap:6px!important}
 @media(max-width:1200px){
-  html.cp-ready #converterTab>.upload-layout{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  html.cp-ready #converterTab>.cp-order-panel>.upload-layout{grid-template-columns:repeat(2,minmax(0,1fr))!important}
   html.cp-ready #converterTab #dropList{grid-column:1/-1}
 }
 @media(max-width:680px){
-  html.cp-ready #converterTab>.upload-layout{grid-template-columns:minmax(0,1fr)!important}
+  html.cp-ready #converterTab>.cp-order-panel>.upload-layout{grid-template-columns:minmax(0,1fr)!important}
 }
+
+/* Single order panel: clear groups, without individual card outlines. */
+html.cp-ready #converterTab>.cp-order-panel{
+  padding:8px 10px!important;margin-bottom:10px!important;
+  background:var(--cp-shell-fill)!important;
+  border:1px solid var(--cp-shell-edge)!important;border-radius:17px!important;
+  box-shadow:inset 0 1px 0 var(--cp-shell-rim),0 4px 12px #16375a0c!important;
+}
+html.cp-ready #converterTab>.cp-order-panel>.upload-layout{margin-bottom:3px!important}
+html.cp-ready #converterTab>.cp-order-panel #dropList,
+html.cp-ready #converterTab>.cp-order-panel .side-upload-stack>.mini-upload-card,
+html.cp-ready #converterTab>.cp-order-panel>.action-bar{
+  background:transparent!important;border:0!important;box-shadow:none!important;
+  backdrop-filter:none!important;
+}
+html.cp-ready #converterTab>.cp-order-panel #dropList,
+html.cp-ready #converterTab>.cp-order-panel .side-upload-stack>.mini-upload-card{
+  min-height:49px!important;padding:5px 8px!important;border-radius:10px!important;
+}
+html.cp-ready #converterTab>.cp-order-panel :is(#dropList,#dropTemplate):is(:hover,.dragover,.drag-over){
+  background:var(--zs-hover)!important;
+}
+html.cp-ready #converterTab>.cp-order-panel>.action-bar{
+  padding:3px 7px 1px!important;margin-bottom:0!important;
+}
+
 
 }
 </style>
@@ -674,6 +729,7 @@ setTimeout(reveal, 700);
 <style id="zalnetdesk-app-icon-sync-v1-css">/* ZALNETDESK-APP-ICON-SYNC-V1 */html body .z-desk-synced-icon.z-desk-synced-icon{width:42px !important;height:42px !important;min-width:42px !important;min-height:42px !important;border-radius:11px !important;overflow:hidden !important;display:inline-flex !important;align-items:center !important;justify-content:center !important;flex-shrink:0 !important;box-sizing:border-box !important;padding:5px !important;background:#0ea5e9 !important;border:1px solid #0369a1 !important;box-shadow:0 2px 6px rgba(15,23,42,0.12),inset 0 1px 0 rgba(255,255,255,0.22) !important;}html body .z-desk-synced-icon.z-desk-synced-icon > svg{width:30px !important;height:30px !important;max-width:100% !important;max-height:100% !important;display:block !important;flex-shrink:0 !important;}/* /ZALNETDESK-APP-ICON-SYNC-V1 */</style>
 </head>
 <body>
+  <div class="cp-shell-frame" aria-hidden="true"></div>
   <div class="container">
     <header>
       <div class="header-title-row">
@@ -698,6 +754,7 @@ setTimeout(reveal, 700);
       <button class="tab-btn" onclick="switchTab('logisticsInfoTab', this)">물류센터 목록 (<span id="logisticsInfoCountBadge">0</span>곳)</button>
     </div>
     <div id="converterTab" class="tab-content active">
+      <div class="cp-order-panel">
       <div class="upload-layout">
         <div class="upload-card" id="dropList" onclick="document.getElementById('fileList').click()">
           <h3>쿠팡 발주 리스트 <span class="tag-req">필수 · 클릭/끌어놓기</span></h3>
@@ -764,6 +821,7 @@ setTimeout(reveal, 700);
           <button class="btn-primary" id="btnProcess" disabled onclick="processFiles()">자동 매핑 실행</button>
           <button class="btn-success" id="btnDownload" disabled onclick="downloadResult()">완성된 납품자료 다운로드</button>
         </div>
+      </div>
       </div>
       <div class="result-section" id="resultSection">
         <div id="alertContainer"></div>
