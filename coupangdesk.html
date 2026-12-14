@@ -2,49 +2,139 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<style media="screen" id="cp-workspace-css">
+<style id="cp-workspace-css" media="screen">
 @layer cpWorkspace{
-html.cp-ready{--rail:224px;--gap:14px}
-html.cp-ready.cp-mini{--rail:64px}
-html.cp-ready body{padding:var(--gap) var(--gap) var(--gap) calc(var(--rail) + 2 * var(--gap))!important;width:100%!important;box-sizing:border-box!important;margin:0!important;min-height:100vh!important}
-html.cp-ready body>.container{width:100%!important;max-width:none!important;margin:0!important;padding:0!important}
-html.cp-ready :is(.nav-tabs,#z-v995-row-tabs,#zalnet-fullbleed-header-shell .btn-header,#zalnet-fullbleed-header-shell .btn-header-highlight){display:none!important}
-html.cp-ready #zalnet-fullbleed-header-shell,html.cp-ready .zalnet-fullbleed-header-inner,html.cp-ready #z-v995-row-top,html.cp-ready #z-v995-right-group,html.cp-ready header{width:auto!important;max-width:100%!important;min-width:0!important;margin:0!important;min-height:0!important;height:auto!important;max-height:none!important;flex-wrap:wrap!important;background:none!important;box-shadow:none!important;border:none!important;padding:0!important;position:relative!important;top:auto!important;left:auto!important;transform:none!important;backdrop-filter:none!important}
-html.cp-ready #zalnet-fullbleed-header-shell{display:flex!important;justify-content:flex-end!important;margin-bottom:8px!important}
-html.cp-ready #z-v995-row-top{gap:10px!important;justify-content:flex-end!important}
-html.cp-ready #zalnet-fullbleed-header-shell h1{display:none!important}
-#cp-rail{position:fixed!important;inset:var(--gap) auto var(--gap) var(--gap)!important;width:var(--rail)!important;box-sizing:border-box!important;display:flex!important;flex-direction:column!important;gap:4px!important;padding:10px!important;overflow:auto!important;scrollbar-width:thin;z-index:120!important;border-radius:23px!important;border:1px solid var(--zs-edge)!important;background:var(--zs-fill)!important;backdrop-filter:blur(32px) saturate(160%)!important;box-shadow:var(--zs-shadow)!important;color:var(--zs-ink)!important}
+html.cp-ready{--rail:clamp(224px,15.5vw,242px);--gap:14px;--cp-x:clamp(16px,1.55vw,26px);--cp-top:0px;--cp-bottom:0px;--cp-glass:linear-gradient(145deg,#ffffffb8,#ffffff54);--cp-edge:#ffffffcc;--cp-shadow:inset 0 1px 1px #ffffffae,inset 0 -1px 1px #ffffff66,0 3px 9px #17396215;--cp-faint:#ffffff40;--cp-green:#087257;--cp-warn:#965006;--cp-red:#bb213e;--cp-muted:#405671;--cp-blue:#1657c7;--cp-purple:#6541b7}
+html.cp-ready:is(.dark,.zalnet-dark,.theme-dark){--cp-glass:linear-gradient(140deg,#c0dfff29,#89b5f515);--cp-edge:#d1e7ff40;--cp-shadow:inset 0 1px 1px #ffffff20,0 3px 9px #06152728;--cp-faint:#c2ddff10;--cp-green:#7be9b9;--cp-warn:#ffd081;--cp-red:#ff98ae;--cp-muted:#bfd2ec;--cp-blue:#92c5ff;--cp-purple:#ccafff}
+html.cp-ready.cp-mini{--rail:66px}
+html.cp-ready.cp-white-blue body{background:radial-gradient(ellipse at right top,#fff,transparent 68%),linear-gradient(145deg,#fff,#e8f4ff 44%,#bbdbff 77%,#86b6fa) fixed!important}
+html.cp-ready.cp-white-blue:is(.dark,.zalnet-dark,.theme-dark) body{background:linear-gradient(145deg,#324f79,#101f39) fixed!important}
+html.cp-ready body{padding:calc(var(--gap) + var(--cp-top)) var(--gap) calc(var(--gap) + var(--cp-bottom)) calc(var(--rail) + var(--gap))!important;width:100%!important;box-sizing:border-box!important;margin:0!important;min-height:100dvh!important}
+html.cp-ready body>.container{width:100%!important;min-width:0!important;max-width:none!important;min-height:calc(100dvh - 2 * var(--gap) - var(--cp-top) - var(--cp-bottom))!important;margin:0!important;padding:var(--cp-x)!important;background:var(--cp-faint)!important;border:1px solid var(--cp-edge)!important;border-radius:0 28px 28px 0!important;box-shadow:0 12px 40px #18386110!important}
+html.cp-ready :is(.nav-tabs,#z-v995-row-tabs,#zalnet-fullbleed-header-shell,body>.container>header,.zalnet-theme-switch){display:none!important}
+#cp-rail{position:fixed!important;inset:calc(var(--gap) + var(--cp-top)) auto calc(var(--gap) + var(--cp-bottom)) var(--gap)!important;width:var(--rail)!important;box-sizing:border-box!important;display:flex!important;flex-direction:column!important;gap:4px!important;padding:18px 14px!important;overflow:auto!important;scrollbar-width:thin!important;z-index:45!important;border-radius:28px 0 0 28px!important;border:1px solid var(--cp-edge)!important;border-right:0!important;background:linear-gradient(125deg,var(--cp-faint),transparent 78%)!important;backdrop-filter:blur(24px) saturate(130%)!important;color:var(--zs-ink)!important}
 #cp-rail *{box-sizing:border-box!important}
-#cp-rail .cp-brand{display:flex;align-items:center;justify-content:space-between;min-height:42px;padding-left:6px}
-#cp-rail .cp-brand b{font:850 19px Pretendard,sans-serif;letter-spacing:-1px}#cp-rail .cp-brand span{color:var(--zs-accent)}
-#cp-rail button{display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:10px!important;width:100%!important;min-height:39px!important;height:auto!important;padding:9px 11px!important;margin:0!important;border:1px solid transparent!important;border-radius:13px!important;background:none!important;box-shadow:none!important;color:var(--zs-ink)!important;font:600 13px Pretendard,sans-serif!important;cursor:pointer!important;text-align:left!important;white-space:nowrap!important;transition:background .16s ease}
-#cp-rail .cp-brand button{width:36px!important;justify-content:center!important;padding:0!important}
-#cp-rail button:hover{background:var(--zs-btn)!important;outline:none!important}
-#cp-rail button[aria-current=page]{background:linear-gradient(135deg,#337afa,#2355c4)!important;box-shadow:0 5px 13px #2159c72e,inset 0 1px #ffffff57!important;color:white!important}
-#cp-rail svg{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-#cp-rail small{margin:15px 10px 5px;color:var(--zs-muted);font:650 11px Pretendard,sans-serif}
-#cp-rail output{margin-left:auto;font:650 11px Pretendard,sans-serif;background:#91ace52b;padding:2px 6px;border-radius:12px;color:inherit}
-#cp-rail .cp-bottom{margin-top:auto;border-top:1px solid var(--zs-line);padding-top:8px}
-.cp-mini #cp-rail :is(span,output,b,small){display:none!important}
+#cp-rail>*{flex:none!important}
+#cp-rail .cp-brand{display:flex!important;align-items:center!important;justify-content:space-between!important;padding:0 4px 4px 9px!important}
+#cp-rail .cp-brand b{font:750 20px Pretendard,sans-serif!important;letter-spacing:-.9px!important}#cp-rail .cp-brand span{color:var(--cp-blue)!important}
+#cp-rail nav,.cp-admin{display:grid!important;gap:3px!important}
+:is(#cp-rail,#cp-settings,#cp-heading .cp-arrows) button{display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:11px!important;width:100%!important;min-width:0!important;height:40px!important;min-height:0!important;max-height:none!important;padding:0 12px!important;margin:0!important;border:1px solid transparent!important;border-radius:999px!important;background:transparent!important;box-shadow:none!important;color:var(--zs-ink)!important;-webkit-text-fill-color:currentColor!important;font:600 13px Pretendard,sans-serif!important;cursor:pointer!important;text-align:left!important;white-space:nowrap!important;transition:background .15s,box-shadow .15s!important}
+:is(#cp-rail,#cp-settings,#cp-heading) button :is(svg,span,path,output){color:inherit!important;-webkit-text-fill-color:currentColor!important}
+#cp-rail .cp-brand button,#cp-settings .cp-setting-head button{width:32px!important;height:32px!important;justify-content:center!important;padding:0!important}
+:is(#cp-rail,#cp-settings,#cp-heading) button:not(:disabled):hover{background:var(--cp-faint)!important}
+#cp-rail button[aria-current=page],#cp-rail .cp-themes button[aria-pressed=true],#cp-rail .cp-files button,#cp-settings>button,#cp-heading>button{background:var(--cp-glass)!important;border:1px solid var(--cp-edge)!important;box-shadow:var(--cp-shadow)!important;color:var(--cp-blue)!important;font-weight:700!important}
+:is(#cp-rail,#cp-settings,#cp-heading) svg{width:18px!important;height:18px!important;flex:none!important;stroke:currentColor!important;fill:none!important;stroke-width:1.75!important;stroke-linecap:round!important;stroke-linejoin:round!important}
+#cp-rail small,#cp-settings small{display:block!important;margin:12px 11px 6px!important;color:var(--cp-muted)!important;font:600 11.5px Pretendard,sans-serif!important}
+#cp-rail output{margin-left:auto!important;font:650 11px Pretendard,sans-serif!important;font-variant-numeric:tabular-nums!important;background:var(--cp-glass)!important;border:1px solid var(--cp-edge)!important;padding:2px 6px!important;border-radius:12px!important;color:inherit!important}
+#cp-rail .cp-bottom{margin-top:auto!important;padding-top:14px!important}
+#cp-rail .cp-info>div{display:flex!important;align-items:center!important;padding:7px 12px!important;font:550 12.5px Pretendard,sans-serif!important}
+#cp-rail .cp-info output{background:none!important;border:none!important;padding:0!important;font-size:13px!important;font-weight:750!important}
+#cp-rail .cp-files{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px 6px!important;margin:8px 0 15px!important}
+#cp-rail .cp-files button{height:34px!important;padding:0 4px!important;gap:5px!important;color:var(--zs-ink)!important;font-size:11.5px!important;justify-content:center!important}
+#cp-rail .cp-files svg{width:14px!important;height:14px!important}
+#cp-rail .cp-admin{padding-top:9px!important;border-top:1px solid var(--zs-line)!important}
+#cp-rail .cp-themes,#cp-heading .cp-arrows{display:flex!important;justify-content:center!important;align-items:center!important;padding:3px!important;height:auto!important;max-height:none!important;border:1px solid var(--cp-edge)!important;background:var(--cp-faint)!important;box-shadow:var(--cp-shadow)!important;border-radius:99px!important;width:fit-content!important;margin:10px auto 0!important;gap:2px!important}
+#cp-rail .cp-themes button,#cp-heading .cp-arrows button{height:32px!important;width:41px!important;padding:0!important;justify-content:center!important}
+#cp-rail .cp-themes button span,#cp-heading .cp-arrows span,#cp-settings .cp-setting-head span,.cp-mini #cp-rail :is(span,output,b,small,.cp-info){display:none!important}
+#cp-rail .cp-files button:hover,#cp-settings>button:hover,#cp-heading>button:hover{background:var(--zs-btn)!important;transform:translateY(-1px)!important}
+.cp-mini #cp-rail{padding:14px 10px!important}
 .cp-mini #cp-rail button,.cp-mini #cp-rail .cp-brand{justify-content:center!important;padding:0!important}
-.cp-mini #cp-rail button[data-first]{margin-top:12px!important;border-top:1px solid var(--zs-line)!important}
-#cp-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px;padding:0 4px}
-#cp-heading h2{font:750 23px/1.25 Pretendard,sans-serif!important;letter-spacing:-.8px!important;color:var(--zs-ink)!important;margin:0!important}
-#cp-heading p{font:500 12px/1.5 Pretendard,sans-serif;color:var(--zs-muted);margin:4px 0 0}
-#cp-heading button{background:var(--zs-btn)!important;color:var(--zs-accent)!important;border:1px solid var(--zs-edge)!important;box-shadow:var(--zs-shadow)!important;padding:9px 15px!important;border-radius:20px!important;font-weight:700!important;cursor:pointer}
-html.cp-ready body .upload-layout{display:grid!important;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr)!important;gap:12px!important;margin-bottom:12px!important}
-html.cp-ready #dropList{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:8px!important;text-align:center!important;background:radial-gradient(ellipse at 5% 100%,#8580ff38,transparent 65%),linear-gradient(115deg,#76e2e62e,#9bdeff23),var(--zs-fill)!important;padding:22px!important;min-height:205px!important}
-#dropList:before{content:'↑';display:grid;place-items:center;width:43px;height:43px;border-radius:15px;background:var(--zs-btn);box-shadow:var(--zs-shadow);font:600 24px Pretendard;color:var(--zs-accent)}
-html.cp-ready body :is(.master-controls,.date-summary-dashboard,.date-summary-kpi,.logistics-help,.collapsible-form,.side-upload-stack>.mini-upload-card,.table-card,.action-bar){border:1px solid var(--zs-edge)!important;border-radius:18px!important;background:var(--zs-fill)!important;box-shadow:var(--zs-shadow)!important;min-width:0!important}
-html.cp-ready body :is(.master-controls,.table-header,.filter-bar,.action-bar,.btn-group){gap:8px!important;flex-wrap:wrap!important;height:auto!important;max-height:none!important;box-sizing:border-box!important;max-width:100%!important;padding:10px!important}
-html.cp-ready body :is(.table-header,.btn-group){background:transparent!important;border:none!important;box-shadow:none!important}
+.cp-mini #cp-rail .cp-files{grid-template-columns:1fr!important}
+.cp-mini #cp-rail .cp-themes{flex-direction:column!important;padding:2px!important}
+.cp-mini #cp-rail .cp-themes button{width:34px!important}
+#cp-heading{display:flex!important;align-items:center!important;gap:14px!important;flex-wrap:wrap!important;padding-bottom:17px!important;border-bottom:1px solid var(--zs-line)!important;margin-bottom:16px!important}
+#cp-heading h2,#cp-settings h2{font:750 21px/1.2 Pretendard,sans-serif!important;letter-spacing:-.8px!important;color:var(--zs-ink)!important;margin:0!important}
+#cp-heading p{font:500 12px/1.5 Pretendard,sans-serif!important;color:var(--cp-muted)!important;margin:4px 0 0!important}
+#cp-heading>button{margin-left:auto!important;padding:9px 15px!important;border-radius:20px!important;cursor:pointer!important;font-size:12px!important}
+#cp-heading .cp-arrows{margin:0!important;flex:none!important}
+#cp-heading .cp-arrows button{width:33px!important}
+#cp-heading .cp-arrows button:disabled{opacity:.32!important;cursor:default!important}
+#cp-settings{margin:auto!important;inset:0!important;width:min(390px,92vw)!important;max-height:85vh!important;overflow:auto!important;box-sizing:border-box!important;background:var(--zs-head)!important;color:var(--zs-ink)!important;border:1px solid var(--cp-edge)!important;border-radius:23px!important;box-shadow:0 18px 70px #0b1b3b38!important;padding:19px!important;backdrop-filter:blur(28px)!important}
+#cp-settings::backdrop{background:#112a5138!important;backdrop-filter:blur(8px)!important}
+#cp-settings :is(.cp-option,.cp-setting-head){display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;padding:6px 0!important}
+#cp-settings :is(input,select){padding:7px 10px!important;border-radius:12px!important;background:var(--zs-btn)!important;color:var(--zs-ink)!important;border:1px solid var(--cp-edge)!important;width:155px!important}
+#cp-settings>button{margin:6px 0!important;color:var(--zs-ink)!important}
+@media(max-height:740px){#cp-rail{padding-block:10px!important}#cp-rail .cp-info{display:none!important}#cp-rail .cp-bottom{padding-top:3px!important}#cp-rail .cp-files{margin-bottom:8px!important}#cp-rail .cp-admin{padding-top:4px!important}#cp-rail nav button,#cp-rail .cp-admin button{height:36px!important}}
+@media(max-width:750px){html.cp-ready{--gap:7px;--cp-x:12px}html.cp-ready:not(.cp-mini) body{padding-left:73px!important}html.cp-ready:not(.cp-mini) #cp-rail{background:var(--zs-head)!important;box-shadow:0 0 0 100vmax #12234244!important}#cp-heading p{display:none!important}}
+#cp-rail .cp-files button svg{width:14px!important;height:14px!important}
+#cp-rail .cp-themes button{flex:none!important;border-radius:99px!important}
+#cp-rail .cp-themes button svg{width:17px!important;height:17px!important}
+#cp-settings:not([open]){display:none!important}
+#cp-settings .cp-option{font:600 13px Pretendard,sans-serif!important}
+#cp-rail button:focus-visible,#cp-settings button:focus-visible{outline:2px solid var(--cp-blue)!important}
+html.cp-ready #cp-rail .cp-bottom{margin-top:auto!important}
+#cp-rail .cp-admin button[aria-current=page]{color:var(--cp-blue)!important}
+#cp-rail .cp-files button:hover,#cp-rail .cp-themes button:hover{background:var(--zs-btn)!important}
+#cp-rail .cp-brand b span{color:var(--cp-blue)!important}
+#cp-heading .cp-arrows button{flex:none!important}
+html.cp-ready .upload-card h3{margin:0!important;line-height:1.5!important}
+html.cp-ready #cp-rail .cp-info>div,html.cp-ready #cp-rail .cp-brand b,html.cp-ready .mini-status,html.cp-ready #dropList p,html.cp-ready .options label{color:var(--zs-ink)!important}
+html.cp-ready .table-header>.btn-group>button:is([onclick="exportMasterToExcel()"],[onclick="exportLogisticsInfoToExcel()"],[onclick="exportDateSummaryToExcel()"]){display:none!important}
+html.cp-ready .logistics-table-wrap{max-width:100%!important;overflow:auto!important;border-radius:13px!important;border:1px solid var(--zs-line)!important;background:var(--cp-faint)!important}
+html.cp-ready .logistics-table-wrap th{background:var(--zs-head)!important;color:var(--zs-ink)!important}
+html.cp-ready .date-quick-btn[aria-pressed=true]{background:var(--zs-btn)!important;box-shadow:inset 0 0 0 1px var(--cp-blue)!important}
+html.cp-ready .cp-arrows button:disabled{pointer-events:none}
+html.cp-ready #dropList.dragover{outline:2px dashed var(--cp-blue)!important;outline-offset:-5px}
+html.cp-ready :is(.action-bar,.filter-bar,.master-controls) :is(input,select){box-sizing:border-box!important;max-width:100%!important;accent-color:var(--cp-blue)}
+html.cp-ready :is(.pop-badge,.clickable-ship-badge){gap:5px!important;align-items:center!important}
+html.cp-ready .pop-badge:not(.purple,.blue)::before{display:block!important}
+html.cp-ready .pop-badge:is(.purple,.blue)::before{display:none!important}
+@media(max-height:820px){
+html.cp-mini #cp-rail{padding:8px!important;gap:2px!important}
+html.cp-mini #cp-rail :is(nav,.cp-admin,.cp-files){gap:3px!important}
+html.cp-mini #cp-rail .cp-files{margin:3px 0 6px!important}
+html.cp-mini #cp-rail :is(.cp-files,nav,.cp-admin) button{height:31px!important}
+html.cp-mini #cp-rail .cp-themes{margin-top:4px!important}
+html.cp-mini #cp-rail .cp-admin{padding-top:4px!important}
+html.cp-mini #cp-rail .cp-bottom{padding-top:2px!important}
+}
+html.cp-ready #masterTable th .btn-col-collapse{font:650 11px/1.3 Pretendard,sans-serif!important;min-height:24px!important;padding:3px 7px!important;margin:0 0 0 4px!important;vertical-align:middle!important;white-space:nowrap!important}
+html.cp-ready #masterTable th.col-stock-detail:has(.btn-col-collapse){min-width:144px!important}
+html.cp-ready #masterTable th:has(#btnInlineExpandStockCols:not([style*="none"])){min-width:160px!important}
+html.cp-ready .btn-group label:has(#chkInventoryAlreadyDeducted){background:var(--cp-glass)!important;border:1px solid var(--cp-edge)!important;box-shadow:var(--cp-shadow)!important;color:var(--cp-blue)!important;min-height:32px!important;box-sizing:border-box!important;gap:6px!important}
+html.cp-ready #masterSummaryBanner,html.cp-ready #masterSummaryBanner b{color:var(--cp-muted)!important;line-height:1.7!important}
+html.cp-ready #masterTable td:has(>.cp-empty){padding:0!important;text-align:left!important}
+html.cp-ready #masterTable .cp-empty{width:min(100%,var(--cp-table-width,65vw));position:sticky;left:0;box-sizing:border-box;text-align:center;white-space:normal;padding:24px 12px;color:var(--cp-muted)!important}
+html.cp-ready #masterTable .cp-empty>div:first-child{color:var(--zs-ink)!important}
+html.cp-ready .table-wrap:has(#masterTable){container-type:inline-size}
+@supports (width:1cqi){html.cp-ready #masterTable .cp-empty{--cp-table-width:100cqi}}
+html.cp-ready .upload-layout{display:grid!important;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)!important;gap:12px!important;margin-bottom:12px!important}
+html.cp-ready #dropList{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:8px!important;text-align:center!important;background:radial-gradient(ellipse at 5% 100%,#8580ff24,transparent 65%),linear-gradient(115deg,#76e2e619,#9bdeff23),var(--cp-glass)!important;padding:22px!important;min-height:190px!important;border:1px solid var(--cp-edge)!important}
+#dropList:before{content:'';display:grid;place-items:center;width:42px;height:42px;border-radius:15px;background:var(--zs-btn);box-shadow:var(--cp-shadow);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%233478ea' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 15v5h16v-5M12 16V3m-5 5 5-5 5 5'/%3E%3C/svg%3E");background-size:23px;background-position:center;background-repeat:no-repeat;background-color:#ffffff80}
+html.cp-ready :is(.master-controls,.date-summary-dashboard,.date-summary-kpi,.logistics-help,.collapsible-form,.side-upload-stack>.mini-upload-card,.table-card,.action-bar,.kpi-card,.filter-bar,.date-summary-quickbar,.popup-body,.popup-header){border:1px solid var(--cp-edge)!important;border-radius:18px!important;background:var(--cp-glass)!important;box-shadow:var(--cp-shadow)!important;min-width:0!important;color:var(--zs-ink)!important}
+html.cp-ready :is(.master-controls,.table-header,.filter-bar,.action-bar,.btn-group,.mini-upload-card,.options){gap:8px!important;flex-wrap:wrap!important;height:auto!important;max-height:none!important;box-sizing:border-box!important;max-width:100%!important;padding:10px!important}
+html.cp-ready :is(.table-header,.btn-group,.options){background:transparent!important;border:none!important;box-shadow:none!important;backdrop-filter:none!important}
+html.cp-ready :is(.btn-group,.options){padding:3px!important}
+html.cp-ready .mini-upload-card .mini-upload-info{flex:1 1 170px;min-width:0;overflow-wrap:anywhere}
 html.cp-ready .table-card{padding:5px!important;margin-bottom:12px!important}
-html.cp-ready .table-wrap{max-width:100%!important;overflow:auto!important}
-html.cp-ready .table-wrap table{font-variant-numeric:tabular-nums}
+html.cp-ready .table-wrap{max-width:100%!important;overflow:auto!important;border-radius:13px!important;border:1px solid var(--zs-line)!important;box-shadow:none!important;background:var(--cp-faint)!important}
+html.cp-ready table{font-variant-numeric:tabular-nums!important}
 html.cp-ready .table-wrap :is(th,td.sticky-prod-col){background:var(--zs-head)!important;color:var(--zs-ink)!important}
+html.cp-ready .table-wrap :is(th,td){border-color:var(--zs-line)!important}
 html.cp-ready .kpi-grid{grid-template-columns:repeat(auto-fit,minmax(155px,1fr))!important}
-@media(max-width:940px){html.cp-ready{--gap:8px}html.cp-ready body .upload-layout{grid-template-columns:1fr!important}}
-@media(max-width:640px){html.cp-ready:not(.cp-mini) body{padding-left:80px!important}html.cp-ready:not(.cp-mini) #cp-rail{background:var(--zs-head)!important;box-shadow:0 0 0 100vmax #12234244!important}}
+html.cp-ready :is(.kpi-card,.date-summary-kpi) :is(.label,.sub,.date-summary-kpi-label){color:var(--cp-muted)!important}
+html.cp-ready :is(.tab-content,.logistics-modal-card,.modal-card,#floatingHoverPopup) :is(.btn-primary,.btn-outline,.btn-success,.btn-danger,.btn-purple,.btn-popup-excel,.date-quick-btn,.z-pager-btn,.btn-col-collapse){
+background:var(--cp-glass)!important;color:var(--zs-ink)!important;-webkit-text-fill-color:currentColor!important;border:1px solid var(--cp-edge)!important;border-radius:999px!important;box-shadow:var(--cp-shadow)!important;min-height:32px!important;max-height:none!important;height:auto!important;max-width:100%!important;padding:7px 13px!important;box-sizing:border-box!important;font:650 12px/1.4 Pretendard,sans-serif!important;white-space:normal!important}
+html.cp-ready .tab-content :is(.btn-primary,.date-quick-btn.active,.z-pager-btn.active){color:var(--cp-blue)!important}
+html.cp-ready .tab-content :is(.btn-danger,[onclick*="clearAll"]){color:var(--cp-red)!important}
+html.cp-ready .tab-content :is(.btn-success,.btn-popup-excel){color:var(--cp-green)!important}
+html.cp-ready :is(.tab-content,#floatingHoverPopup) button:not(:disabled):hover{background:var(--zs-btn)!important;outline:1px solid var(--cp-edge)!important;transform:translateY(-1px)}
+html.cp-ready :is(#floatingHoverPopup,.version-modal-card,.logistics-modal-card,.modal-card){background:var(--zs-head)!important;border:1px solid var(--cp-edge)!important;border-radius:22px!important;box-shadow:0 20px 60px #0e28472c!important;backdrop-filter:blur(28px)!important}
+html.cp-ready .pop-trigger-wrap{display:inline-flex!important;align-items:center!important;max-width:min(390px,42vw)!important;gap:8px!important;padding:4px 10px 4px 5px!important;border-radius:16px!important;background:var(--cp-faint)!important;border:1px solid var(--cp-edge)!important;box-shadow:inset 0 1px #ffffff30!important;color:var(--zs-ink)!important;cursor:pointer!important}
+html.cp-ready .pop-preview-text{font-size:12px!important;min-width:0;color:var(--cp-muted)!important}
+html.cp-ready :is(.pop-badge,.clickable-ship-badge,.tag-req,.tag-opt,.note-pill,.vat-pill){display:inline-flex!important;align-items:center!important;gap:5px!important;border:1px solid var(--cp-edge)!important;border-radius:999px!important;background:var(--cp-glass)!important;color:var(--cp-blue)!important;-webkit-text-fill-color:currentColor!important;box-shadow:var(--cp-shadow)!important;font:650 11.5px/1.35 Pretendard,sans-serif!important;padding:5px 10px!important;white-space:nowrap!important}
+html.cp-ready .pop-badge::before{content:'';width:13px;height:13px;background:currentColor;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2'%3E%3Cpath d='M14 5l5 5M4 20l5-1L21 7l-5-5L4 14z'/%3E%3C/svg%3E") center/contain no-repeat}
+html.cp-ready .clickable-ship-badge:after{content:'⌄';font-size:13px}
+html.cp-ready .tag-ship{color:var(--cp-warn)!important}
+html.cp-ready .tag-milk-rc{color:var(--cp-purple)!important}
+html.cp-ready :is(.pop-trigger-wrap,.clickable-ship-badge):hover{background:var(--zs-btn)!important;box-shadow:var(--cp-shadow)!important}
+html.cp-ready :is([class^="badge-margin-"],[class^="badge-stock-"]){--tone:var(--cp-muted);display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:6px!important;color:var(--tone)!important;-webkit-text-fill-color:currentColor!important;background:color-mix(in srgb,var(--tone) 7%,var(--cp-faint))!important;border:none!important;box-shadow:inset 0 1px 1px #ffffff44!important;border-radius:9px!important;font:650 12px/1.35 Pretendard,sans-serif!important;font-variant-numeric:tabular-nums!important;padding:5px 8px!important;white-space:nowrap!important}
+html.cp-ready :is(.badge-margin-good,.badge-stock-ok){--tone:var(--cp-green)}
+html.cp-ready .badge-margin-mid{--tone:var(--cp-blue)}
+html.cp-ready :is(.badge-margin-low,.badge-stock-warn){--tone:var(--cp-warn)}
+html.cp-ready :is(.badge-margin-loss,.badge-stock-short){--tone:var(--cp-red)}
+html.cp-ready [class^="badge-margin-"]::before{content:'';width:5px;height:5px;background:currentColor;border-radius:50%}
+@media(max-width:1060px){html.cp-ready .upload-layout{grid-template-columns:1fr!important}html.cp-ready .side-upload-stack{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}}
 }
 </style>
 <style>@layer deskNoLogo{html body :is(#zalnet-side-logo-dock,#zalnet-brand-logo-modal,#brand-logo-button,#btnLogoSlot,#zalnet-coupang-logo-modal){display:none!important}}</style>
@@ -478,21 +568,21 @@ setTimeout(reveal, 700);
           <input type="date" id="headerRefDateInput" class="header-ref-date-input" onchange="onHeaderRefDateChange(this.value)" />
         </div>
         <button class="btn-header-highlight" onclick="exportSelfContainedHtml()" title="현재 저장된 품목 마스터, 연/월/일 누적 실적, 작업 화면 데이터를 HTML 파일 하나에 통째로 담아 다운로드합니다. 다른 PC에서 이 HTML을 열면 그대로 이어서 작업할 수 있습니다.">🌐HTML 저장</button>
-        <button class="btn-header" onclick="exportFullBackup()" title="품목 마스터(단가·입수량·품목코드·품명)와 연/월/일 누적 실적 장부를 JSON 파일로 백업합니다.">💾통합 백업</button>
-        <button class="btn-header" onclick="document.getElementById('backupFileInput').click()" title="백업해 둔 JSON 파일 또는 데이터 포함 HTML 파일을 불러와 복원합니다.">📂데이터 불러오기</button>
+        <button class="btn-header" onclick="exportFullBackup()" title="품목 마스터(단가·입수량·품목코드·품명)와 연/월/일 누적 실적 장부를 JSON 파일로 백업합니다.">통합 백업</button>
+        <button class="btn-header" onclick="document.getElementById('backupFileInput').click()" title="백업해 둔 JSON 파일 또는 데이터 포함 HTML 파일을 불러와 복원합니다.">데이터 불러오기</button>
         <input type="file" id="backupFileInput" accept=".json,.html,.htm" onchange="importFullBackup(event)" />
       </div>
     </header>
     <div class="nav-tabs">
-      <button class="tab-btn active" onclick="switchTab('converterTab', this)">⚡ 자동 변환기 실행</button>
-      <button class="tab-btn" onclick="switchTab('dateSummaryTab', this)">📅 연/월/일별 실적 & 소계 (<span id="dateRecordCountBadge">0</span>일)</button>
-      <button class="tab-btn" onclick="switchTab('masterTab', this)">🛠️ 납품 리스트 & 재고 통합 관리 (품목 <span id="masterCountBadge">0</span>종 · 재고 <span id="inventoryCountBadge">0</span>종)</button>
-      <button class="tab-btn" onclick="switchTab('logisticsInfoTab', this)">📍 쿠팡물류정보 (<span id="logisticsInfoCountBadge">0</span>곳)</button>
+      <button class="tab-btn active" onclick="switchTab('converterTab', this)">자동 변환기 실행</button>
+      <button class="tab-btn" onclick="switchTab('dateSummaryTab', this)">연/월/일별 실적 & 소계 (<span id="dateRecordCountBadge">0</span>일)</button>
+      <button class="tab-btn" onclick="switchTab('masterTab', this)">납품 리스트 & 재고 통합 관리 (품목 <span id="masterCountBadge">0</span>종 · 재고 <span id="inventoryCountBadge">0</span>종)</button>
+      <button class="tab-btn" onclick="switchTab('logisticsInfoTab', this)">물류센터 목록 (<span id="logisticsInfoCountBadge">0</span>곳)</button>
     </div>
     <div id="converterTab" class="tab-content active">
       <div class="upload-layout">
         <div class="upload-card" id="dropList" onclick="document.getElementById('fileList').click()">
-          <h3>📊 1. 쿠팡 발주 리스트 LIST<span class="tag-req">필수 · 다중파일 가능</span></h3>
+          <h3>쿠팡 발주 리스트 <span class="tag-req">필수 · 다중파일 가능</span></h3>
           <p>Supplier Hub에서 받은 PO_SKU_LIST 엑셀 파일(1개 또는 여러 일자 파일)을 클릭하거나 끌어다 놓으세요</p>
           <div class="file-status" id="statusList">대기 중 (파일을 선택해 주세요)</div>
           <input type="file" id="fileList" accept=".xlsx,.xls,.csv" multiple />
@@ -500,15 +590,15 @@ setTimeout(reveal, 700);
         <div class="side-upload-stack">
           <div class="mini-upload-card" id="dropTemplate" onclick="document.getElementById('fileTemplate').click()">
             <div class="mini-upload-info">
-              <h4>📋 2. 기존 납품자료 양식<span class="tag-opt">선택사항</span></h4>
-              <div class="mini-status" id="statusTemplate">💡 미첨부 시 표준 납품자료 엑셀 자동 생성</div>
+              <h4>납품자료 양식 <span class="tag-opt">선택사항</span></h4>
+              <div class="mini-status" id="statusTemplate">미첨부 시 표준 납품자료 자동 생성</div>
             </div>
             <button type="button" class="btn-outline btn-sm" style="flex-shrink:0;">양식 선택</button>
             <input type="file" id="fileTemplate" accept=".xlsx,.xls" />
           </div>
           <div class="mini-upload-card" style="cursor:default; background:#f8fafc; border-style:solid;">
             <div class="mini-upload-info">
-              <h4>🔒 품목 마스터 & 창고 재고 연동 현황 <span style="font-size:11px; color:var(--muted); font-weight:600;">(실행 탭 수정 잠금)</span></h4>
+              <h4>품목 · 창고 재고 연동 <span style="font-size:11px; color:var(--muted); font-weight:600;">(실행 탭 수정 잠금)</span></h4>
               <div class="mini-status" id="statusMaster">품목 0종 · 재고 0종 연동됨</div>
             </div>
             <button type="button" class="btn-outline btn-sm" style="flex-shrink:0;" onclick="switchTab('masterTab', document.querySelectorAll('.tab-btn')[2])">마스터·재고 관리 ↗</button>
@@ -553,8 +643,8 @@ setTimeout(reveal, 700);
           </label>
         </div>
         <div class="btn-group">
-          <button class="btn-primary" id="btnProcess" disabled onclick="processFiles()">⚡ 자동 매핑 실행</button>
-          <button class="btn-success" id="btnDownload" disabled onclick="downloadResult()">💾 완성된 납품자료 다운로드</button>
+          <button class="btn-primary" id="btnProcess" disabled onclick="processFiles()">자동 매핑 실행</button>
+          <button class="btn-success" id="btnDownload" disabled onclick="downloadResult()">완성된 납품자료 다운로드</button>
         </div>
       </div>
       <div class="result-section" id="resultSection">
@@ -593,8 +683,8 @@ setTimeout(reveal, 700);
               <div style="font-size:12px; color:var(--accent); font-weight:600; margin-top:2px;">💡 <b>[출고 구분]</b> 또는 <b>[실제 출고 박스수]</b>를 클릭해 <b>실출고 박스수량</b>을 입력하면 밀크런/쉽먼트 표시가 즉시 변경되며, 우측 팝업에서 상세 수정이 가능합니다.</div>
             </div>
             <div class="btn-group" style="align-items:center;">
-              <button type="button" class="btn-success btn-sm" onclick="exportAllCenterItemsToExcel()" title="모든 물류센터의 품목별 납품수량 및 출고박스 상세 내역을 엑셀로 다운로드합니다.">📥 전체 센터 품목·출고박스 엑셀 다운로드</button>
-              <button type="button" class="btn-outline btn-sm" style="border-color:#d97706; color:#92400e;" onclick="exportShipmentWaybillExcel()" title="쉽먼트(택배, 9박스 이하) 센터만 모아 쿠팡물류정보 배송지를 결합한 송장용 엑셀을 다운로드합니다.">📦 쉽먼트(택배) 송장용 엑셀</button>
+              <button type="button" class="btn-success btn-sm" onclick="exportAllCenterItemsToExcel()" title="모든 물류센터의 품목별 납품수량 및 출고박스 상세 내역을 엑셀로 다운로드합니다.">전체 센터 품목·출고박스 엑셀 다운로드</button>
+              <button type="button" class="btn-outline btn-sm" style="border-color:#d97706; color:#92400e;" onclick="exportShipmentWaybillExcel()" title="쉽먼트(택배, 9박스 이하) 센터만 모아 쿠팡물류정보 배송지를 결합한 송장용 엑셀을 다운로드합니다.">쉽먼트(택배) 송장용 엑셀</button>
               <div class="header-search-wrap">
                 <input type="text" id="centerSummarySearchInput" class="header-search-input" placeholder="🔍 센터명, 상품명, 발주번호 통합검색..." oninput="filterCenterSummaryTable()" />
                 <button type="button" id="btnClearCenterSummarySearch" class="search-clear-x" onclick="clearCenterSummarySearch()" title="검색어 지우기">✕</button>
@@ -628,7 +718,7 @@ setTimeout(reveal, 700);
               </div>
             </div>
             <div class="btn-group" style="align-items:center;">
-              <button type="button" class="btn-outline btn-sm" onclick="switchTab('masterTab', document.querySelectorAll('.tab-btn')[2])">🛠️ 마스터·재고 관리 탭으로 이동</button>
+              <button type="button" class="btn-outline btn-sm" onclick="switchTab('masterTab', document.querySelectorAll('.tab-btn')[2])">마스터·재고 관리 탭으로 이동</button>
               <div class="header-search-wrap">
                 <input type="text" id="prodDetailSearchInput" class="header-search-input" placeholder="🔍 상품명, 센터명, 품목코드, 비고 통합검색..." oninput="filterProdDetailTable()" />
                 <button type="button" id="btnClearProdDetailSearch" class="search-clear-x" onclick="clearProdDetailSearch()" title="검색어 지우기">✕</button>
@@ -640,7 +730,7 @@ setTimeout(reveal, 700);
               <thead>
                 <tr>
                   <th>SKU ID</th>
-                  <th class="sticky-prod-col">쿠팡 상품명 📌</th>
+                  <th class="sticky-prod-col">쿠팡 상품명</th>
                   <th>센터별 납품수량</th>
                   <th class="num">쿠팡 발주수량</th>
                   <th class="num">실제 재고차감</th>
@@ -662,17 +752,17 @@ setTimeout(reveal, 700);
       <div class="table-card date-summary-card">
         <div class="table-header">
           <div>
-            <span>📅 실적 및 기간별 소계</span>
+            <span>기간별 납품 실적</span>
             <div style="font-size:12px; color:var(--accent); font-weight:600; margin-top:3px;">
-              💡 표에서 <b>[일 (납품일자)]</b>를 클릭하면 해당 일자의 납품자료가 <b>[⚡ 자동 변환기 실행]</b> 탭에 다시 표시됩니다.
+              납품일을 선택하면 <b>발주서 변환</b>에서 해당 일자의 자료가 열립니다.
             </div>
           </div>
           <div class="btn-group">
-            <button class="btn-outline btn-sm" onclick="toggleCollapsibleForm('manualDateFormWrap', this, '➕ 수동 실적 입력 열기', '🔼 수동 실적 입력 닫기')">➕ 수동 실적 입력 열기</button>
-            <button class="btn-primary btn-sm" onclick="document.getElementById('batchListInput').click()">📂 발주 LIST 여러 파일 일괄 등록</button>
+            <button class="btn-outline btn-sm" onclick="toggleCollapsibleForm('manualDateFormWrap', this, '수동 실적 입력 열기', '수동 실적 입력 닫기')">수동 실적 입력 열기</button>
+            <button class="btn-primary btn-sm" onclick="document.getElementById('batchListInput').click()">발주 LIST 여러 파일 일괄 등록</button>
             <input type="file" id="batchListInput" accept=".xlsx,.xls,.csv" multiple onchange="handleBatchListUpload(event)" />
-            <button class="btn-success btn-sm" onclick="exportDateSummaryToExcel()">💾 연/월/일 소계 엑셀 다운로드</button>
-            <button class="btn-outline btn-sm" onclick="clearAllDateRecords()">🗑️ 전체 초기화</button>
+            <button class="btn-success btn-sm" onclick="exportDateSummaryToExcel()">연/월/일 소계 엑셀 다운로드</button>
+            <button class="btn-outline btn-sm" onclick="clearAllDateRecords()">전체 초기화</button>
           </div>
         </div>
         <div class="collapsible-form" id="manualDateFormWrap">
@@ -780,7 +870,7 @@ setTimeout(reveal, 700);
     <div id="logisticsInfoTab" class="tab-content">
       <div class="table-card">
         <div class="table-header"><div><b>📍 쿠팡물류정보</b><div style="font-size:12px;color:var(--muted);margin-top:3px;">물류센터별 배송지와 담당자 정보를 관리합니다.</div></div>
-          <div class="btn-group"><button class="btn-outline btn-sm" onclick="downloadLogisticsInfoTemplate()">📄 업로드 양식</button><button class="btn-primary btn-sm" onclick="openLogisticsInfoModal()">➕ 점포 추가</button><button class="btn-success btn-sm" onclick="exportLogisticsInfoToExcel()">💾 현재 목록 엑셀</button><button class="btn-primary btn-sm" onclick="document.getElementById('logisticsInfoExcelInput').click()">📥 엑셀 전체 업로드</button><input type="file" id="logisticsInfoExcelInput" accept=".xlsx,.xls,.csv" onchange="handleLogisticsInfoExcelUpload(event)" /></div>
+          <div class="btn-group"><button class="btn-outline btn-sm" onclick="downloadLogisticsInfoTemplate()">업로드 양식</button><button class="btn-primary btn-sm" onclick="openLogisticsInfoModal()">점포 추가</button><button class="btn-success btn-sm" onclick="exportLogisticsInfoToExcel()">현재 목록 엑셀</button><button class="btn-primary btn-sm" onclick="document.getElementById('logisticsInfoExcelInput').click()">엑셀 전체 업로드</button><input type="file" id="logisticsInfoExcelInput" accept=".xlsx,.xls,.csv" onchange="handleLogisticsInfoExcelUpload(event)" /></div>
         </div><div class="logistics-help">점포 값이 자동 변환기의 물류센터명과 같으면 출고박스 엑셀에 배송 정보가 연결됩니다. 엑셀 업로드는 현재 목록 전체를 교체합니다.</div>
 <div class="logistics-table-wrap"><table id="logisticsInfoTable" onchange="handleLogisticsInfoTableChange(event)"><thead><tr><th>점포</th><th>점포명(고객명)</th><th>전화번호1</th><th>전화번호2</th><th>우편번호</th><th>주소</th><th>E-mail</th><th style="width:28px"></th><th>비고</th><th>관리</th></tr></thead><tbody id="logisticsInfoTableBody"></tbody></table></div>
       </div>
@@ -788,7 +878,7 @@ setTimeout(reveal, 700);
         <div class="logistics-modal-card" role="dialog" aria-modal="true" aria-labelledby="logisticsModalTitle">
           <div class="logistics-modal-header"><h3 id="logisticsModalTitle">📍 쿠팡물류정보 점포 추가</h3><button class="popup-close-hint" onclick="closeLogisticsInfoModal()">닫기 ✕</button></div>
         <div class="logistics-form-grid">
-          <div><label>점포 *</label><input id="logisticsNewStore" placeholder="예: 인천36" /></div><div><label>점포명(고객명)</label><input id="logisticsNewCustomer" /></div><div><label>전화번호1</label><input id="logisticsNewPhone1" /></div><div><label>전화번호2</label><input id="logisticsNewPhone2" /></div><div><label>우편번호</label><input id="logisticsNewPostalCode" /></div><div><label>주소</label><input id="logisticsNewAddress" /></div><div><label>E-mail</label><input id="logisticsNewEmail" /></div><div><label>비고</label><input id="logisticsNewNote" /></div><div style="display:flex;align-items:end"><button class="btn-primary btn-sm" onclick="addLogisticsInfoRecord()">➕ 점포 저장</button></div>
+          <div><label>점포 *</label><input id="logisticsNewStore" placeholder="예: 인천36" /></div><div><label>점포명(고객명)</label><input id="logisticsNewCustomer" /></div><div><label>전화번호1</label><input id="logisticsNewPhone1" /></div><div><label>전화번호2</label><input id="logisticsNewPhone2" /></div><div><label>우편번호</label><input id="logisticsNewPostalCode" /></div><div><label>주소</label><input id="logisticsNewAddress" /></div><div><label>E-mail</label><input id="logisticsNewEmail" /></div><div><label>비고</label><input id="logisticsNewNote" /></div><div style="display:flex;align-items:end"><button class="btn-primary btn-sm" onclick="addLogisticsInfoRecord()">점포 저장</button></div>
         </div>
         </div>
       </div>
@@ -797,26 +887,26 @@ setTimeout(reveal, 700);
       <div class="table-card">
         <div class="table-header">
           <div>
-            <span>🛠️ 쿠팡 납품 리스트 마스터 & 창고 재고 통합 관리 <span class="vat-pill">개당 마진·마진율(VAT별도) · 다중 세트품목(+세트추가) · 출고불가 센터 관리</span></span>
+            <span>납품 품목과 창고 재고</span>
             <div style="font-size:12px; color:var(--muted); margin-top:3px;">
-              💡 상품명 우측 <b>[개당 마진 · 마진율 (VAT별도)]</b>에서 부가세를 제외한 공급가 기준 마진을 즉시 확인할 수 있으며(마우스 오버 시 상세 계산식 표시), <b>[+세트추가]</b> 및 <b>[출고불가 센터]</b> 관리가 가능합니다.
+              마진에 마우스를 올리면 VAT를 제외한 공급가 기준 계산식이 표시됩니다.
             </div>
           </div>
           <div class="btn-group">
-            <button class="btn-outline btn-sm" onclick="toggleCollapsibleForm('manualMasterFormWrap', this, '➕ 개별 품목 추가', '🔼 품목 추가 닫기')">➕ 개별 품목 추가</button>
-            <button class="btn-primary btn-sm" onclick="document.getElementById('fileMasterTabInput').click()">📂 납품품목 엑셀 업로드</button>
+            <button class="btn-outline btn-sm" onclick="toggleCollapsibleForm('manualMasterFormWrap', this, '개별 품목 추가', '품목 추가 닫기')">개별 품목 추가</button>
+            <button class="btn-primary btn-sm" onclick="document.getElementById('fileMasterTabInput').click()">납품품목 엑셀 업로드</button>
             <input type="file" id="fileMasterTabInput" accept=".xlsx,.xls" onchange="handleMasterExcelUpload(event)" />
-            <button class="btn-primary btn-sm" style="background:#0284c7;" onclick="document.getElementById('fileInventoryTabInput').click()" title="창고 재고 엑셀(재고.xlsx)을 업로드하여 SKU ID가 있는 품목의 가용재고를 일괄 갱신하고 자동으로 재고관리 켜짐으로 전환합니다.">🏭 재고 업로드</button>
+            <button class="btn-primary btn-sm" style="background:#0284c7;" onclick="document.getElementById('fileInventoryTabInput').click()" title="창고 재고 엑셀(재고.xlsx)을 업로드하여 SKU ID가 있는 품목의 가용재고를 일괄 갱신하고 자동으로 재고관리 켜짐으로 전환합니다.">재고 업로드</button>
             <input type="file" id="fileInventoryTabInput" accept=".xlsx,.xls,.csv" onchange="handleInventoryExcelUpload(event)" />
             <label style="display:inline-flex; align-items:center; gap:5px; font-size:12px; font-weight:700; color:#0369a1; background:#e0f2fe; border:1px solid #7dd3fc; padding:5px 10px; border-radius:7px; cursor:pointer;" title="체크된 상태로 재고 엑셀을 업로드하면 현재 화면에 불러온 최근 발주건은 이미 출고(납품) 완료된 것으로 간주하여 재고 대조·벤타 매입 안내에서 제외됩니다.">
               <input type="checkbox" id="chkInventoryAlreadyDeducted" checked />
               업로드 시 현재 발주 출고완료 처리
             </label>
- <button class="btn-purple btn-sm" onclick="deductCurrentOrderFromInventory()" title="현재 자동 변환기에 매핑된 발주 출고수량을 가용재고에서 차감합니다.">📉 이번 발주수량 재고 차감</button>
- <button class="btn-outline btn-sm" id="btnUndoInventoryDeduction" onclick="undoLastInventoryDeduction()" disabled title="현재 화면에서 방금 실행한 재고 차감을 되돌립니다.">↩ 방금 차감 취소</button>
-            <button class="btn-success btn-sm" onclick="exportMasterToExcel()">💾 마스터·재고 통합 엑셀 다운로드</button>
-            <button class="btn-outline btn-sm" style="color:var(--danger); border-color:#fca5a5;" onclick="clearAllInventoryData()" title="등록된 모든 창고 재고 수량 정보를 초기화(0개/비우기)합니다.">🗑️ 재고 초기화</button>
-            <button class="btn-outline btn-sm" onclick="resetMasterToDefault()" title="등록된 납품 품목 마스터 목록을 비웁니다.">🗑️ 품목 비우기</button>
+ <button class="btn-purple btn-sm" onclick="deductCurrentOrderFromInventory()" title="현재 자동 변환기에 매핑된 발주 출고수량을 가용재고에서 차감합니다.">이번 발주수량 재고 차감</button>
+ <button class="btn-outline btn-sm" id="btnUndoInventoryDeduction" onclick="undoLastInventoryDeduction()" disabled title="현재 화면에서 방금 실행한 재고 차감을 되돌립니다.">방금 차감 취소</button>
+            <button class="btn-success btn-sm" onclick="exportMasterToExcel()">마스터·재고 통합 엑셀 다운로드</button>
+            <button class="btn-outline btn-sm" style="color:var(--danger); border-color:#fca5a5;" onclick="clearAllInventoryData()" title="등록된 모든 창고 재고 수량 정보를 초기화(0개/비우기)합니다.">재고 초기화</button>
+            <button class="btn-outline btn-sm" onclick="resetMasterToDefault()" title="등록된 납품 품목 마스터 목록을 비웁니다.">품목 비우기</button>
           </div>
         </div>
         <div class="collapsible-form" id="manualMasterFormWrap">
@@ -907,7 +997,7 @@ setTimeout(reveal, 700);
             <div id="newBlockedCentersExtraWrap" style="display:none; flex-direction:column; gap:4px; margin-top:4px;"></div>
           </div>
           <div style="display:flex; gap:6px;">
-            <button type="button" class="btn-outline btn-sm" style="white-space:nowrap; border-color:#6d28d9; color:#6d28d9;" onclick="addNewFormBundleSlot()" title="3번째, 4번째... 세트 구성 품목코드를 계속 추가합니다">➕ 세트상품 추가</button>
+            <button type="button" class="btn-outline btn-sm" style="white-space:nowrap; border-color:#6d28d9; color:#6d28d9;" onclick="addNewFormBundleSlot()" title="3번째, 4번째... 세트 구성 품목코드를 계속 추가합니다">세트상품 추가</button>
             <button type="button" class="btn-primary" style="width:100%; padding:7px 12px;" onclick="addNewMasterItem()">추가</button>
           </div>
           <div id="newBundleSlotsContainer" style="grid-column: 1 / -1; display:none; flex-direction:column; gap:8px; padding-top:8px; border-top:1px dashed #cbd5e1;"></div>
@@ -915,10 +1005,10 @@ setTimeout(reveal, 700);
         <div class="filter-bar">
           <div class="filter-group">
             <div class="search-box-wrap">
-              <input type="text" id="masterSearchInput" class="search-box" placeholder="🔍 상품명, SKU ID, 바코드, 품목코드, 품명 검색..." oninput="onMasterSearchInput()" />
+              <input type="text" id="masterSearchInput" class="search-box" placeholder="상품명, SKU ID, 바코드, 품목코드 검색" oninput="onMasterSearchInput()" />
               <button type="button" id="btnInlineClearSearch" class="search-clear-x" onclick="clearMasterSearchTextOnly()" title="검색어 한 번에 지우기">✕</button>
             </div>
-            <button type="button" id="btnClearMasterSearch" class="btn-outline btn-sm" style="display:none; padding:5px 10px;" onclick="clearMasterSearchFilter()">🧹 검색어·필터 초기화</button>
+            <button type="button" id="btnClearMasterSearch" class="btn-outline btn-sm" style="display:none; padding:5px 10px;" onclick="clearMasterSearchFilter()">검색어·필터 초기화</button>
             <label><b>상태 필터:</b>
               <select id="masterFilterMode" onchange="renderMasterTable()">
                 <option value="ALL" selected>전체 품목 보기</option>
@@ -946,13 +1036,13 @@ setTimeout(reveal, 700);
               <tr>
                 <th>No.</th>
                 <th>SKU ID</th>
-                <th class="sticky-prod-col">쿠팡 상품명 📌</th>
+                <th class="sticky-prod-col">쿠팡 상품명</th>
                 <th class="num" title="납품가(VAT포함)를 VAT별도 공급가로 환산(÷1.1)한 뒤 입고가(VAT별도)를 차감한 개당 순마진액 및 마진율입니다.">개당 마진 · 마진율 (VAT별도)</th>
                 <th>바코드 <button type="button" id="btnInlineExpandStockCols" class="btn-col-collapse" style="display:none;" onclick="toggleMasterStockCols()" title="접혀 있는 품목코드·품명·재고환산·현재 가용재고 열을 펼칩니다">▶ 재고열 펼치기</button></th>
-                <th class="col-stock-detail">품목코드 (+세트상품 추가) <button type="button" class="btn-col-collapse" onclick="toggleMasterStockCols()" title="품목코드·품명·재고환산·현재 가용재고 열 접기">◀ 접기</button></th>
+                <th class="col-stock-detail">품목코드 · 세트 <button type="button" class="btn-col-collapse" onclick="toggleMasterStockCols()" title="품목코드·품명·재고환산·현재 가용재고 열 접기">◀ 접기</button></th>
                 <th class="col-stock-detail">품명</th>
                 <th class="col-stock-detail">재고환산 (×세트 ÷포장)</th>
-                <th class="num col-stock-detail">현재 가용재고 (🔒고정/🔓연동)</th>
+                <th class="num col-stock-detail">가용재고 (고정/연동)</th>
                 <th>재고 과부족 판정</th>
                 <th class="num">박스 입수량</th>
                 <th class="num">입고가(VAT별도)</th>
@@ -974,7 +1064,7 @@ setTimeout(reveal, 700);
     <div class="popup-header">
       <span id="popupTitleText">상세 내역</span>
       <div style="display:flex; align-items:center; gap:8px; flex-shrink:0;">
-        <button type="button" class="btn-popup-excel" onclick="exportCurrentPopupToExcel()" title="현재 팝업창의 데이터를 엑셀 파일(.xlsx)로 다운로드합니다">📥 엑셀 다운로드</button>
+        <button type="button" class="btn-popup-excel" onclick="exportCurrentPopupToExcel()" title="현재 팝업창의 데이터를 엑셀 파일(.xlsx)로 다운로드합니다">엑셀 다운로드</button>
         <span class="popup-close-hint" onclick="unpinAndHidePopup()">닫기 ✕</span>
       </div>
     </div>
@@ -1665,8 +1755,8 @@ setTimeout(reveal, 700);
  const liveScriptEl = document.getElementById('embeddedStateData');
  if (liveScriptEl) { liveScriptEl.textContent = safeJson; }
  const clone = document.documentElement.cloneNode(true);
- clone.querySelectorAll('#cp-rail,#cp-heading').forEach(el=>el.remove());
- clone.classList.remove('cp-ready','cp-mini');
+ clone.querySelectorAll('#cp-rail,#cp-heading,#cp-settings').forEach(el=>el.remove());
+ clone.classList.remove('cp-ready','cp-mini','cp-white-blue');
  const cloneScript = clone.querySelector('#embeddedStateData');
  if (cloneScript) { cloneScript.textContent = safeJson; }
  const cloneToast = clone.querySelector('#toastContainer');
@@ -1986,7 +2076,7 @@ setTimeout(reveal, 700);
   statusEl.textContent = `✅ 품목 마스터 ${masterItems.length}종 · 창고 재고 ${inventoryItems.length}종 연동됨`;
  } else {
   statusEl.style.color = 'var(--primary)';
-  statusEl.textContent = `📦 창고 재고 ${inventoryItems.length}종 준비됨 (마스터 품목은 관리 탭에서 등록)`;
+  statusEl.textContent = `창고 재고 ${inventoryItems.length}종 등록`;
  }
  }
  function saveDateLedger() {
@@ -3919,12 +4009,12 @@ function switchTab(tabId, btnEl) {
   tbody.innerHTML = `
   <tr>
    <td colspan="17" style="text-align:center; padding:36px 20px; color:var(--muted);">
-   <div style="font-size:14px; font-weight:700; color:var(--text); margin-bottom:8px;">등록된 쿠팡 납품 마스터 품목(SKU ID 보유)이 없습니다.</div>
-   <div style="font-size:12.5px; margin-bottom:14px;">상단 <b>[📂 납품품목 엑셀 업로드]</b>로 SKU ID가 포함된 품목 리스트를 등록해 주세요.</div>
+   <div class="cp-empty"><div style="font-size:14px; font-weight:700; color:var(--text); margin-bottom:8px;">등록된 납품 품목이 없습니다.</div>
+   <div style="font-size:12.5px; margin-bottom:14px;">SKU ID가 포함된 품목 리스트를 업로드해 주세요.</div>
    <div style="display:inline-flex; gap:8px; flex-wrap:wrap; justify-content:center;">
-    <button type="button" class="btn-primary btn-sm" onclick="document.getElementById('fileMasterTabInput').click()">📂 납품품목 엑셀 업로드</button>
+    <button type="button" class="btn-primary btn-sm" onclick="document.getElementById('fileMasterTabInput').click()">납품품목 엑셀 업로드</button>
    </div>
-   </td>
+   </div></td>
   </tr>
   `;
   if (typeof window.renderMasterPagerUI === "function") window.renderMasterPagerUI(0, 1, 1, 0, 0); return;
@@ -3935,7 +4025,7 @@ function switchTab(tabId, btnEl) {
    <td colspan="17" style="text-align:center; padding:28px; color:var(--muted);">
    선택한 검색어 또는 필터 조건에 해당하는 품목이 없습니다.
    <div style="margin-top:8px;">
-    <button type="button" class="btn-outline btn-sm" onclick="clearMasterSearchFilter()">🧹 검색어·필터 초기화</button>
+    <button type="button" class="btn-outline btn-sm" onclick="clearMasterSearchFilter()">검색어·필터 초기화</button>
    </div>
    </td>
   </tr>
@@ -4124,7 +4214,7 @@ function switchTab(tabId, btnEl) {
    return `
    <div class="bundle-row">
     <span class="badge-stock-ignored" title="가용재고를 입력하면 자동으로 재고관리가 켜집니다">${prefix}🚫 재고관리 안함</span>
-    <button type="button" class="btn-stock-toggle on-btn" onclick="toggleStockManage(${idx}, ${c.slotNum})" title="클릭하면 코드${c.slotNum}의 재고관리를 다시 켭니다">🔄 관리켜기</button>
+    <button type="button" class="btn-stock-toggle on-btn" onclick="toggleStockManage(${idx}, ${c.slotNum})" title="클릭하면 코드${c.slotNum}의 재고관리를 다시 켭니다">관리켜기</button>
    </div>
    `;
   } else {
@@ -4984,14 +5074,14 @@ function switchTab(tabId, btnEl) {
   return {
   type: '밀크런',
   badgeClass: isRc ? 'tag-milk-rc' : 'tag-milk-box',
-  label: '밀크런 (10박스↑)',
+  label: '밀크런 · 10박스 이상',
   reason: `${prefixReason} (10박스 이상 밀크런)`
   };
  } else {
   return {
   type: '쉽먼트(택배)',
   badgeClass: 'tag-ship',
-  label: '쉽먼트/택배 (9박스↓)',
+  label: '택배 · 9박스 이하',
   reason: `${prefixReason} (9박스 이하 쉽먼트)`
   };
  }
@@ -6427,8 +6517,8 @@ function switchTab(tabId, btnEl) {
   </div>
   <div style="display:flex; gap:6px; flex-wrap:wrap;">
    ${settledActionBtn}
-   <button type="button" class="btn-outline btn-sm" onclick="switchTab('masterTab', document.querySelectorAll('.tab-btn')[2])">🛠️ 마스터·재고 통합 관리</button>
-   <button type="button" class="btn-outline btn-sm" onclick="switchTab('dateSummaryTab', document.querySelectorAll('.tab-btn')[1])">📅 연/월/일별 누적 소계</button>
+   <button type="button" class="btn-outline btn-sm" onclick="switchTab('masterTab', document.querySelectorAll('.tab-btn')[2])">마스터·재고 통합 관리</button>
+   <button type="button" class="btn-outline btn-sm" onclick="switchTab('dateSummaryTab', document.querySelectorAll('.tab-btn')[1])">연/월/일별 누적 소계</button>
   </div>
   </div>`;
  } else {
@@ -6442,7 +6532,7 @@ function switchTab(tabId, btnEl) {
   <div>
    <b>📦 출고완료 발주건 안내:</b> 최신 재고 엑셀 업로드 기준 현재 화면의 발주건은 <b>이미 출고(납품) 완료된 건</b>으로 처리되어 재고 대조 및 벤타 매입 안내에서 제외되었습니다. (새 발주 LIST 업로드 시 자동 해제)
   </div>
-  <button type="button" class="btn-outline btn-sm" style="border-color:#0284c7; color:#0369a1;" onclick="toggleCurrentOrderStockSettled(false)">🔄 다시 재고 대조하기</button>
+  <button type="button" class="btn-outline btn-sm" style="border-color:#0284c7; color:#0369a1;" onclick="toggleCurrentOrderStockSettled(false)">다시 재고 대조하기</button>
   </div>`;
  }
  if (blockedCenterViolations.length > 0) {
@@ -6461,7 +6551,7 @@ function switchTab(tabId, btnEl) {
    <b>🚫 출고불가 물류센터 발주 감지 경보 (${blockedCenterViolations.length}건): 출고 제한된 물류센터에 발주 수량이 잡혀 있습니다!</b>
    <div style="display:flex; gap:6px; flex-wrap:wrap;">
    <button type="button" class="btn-danger" onclick="removeAllBlockedCenterOrders()">🚫 출고불가 센터 발주수량 일괄 제외(0개 처리)</button>
-   <button type="button" class="btn-outline btn-sm" onclick="document.getElementById('masterSearchInput').value=''; document.getElementById('masterFilterMode').value='BLOCKED_RULE'; switchTab('masterTab', document.querySelectorAll('.tab-btn')[2]); renderMasterTable();">🛠️ 출고불가 센터 설정 보기</button>
+   <button type="button" class="btn-outline btn-sm" onclick="document.getElementById('masterSearchInput').value=''; document.getElementById('masterFilterMode').value='BLOCKED_RULE'; switchTab('masterTab', document.querySelectorAll('.tab-btn')[2]); renderMasterTable();">출고불가 센터 설정 보기</button>
    </div>
   </div>
   <ul style="margin-top:8px; margin-left:20px; line-height:1.65;">${vioItemsHtml}</ul>
@@ -6477,7 +6567,7 @@ function switchTab(tabId, btnEl) {
   <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
    <b>🟡 벤타코리아 매입 필요 안내 (${ventaPurchaseList.length}개 품목코드): 잘넷 재고 부족분을 벤타코리아 재고에서 매입해 납품 가능합니다!</b>
    <div style="display:flex; gap:6px; flex-wrap:wrap;">
-    <button type="button" class="btn-success btn-sm" onclick="exportVentaPurchaseToExcel()">📥 벤타 매입 발주서 엑셀</button>
+    <button type="button" class="btn-success btn-sm" onclick="exportVentaPurchaseToExcel()">벤타 매입 발주서 엑셀</button>
     <button type="button" class="btn-outline btn-sm" style="border-color:#d97706; color:#92400e;" onclick="jumpToVentaPurchaseInMaster()">🟡 벤타 매입 품목만 보기</button>
    </div>
   </div>
@@ -6644,7 +6734,7 @@ function switchTab(tabId, btnEl) {
    <td class="hover-pop-cell"
     onclick="showHoverPopup(event, \'${popKey}\', true)">
    <div class="pop-trigger-wrap">
-    <span class="pop-badge">📦 ${stat.items.length}종 수정·메모 팝업</span>
+    <span class="pop-badge">${stat.items.length}종 수정·메모</span>
     <span class="pop-preview-text">${escapeHtml(previewLabel)}</span>
     ${remarkBadgeHtml}
    </div>
@@ -6986,7 +7076,7 @@ function switchTab(tabId, btnEl) {
   <td class="hover-pop-cell"
    onclick="showHoverPopup(event, \'${popKey}\', true)">
    <div class="pop-trigger-wrap">
-   <span class="pop-badge blue">🚚 ${item.details.length}개 센터 팝업</span>
+   <span class="pop-badge blue">${item.details.length}개 센터</span>
    <span class="pop-preview-text">${escapeHtml(previewCenterStr)}</span>
    ${hasBlockedViolation ? `<span class="blocked-center-pill">🚫 ${escapeHtml(item.violatedCenters.join(','))}</span>` : ''}
    </div>
@@ -7463,7 +7553,7 @@ function switchTab(tabId, btnEl) {
      <div style="padding:11px 16px; background:#f8fafc; border-bottom:1px solid #e2e8f0; font-size:13px; line-height:1.5; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
      <div style="flex:1; min-width:240px;"><b>🚚 납품 물류센터(${rec.centerCount || 0}곳):</b> ${centerBadges || '-'}</div>
      <div style="display:flex; gap:6px; flex-wrap:wrap;">
-      <button type="button" class="btn-primary btn-sm" onclick="loadDateRecordToConverter('${rec.date}')">⚡ 이 날짜 자동 변환기로 불러오기</button>
+      <button type="button" class="btn-primary btn-sm" onclick="loadDateRecordToConverter('${rec.date}')">이 날짜 자동 변환기로 불러오기</button>
      </div>
      </div>
      <table class="popup-table">
@@ -7537,7 +7627,7 @@ function switchTab(tabId, btnEl) {
     popCellHtml = `
      <div class="pop-trigger-wrap"
       onclick="showHoverPopup(event, \'${popKey}\', true)">
-     <span class="pop-badge purple">🔍 ${rec.skuCount}종·${rec.centerCount}센터 팝업</span>
+     <span class="pop-badge purple">${rec.skuCount}종·${rec.centerCount}센터</span>
      <span class="pop-preview-text">발주 ${formatNum(rec.orderCount)}건</span>
      </div>
     `;
@@ -7559,7 +7649,7 @@ function switchTab(tabId, btnEl) {
     <td class="num"><b style="color:var(--success);">${formatNum(shownProfit)}원</b> <span style="font-size:11.5px; color:var(--muted);">(${formatMargin(profitSupply, revSupply)})</span></td>
     ${showManageCol ? `<td>
      <div style="display:flex; gap:5px;">
-     <button class="btn-outline btn-sm" style="padding:4px 8px; font-size:11.5px;" onclick="loadDateRecordToConverter('${rec.date}')" title="자동 변환기 실행 탭에 이 날짜 자료를 불러옵니다">📂 불러오기</button>
+     <button class="btn-outline btn-sm" style="padding:4px 8px; font-size:11.5px;" onclick="loadDateRecordToConverter('${rec.date}')" title="자동 변환기 실행 탭에 이 날짜 자료를 불러옵니다">불러오기</button>
      <button class="btn-danger" onclick="deleteDateRecord('${rec.date}')">삭제</button>
      </div>
     </td>` : ''}
@@ -7580,7 +7670,7 @@ function switchTab(tabId, btnEl) {
    const monthPopHtml = monthPop ? `
    <div class="pop-trigger-wrap"
     onclick="showHoverPopup(event, \'${monthPop.popKey}\', true)">
-    <span class="pop-badge purple">🔍 ${monthPop.skusCount}종·${monthPop.centersCount}센터 팝업</span>
+    <span class="pop-badge purple">${monthPop.skusCount}종·${monthPop.centersCount}센터</span>
     <span class="pop-preview-text">총 ${ma.daysCount}일 / 발주 ${formatNum(ma.orderCount)}건</span>
    </div>
    ` : `<span style="font-size:12px; color:var(--muted);">총 ${ma.daysCount}일 납품 (발주 ${formatNum(ma.orderCount)}건)</span>`;
@@ -7613,7 +7703,7 @@ function switchTab(tabId, btnEl) {
   const yearPopHtml = yearPop ? `
    <div class="pop-trigger-wrap"
     onclick="showHoverPopup(event, \'${yearPop.popKey}\', true)">
-   <span class="pop-badge purple">📊 ${yearPop.skusCount}종·${yearPop.centersCount}센터 팝업</span>
+   <span class="pop-badge purple">${yearPop.skusCount}종·${yearPop.centersCount}센터</span>
    <span class="pop-preview-text">총 ${Object.keys(yObj.months).length}개월·${ya.daysCount}일 / 발주 ${formatNum(ya.orderCount)}건</span>
    </div>
   ` : `<span style="font-size:12px; color:var(--muted);">총 ${Object.keys(yObj.months).length}개월 / ${ya.daysCount}일 (발주 ${formatNum(ya.orderCount)}건)</span>`;
@@ -7644,7 +7734,7 @@ function switchTab(tabId, btnEl) {
  const grandPopHtml = grandPop ? `
   <div class="pop-trigger-wrap"
    onclick="showHoverPopup(event, \'${grandPop.popKey}\', true)">
-  <span class="pop-badge purple">🏆 ${grandPop.skusCount}종·${grandPop.centersCount}센터 팝업</span>
+  <span class="pop-badge purple">${grandPop.skusCount}종·${grandPop.centersCount}센터</span>
   <span class="pop-preview-text">총 ${grandTotal.daysCount}일 / 발주 ${formatNum(grandTotal.orderCount)}건</span>
   </div>
  ` : `<span style="font-size:12px; color:var(--muted);">총 ${grandTotal.daysCount}일 납품 합계 (발주 ${formatNum(grandTotal.orderCount)}건)</span>`;
@@ -8146,7 +8236,7 @@ function initZalnetSkin() {
 
 mountUnifiedSeriesHeader();
 attachLauncherCardEffects();
-mountThemeSwitcher();
+/* Theme controls are mounted in the workspace rail. */
 syncSideLogoDockPosition();
 window.addEventListener('resize', syncSideLogoDockPosition);
 }
@@ -8364,30 +8454,7 @@ syncDockResponsivePosition();
 })();
 </script>
 
-<script id="zalnet-series-v53-js">
-(function() {
-function mountFullBleedHeaderShell() {
-if (document.getElementById('zalnet-fullbleed-header-shell')) return;
-const header = document.querySelector('.container > header, body > header, header');
-if (!header) return;
-const navTabs = document.querySelector('.container > .nav-tabs, .nav-tabs');
-const shell = document.createElement('div');
-shell.id = 'zalnet-fullbleed-header-shell';
-const inner = document.createElement('div');
-inner.className = 'zalnet-fullbleed-header-inner';
-inner.appendChild(header);
-if (navTabs) inner.appendChild(navTabs);
-shell.appendChild(inner);
-document.body.insertBefore(shell, document.body.firstChild);
-window.dispatchEvent(new Event('resize'));
-}
-if (document.readyState === 'loading') {
-document.addEventListener('DOMContentLoaded', () => setTimeout(mountFullBleedHeaderShell, 25));
-} else {
-setTimeout(mountFullBleedHeaderShell, 25);
-}
-})();
-</script>
+
 
 <script id="zalnet-series-v512-js">
 (function() {
@@ -9664,471 +9731,9 @@ else initV93();
 })();
 </script>
 
-<script id="zalnet-series-v995-coupang-beurer-sync-js">
-(function() {
-let isApplying = false;
-let observer = null;
-function setImp(el, prop, val) {
-if (!el || !el.style) return;
-if (el.style.getPropertyValue(prop) !== val || el.style.getPropertyPriority(prop) !== 'important') {
-el.style.setProperty(prop, val, 'important');
-}
-}
-function findThemeToggle(scope) {
-const root = scope || document.body;
-if (!root) return null;
-const direct = root.querySelector('#zalnet-theme-switch, .zalnet-theme-switch, .zalnet-theme-toggle, [data-zalnet-theme-toggle]');
-if (direct) return direct;
-const els = root.querySelectorAll('div, span');
-let best = null;
-for (let i = 0; i < els.length; i++) {
-const el = els[i];
-if (el.closest('.nav-tabs, table, .modal-overlay, .modal-backdrop')) continue;
-if (el.querySelector('h1')) continue;
-const txt = (el.textContent || '').replace(/\s+/g, ' ').trim();
-if (/연동/.test(txt) && txt.length <= 24 && el.querySelectorAll('button').length >= 2) {
-if (!best || best.contains(el)) best = el;
-}
-}
-return best;
-}
-function getDirectChildContaining(parent, target) {
-if (!parent || !target || !parent.contains(target)) return null;
-let cur = target;
-while (cur && cur.parentElement !== parent) {
-cur = cur.parentElement;
-}
-return cur || null;
-}
-function findLowestCommonAncestor(a, b, stopAt) {
-if (!a || !b) return null;
-let cur = a;
-while (cur && cur !== document.body) {
-if (cur.contains(b)) return cur;
-if (cur === stopAt) return stopAt;
-cur = cur.parentElement;
-}
-return stopAt || null;
-}
-function syncRightControlsHeight(rightGroup) {
-if (!rightGroup) return;
-const themeEl = findThemeToggle(rightGroup) || findThemeToggle(document.body);
-let ctrlH = 28;
-if (themeEl) {
-const themeTopChild = getDirectChildContaining(rightGroup, themeEl);
-if (themeTopChild && themeTopChild !== rightGroup.lastElementChild) {
-rightGroup.appendChild(themeTopChild);
-}
-const th = Math.round(themeEl.getBoundingClientRect().height);
-if (th >= 24 && th <= 36) ctrlH = th;
-document.documentElement.style.setProperty('--z-v995-ctrl-h', ctrlH + 'px');
-setImp(themeEl, 'margin', '0px');
-}
-const innerH = Math.max(18, ctrlH - 6) + 'px';
-const dateInp = rightGroup.querySelector('input[type="date"]');
-let dateWrap = null;
-if (dateInp) {
-dateInp.removeAttribute('data-z-v93-input');
-dateInp.setAttribute('data-z-v995-date-inp', '1');
-setImp(dateInp, 'height', innerH);
-setImp(dateInp, 'min-height', innerH);
-setImp(dateInp, 'max-height', innerH);
-let cur = dateInp.parentElement;
-while (cur && cur !== rightGroup && cur !== document.body) {
-if (cur.querySelectorAll('button').length > 0) break;
-dateWrap = cur;
-if (/최종수정일/.test(cur.textContent || '') || cur.classList.contains('btn-header-date-wrap')) break;
-cur = cur.parentElement;
-}
-if (dateWrap) {
-dateWrap.setAttribute('data-z-v995-date-wrap', '1');
-setImp(dateWrap, 'height', ctrlH + 'px');
-setImp(dateWrap, 'min-height', ctrlH + 'px');
-setImp(dateWrap, 'max-height', ctrlH + 'px');
-}
-}
-const btns = rightGroup.querySelectorAll('button, label');
-for (let i = 0; i < btns.length; i++) {
-const el = btns[i];
-if (themeEl && (el === themeEl || themeEl.contains(el))) continue;
-if (dateWrap && (el === dateWrap || dateWrap.contains(el))) continue;
-el.setAttribute('data-z-v995-hdr-btn', '1');
-setImp(el, 'height', ctrlH + 'px');
-setImp(el, 'min-height', ctrlH + 'px');
-setImp(el, 'max-height', ctrlH + 'px');
-}
-}
-function alignLikeBeurer() {
-if (isApplying) return;
-isApplying = true;
-try {
-const shell = document.getElementById('zalnet-fullbleed-header-shell');
-const hdr = document.querySelector('body > header') || document.querySelector('header');
-const outer = shell || hdr;
-if (!outer) return;
-const rootCs = getComputedStyle(document.documentElement);
-const maxW = rootCs.getPropertyValue('--z-v995-maxw').trim() || '1800px';
-const padX = window.innerWidth < 768 ? '16px' : '24px';
-outer.setAttribute('data-z-v995-shell', '1');
-setImp(outer, 'display', 'block');
-setImp(outer, 'width', '100%');
-setImp(outer, 'max-width', 'none');
-setImp(outer, 'min-height', '112px');
-setImp(outer, 'height', 'auto');
-setImp(outer, 'max-height', 'none');
-setImp(outer, 'padding-top', '10px');
-setImp(outer, 'padding-bottom', '10px');
-setImp(outer, 'padding-left', '0px');
-setImp(outer, 'padding-right', '0px');
-setImp(outer, 'margin', '0px');
-let inner = document.getElementById('z-v995-hdr-inner');
-let rowTop = document.getElementById('z-v995-row-top');
-let rightGroup = document.getElementById('z-v995-right-group');
-let rowTabs = document.getElementById('z-v995-row-tabs');
-if (!inner) {
-inner = document.createElement('div');
-inner.id = 'z-v995-hdr-inner';
-rowTop = document.createElement('div');
-rowTop.id = 'z-v995-row-top';
-rightGroup = document.createElement('div');
-rightGroup.id = 'z-v995-right-group';
-rowTabs = document.createElement('div');
-rowTabs.id = 'z-v995-row-tabs';
-rowTop.appendChild(rightGroup);
-inner.appendChild(rowTop);
-inner.appendChild(rowTabs);
-outer.insertBefore(inner, outer.firstChild);
-}
-setImp(inner, 'max-width', maxW);
-setImp(inner, 'padding-left', padX);
-setImp(inner, 'padding-right', padX);
-const titleNode = outer.querySelector('h1');
-const navTabs = outer.querySelector('.nav-tabs, [data-z-v93-tab-bar]') ||
-document.querySelector('.nav-tabs, [data-z-v93-tab-bar]');
-const themeEl = findThemeToggle(outer) || findThemeToggle(document.body);
-const saveBtn = Array.from(outer.querySelectorAll('button, label')).find(function(b) {
-if (b.closest('.nav-tabs, [data-z-v93-tab-bar]')) return false;
-return /(?:HTML\s*)?저장|통합\s*백업|데이터\s*불러오기/.test((b.textContent || '').replace(/\s+/g, ' ').trim());
-});
-const dateInp = outer.querySelector('input[type="date"]');
-const actionAnchor = saveBtn || dateInp || themeEl;
-if (navTabs && !navTabs.closest('.modal-overlay, .modal-backdrop, .modal')) {
-if (!rowTabs.contains(navTabs)) {
-navTabs.setAttribute('data-z-v995-tabs-branch', '1');
-rowTabs.appendChild(navTabs);
-}
-}
-if (titleNode && actionAnchor) {
-const lca = findLowestCommonAncestor(titleNode, actionAnchor, outer);
-if (lca && lca !== rowTop) {
-const titleBranch = getDirectChildContaining(lca, titleNode);
-if (titleBranch && titleBranch !== rowTop && titleBranch !== rightGroup && !rowTop.contains(titleBranch)) {
-titleBranch.setAttribute('data-z-v995-title-branch', '1');
-rowTop.insertBefore(titleBranch, rightGroup);
-}
-const lcaKids = Array.from(lca.children).filter(function(c) {
-return c.nodeType === 1 && !c.matches('script, style') &&
-c !== inner && c !== rowTop && c !== rowTabs && c !== rightGroup &&
-c !== titleBranch && c !== navTabs && !c.contains(titleNode) && !c.contains(navTabs);
-});
-lcaKids.forEach(function(k) {
-if (!rightGroup.contains(k)) {
-if (k.tagName === 'DIV' && k.querySelectorAll('button, input, label').length >= 1) {
-k.setAttribute('data-z-v995-act-child', '1');
-}
-rightGroup.appendChild(k);
-}
-});
-}
-}
-if (themeEl && outer.contains(themeEl) && !rightGroup.contains(themeEl)) {
-rightGroup.appendChild(themeEl);
-}
-const titleBranchEl = rowTop.querySelector(':scope > [data-z-v995-title-branch="1"]');
-if (titleBranchEl && titleNode) {
-let p = titleNode.parentElement;
-while (p && p !== titleBranchEl && p !== document.body) {
-setImp(p, 'margin-left', '0px');
-setImp(p, 'padding-left', '0px');
-p = p.parentElement;
-}
-}
-Array.from(outer.children).forEach(function(c) {
-if (c === inner || c.matches('script, style')) return;
-if ((c.textContent || '').trim() === '' && !c.querySelector('button, input, select, svg, img, h1')) {
-c.setAttribute('data-z-v995-empty-shell', '1');
-}
-});
-Array.from(document.body.children).forEach(function(el) {
-if (el === outer || el.contains(outer)) return;
-if (el.matches('script, style, #toastContainer, #toastBox, #zalnet-logo-modal, .zalnet-logo-modal-backdrop, .modal-overlay, .modal-backdrop')) return;
-if (window.getComputedStyle(el).position === 'fixed') return;
-if (el.matches('.container, .app-container, main, #mainContainer, #appContainer') ||
-el.querySelector('.tab-content, #converterTab, #dateSummaryTab, #masterTab, #logisticsTab')) {
-el.setAttribute('data-z-v995-body-sync', '1');
-setImp(el, 'width', '100%');
-setImp(el, 'max-width', maxW);
-setImp(el, 'margin-left', 'auto');
-setImp(el, 'margin-right', 'auto');
-setImp(el, 'padding-left', padX);
-setImp(el, 'padding-right', padX);
-setImp(el, 'box-sizing', 'border-box');
-}
-});
-syncRightControlsHeight(rightGroup);
-} finally {
-if (observer) observer.takeRecords();
-isApplying = false;
-}
-}
-function initV995() {
-alignLikeBeurer();
-setTimeout(alignLikeBeurer, 80);
-setTimeout(alignLikeBeurer, 420);
-window.addEventListener('resize', alignLikeBeurer);
-const outer = document.getElementById('zalnet-fullbleed-header-shell') || document.querySelector('header');
-if (outer && typeof MutationObserver !== 'undefined') {
-observer = new MutationObserver(function(muts) {
-if (isApplying) return;
-for (let i = 0; i < muts.length; i++) {
-if (muts[i].type === 'childList' && muts[i].addedNodes.length > 0) {
-setTimeout(alignLikeBeurer, 40);
-return;
-}
-}
-});
-observer.observe(outer, { childList: true, subtree: true });
-}
-}
-if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initV995);
-else initV995();
-})();
-</script>
 
-<script id="zalnet-series-v911-hdr-btn-size-js">
-(function() {
-const TARGET_H = 34;
-const INNER_H = 28;
-const PAD_X = 12;
-const FONT_SZ = 12;
-const RAD = 8;
-const INNER_RAD = 6;
-let isApplying = false;
-function setImp(el, prop, val) {
-if (!el || !el.style) return;
-if (el.style.getPropertyValue(prop) !== val || el.style.getPropertyPriority(prop) !== 'important') {
-el.style.setProperty(prop, val, 'important');
-}
-}
-function isHiddenEl(el) {
-if (!el) return true;
-if (el.id === 'btnCloseAllTabs' || el.id === 'quickTabsBar') return true;
-if (el.classList.contains('hidden') || el.getAttribute('data-z-v984-dup-hide') === '1') return true;
-if (el.style.display === 'none') return true;
-try {
-if (window.getComputedStyle(el).display === 'none') return true;
-} catch (e) {}
-return false;
-}
-function hasTitleBlock(el) {
-if (!el) return false;
-if (el.matches('h1, .zalnet-app-title, .zalnet-brand-wrap, .zalnet-logo-btn, [data-z-v995-title-branch="1"]')) return true;
-if (el.querySelector('h1, .zalnet-app-title, .zalnet-brand-wrap, .zalnet-logo-btn, [data-z-v995-title-branch="1"]')) return true;
-if (/ZALNET\s+SUITE/i.test(el.textContent || '')) return true;
-return false;
-}
-function hasTabBarBlock(el) {
-if (!el) return false;
-const sel = '[data-z-v93-tab="1"], [data-z-v93-tab-bar], [data-z-v96-row="tabs"], .nav-tabs, .zalnet-balju-nav-tabs, #categoryFilterGroup, #z-v983-hdr-row2, #z-v995-row-tabs, #navTabDashboard, #navTabProducts, #navTabSettings';
-return el.matches(sel) || !!el.querySelector(sel);
-}
-function findThemeToggle(scope) {
-const root = scope || document.body;
-if (!root) return null;
-const direct = root.querySelector('#zalnet-theme-switch, .zalnet-theme-switch, .zalnet-theme-toggle, [data-zalnet-theme-toggle]');
-if (direct) return direct;
-const els = root.querySelectorAll('div, span');
-let best = null;
-for (let i = 0; i < els.length; i++) {
-const el = els[i];
-if (el.closest('table, .modal-overlay, .modal-backdrop, .nav-tabs, #categoryFilterGroup')) continue;
-if (hasTitleBlock(el)) continue;
-const txt = (el.textContent || '').replace(/\s+/g, ' ').trim();
-if (/연동/.test(txt) && txt.length <= 24 && el.querySelectorAll('button').length >= 2) {
-if (!best || best.contains(el)) best = el;
-}
-}
-return best;
-}
-function getRightActionContainers(outer, themeEl) {
-if (!outer) return [];
-const v995Right = outer.querySelector('#z-v995-right-group');
-if (v995Right) return [v995Right];
-if (!themeEl) return [];
-let cur = themeEl;
-let best = themeEl.parentElement;
-while (cur && cur !== outer && cur !== document.body) {
-const p = cur.parentElement;
-if (!p || p === document.body) break;
-if (hasTitleBlock(p) || hasTabBarBlock(p)) {
-const sibs = Array.from(p.children).filter(function(c) {
-if (c.nodeType !== 1 || c.matches('script, style')) return false;
-if (c.id === 'quickTabsBar' || c.id === 'btnCloseAllTabs') return false;
-if (hasTitleBlock(c) || hasTabBarBlock(c)) return false;
-return true;
-});
-if (sibs.length > 0) return sibs;
-break;
-}
-best = p;
-cur = p;
-}
-return best ? [best] : [];
-}
-function styleSegmentedGroup(segEl) {
-if (!segEl || isHiddenEl(segEl)) return;
-segEl.setAttribute('data-z-v911-hdr-seg', '1');
-setImp(segEl, 'height', TARGET_H + 'px');
-setImp(segEl, 'min-height', TARGET_H + 'px');
-setImp(segEl, 'max-height', TARGET_H + 'px');
-setImp(segEl, 'padding', '2px');
-setImp(segEl, 'border-radius', RAD + 'px');
-setImp(segEl, 'box-sizing', 'border-box');
-const kids = segEl.querySelectorAll(':scope > button');
-for (let i = 0; i < kids.length; i++) {
-const b = kids[i];
-setImp(b, 'height', INNER_H + 'px');
-setImp(b, 'min-height', INNER_H + 'px');
-setImp(b, 'max-height', INNER_H + 'px');
-setImp(b, 'border-radius', INNER_RAD + 'px');
-setImp(b, 'box-sizing', 'border-box');
-}
-}
-function applyUnifiedRightButtonSize() {
-if (isApplying) return;
-isApplying = true;
-try {
-const rootEl = document.documentElement;
-rootEl.style.setProperty('--z-v911-hdr-btn-h', TARGET_H + 'px');
-rootEl.style.setProperty('--z-v911-hdr-btn-inner-h', INNER_H + 'px');
-rootEl.style.setProperty('--z-v971-hdr-btn-h', TARGET_H + 'px');
-rootEl.style.setProperty('--z-v98-hdr-ctrl-h', TARGET_H + 'px');
-rootEl.style.setProperty('--z-v995-ctrl-h', TARGET_H + 'px');
-const outer = document.getElementById('zalnet-fullbleed-header-shell') ||
-document.querySelector('body > header') ||
-document.querySelector('header');
-if (!outer) return;
-const themeEl = findThemeToggle(outer) || findThemeToggle(document.body);
-const containers = getRightActionContainers(outer, themeEl);
-if (containers.length === 0) return;
-if (themeEl) {
-styleSegmentedGroup(themeEl);
-if (themeEl.parentElement) themeEl.parentElement.setAttribute('data-z-v911-hdr-row', '1');
-}
-const viewSeg = outer.querySelector('#z-v983-view-seg, [data-z-v98-view-group="1"]');
-if (viewSeg) {
-styleSegmentedGroup(viewSeg);
-if (viewSeg.parentElement) viewSeg.parentElement.setAttribute('data-z-v911-hdr-row', '1');
-}
-const handledDateWraps = new Set();
-for (let cIdx = 0; cIdx < containers.length; cIdx++) {
-const box = containers[cIdx];
-if (!box) continue;
-box.setAttribute('data-z-v911-hdr-row', '1');
-const dateInps = box.querySelectorAll('input[type="date"]');
-for (let i = 0; i < dateInps.length; i++) {
-const inp = dateInps[i];
-if (isHiddenEl(inp)) continue;
-inp.removeAttribute('data-z-v93-input');
-inp.setAttribute('data-z-v911-hdr-date-inp', '1');
-setImp(inp, 'height', INNER_H + 'px');
-setImp(inp, 'min-height', INNER_H + 'px');
-setImp(inp, 'max-height', INNER_H + 'px');
-setImp(inp, 'border-radius', INNER_RAD + 'px');
-setImp(inp, 'padding', '0 6px');
-setImp(inp, 'margin', '0');
-let wrap = null;
-let cur = inp.parentElement;
-while (cur && cur !== box && cur !== outer && cur !== document.body) {
-if (cur.querySelectorAll('button').length > 0 || hasTitleBlock(cur)) break;
-wrap = cur;
-if (/최종|작성일|수정일|기준일/.test(cur.textContent || '') || cur.classList.contains('btn-header-date-wrap')) break;
-cur = cur.parentElement;
-}
-if (wrap && !isHiddenEl(wrap)) {
-handledDateWraps.add(wrap);
-wrap.setAttribute('data-z-v911-hdr-date-wrap', '1');
-setImp(wrap, 'height', TARGET_H + 'px');
-setImp(wrap, 'min-height', TARGET_H + 'px');
-setImp(wrap, 'max-height', TARGET_H + 'px');
-setImp(wrap, 'border-radius', RAD + 'px');
-setImp(wrap, 'padding', '0 4px 0 9px');
-setImp(wrap, 'box-sizing', 'border-box');
-}
-}
-const candList = [];
-if (box.matches('button, label, a[role="button"], a.btn')) {
-candList.push(box);
-} else {
-box.querySelectorAll('button, label, a[role="button"], a.btn').forEach(function(el) { candList.push(el); });
-}
-for (let i = 0; i < candList.length; i++) {
-const el = candList[i];
-if (isHiddenEl(el)) continue;
-if (el.closest('[data-z-v93-tab-bar], .nav-tabs, .zalnet-balju-nav-tabs, #categoryFilterGroup, #z-v983-hdr-row2, #z-v995-row-tabs')) continue;
-if (el.getAttribute('data-z-v93-tab') === '1') continue;
-if (themeEl && (el === themeEl || themeEl.contains(el))) continue;
-if (viewSeg && (el === viewSeg || viewSeg.contains(el))) continue;
-if (el.querySelector('input[type="date"]')) continue;
-let inDateWrap = false;
-handledDateWraps.forEach(function(w) { if (el === w || w.contains(el)) inDateWrap = true; });
-if (inDateWrap) continue;
-if (el.tagName === 'LABEL' && el.querySelector('button')) continue;
-const txt = (el.textContent || '').replace(/\s+/g, ' ').trim();
-const isIconOnly = !txt && !!el.querySelector('svg, i');
-el.setAttribute('data-z-v911-hdr-btn', '1');
-if (isIconOnly) el.setAttribute('data-z-v911-hdr-icon-only', '1');
-else el.removeAttribute('data-z-v911-hdr-icon-only');
-setImp(el, 'height', TARGET_H + 'px');
-setImp(el, 'min-height', TARGET_H + 'px');
-setImp(el, 'max-height', TARGET_H + 'px');
-setImp(el, 'padding-top', '0px');
-setImp(el, 'padding-bottom', '0px');
-if (isIconOnly) {
-setImp(el, 'width', TARGET_H + 'px');
-setImp(el, 'padding-left', '0px');
-setImp(el, 'padding-right', '0px');
-} else {
-setImp(el, 'padding-left', PAD_X + 'px');
-setImp(el, 'padding-right', PAD_X + 'px');
-}
-setImp(el, 'border-radius', RAD + 'px');
-setImp(el, 'font-size', FONT_SZ + 'px');
-setImp(el, 'line-height', '1');
-setImp(el, 'box-sizing', 'border-box');
-}
-}
-} finally {
-isApplying = false;
-}
-}
-function initV911() {
-applyUnifiedRightButtonSize();
-setTimeout(applyUnifiedRightButtonSize, 100); setTimeout(applyUnifiedRightButtonSize, 420);
-window.addEventListener('resize', applyUnifiedRightButtonSize);
-if (typeof MutationObserver !== 'undefined') {
-new MutationObserver(function() {
-setTimeout(applyUnifiedRightButtonSize, 50);
-}).observe(document.documentElement, {
-attributes: true,
-attributeFilter: ['class', 'data-theme', 'style']
-});
-}
-}
-if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initV911);
-else initV911();
-})();
-</script>
+
+
 
 <script id="zalnet-v10-layout-js">
 (function(){
@@ -10535,13 +10140,17 @@ else initV911();
  const tabs=['converterTab','dateSummaryTab','masterTab','logisticsInfoTab'];
  const labels=['발주서 변환','납품 실적','품목 · 재고','물류센터'];
  const descriptions=['발주 리스트를 불러와 센터별 납품자료를 만드세요.','연도·월·일별 납품 수량과 소계를 조회합니다.','납품 품목과 창고 재고를 연결해 관리합니다.','센터별 주소와 입고 정보를 관리합니다.'];
- const icons=['M4 8h16l-4-4m4 12H4l4 4','M4 4v16h16M9 15v-4m5 4V6m5 9V9','M3 7l9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5m-9 5v10M8 4.5l9 5','M20 10q0 5-8 12Q4 15 4 10a8 8 0 1 1 16 0M15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0','M4 15v5h16v-5M12 16V3m-5 5 5-5 5 5','M4 15v5h16v-5M12 3v13m-5-5 5 5 5-5','M3 6h7l2 3h9v11H3z','M3 4h18v16H3zM9 4v16','M8 6l-6 6 6 6m8-12 6 6-6 6m-2-15-4 18'];
+ const icons=['M4 8h16l-4-4m4 12H4l4 4','M4 4v16h16M9 15v-4m5 4V6m5 9V9','M3 7l9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5m-9 5v10M8 4.5l9 5','M20 10q0 5-8 12Q4 15 4 10a8 8 0 1 1 16 0M15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0','M4 15v5h16v-5M12 16V3m-5 5 5-5 5 5','M4 15v5h16v-5M12 3v13m-5-5 5 5 5-5','M3 6h7l2 3h9v11H3z','M4 6h16M4 12h16M4 18h16','M8 6l-6 6 6 6m8-12 6 6-6 6m-2-15-4 18',
+ 'M5 2h10l4 4v16H5zM14 2v6h5M8 12h8M8 16h6','M3 21V8l9-5 9 5v13H3zM7 21V11h10v10M7 15h10','M6 6l12 12M18 6 6 18',
+ 'M4 7h16M4 17h16M8 4v6m8 4v6','M3 4h18v13H3zM12 17v4m-4 0h8',
+ 'M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.5 1.5m13 13L20 20M4 20l1.5-1.5m13-13L20 4',
+ 'M21 14A9 9 0 0 1 10 3a9.5 9.5 0 1 0 11 11Z','M14 6l-6 6 6 6','M10 6l6 6-6 6'];
  const add=(p,t,x='')=>{const el=document.createElement(t);el.textContent=x;p.append(el);return el};
  function mount(){
  const box=document.querySelector('body>.container')||by('converterTab')?.parentElement;
  const original=tabs.map(id=>document.querySelector('.nav-tabs .tab-btn[onclick*="'+id+'"]')||document.querySelectorAll('.nav-tabs .tab-btn')[tabs.indexOf(id)]);
  if(!box||original.some(x=>!x))return;
- by('cp-rail')?.remove();by('cp-heading')?.remove();
+ by('cp-settings')?.remove();by('cp-rail')?.remove();by('cp-heading')?.remove();
  const rail=add(document.body,'aside');rail.id='cp-rail';rail.setAttribute('aria-label','쿠팡데스크 메뉴');
  const heading=document.createElement('div');heading.id='cp-heading';box.prepend(heading);
  const caption=add(heading,'div'),title=add(caption,'h2'),desc=add(caption,'p'),primary=add(heading,'button');
@@ -10554,23 +10163,79 @@ else initV911();
  fold.querySelector('span').remove();
  function size(mini){root.classList.toggle('cp-mini',mini);fold.setAttribute('aria-expanded',String(!mini))}
  let mini=innerWidth<1050;try{mini=innerWidth<750||(localStorage.getItem('cp.rail.mini')??String(+mini))==='1'}catch{}size(mini);
- const group=x=>add(rail,'small',x);
- group('업무');
  const go=i=>{original[i].click();if(innerWidth<750)size(true);window.scrollTo(0,0)};
- const menu=labels.map((label,i)=>button(rail,label,i,()=>go(i)));
- const counter=(b,id)=>{const source=by(id);if(!source)return;const out=add(b,'output');const sync=()=>out.textContent=source.textContent.trim();sync();new MutationObserver(sync).observe(source,{childList:true,characterData:true,subtree:true})};
- counter(menu[1],'dateRecordCountBadge');counter(menu[2],'masterCountBadge');counter(menu[3],'logisticsInfoCountBadge');
- group('엑셀 불러오기');
- const files=['fileList','batchListInput','fileMasterTabInput','logisticsInfoExcelInput'];
- const upload=(i,id)=>{go(i);by(id).click()};
- const imports=[['발주 리스트',0],['실적 일괄 등록',1],['품목 마스터',2],['창고 재고',2,'fileInventoryTabInput'],['물류센터 정보',3]];
- imports.forEach(([label,i,id],j)=>{const b=button(rail,label,4,()=>upload(i,id||files[i]));if(!j)b.dataset.first='';if(id)counter(b,'inventoryCountBadge')});
+ const count=(b,id)=>{
+   const src=by(id);if(!src)return;
+   const out=add(b,'output');
+   const update=()=>{out.textContent=src.textContent.trim()};
+   update();new MutationObserver(update).observe(src,{childList:true,subtree:true,characterData:true});
+ };
+ add(rail,'small','워크스페이스');
+ const pages=add(rail,'nav');pages.setAttribute('aria-label','워크스페이스');
+ const menu=labels.slice(0,3).map((label,i)=>button(pages,label,i,()=>go(i)));
+ count(menu[1],'dateRecordCountBadge');count(menu[2],'masterCountBadge');
  const bottom=add(rail,'div');bottom.className='cp-bottom';
- button(bottom,'통합 백업',5,()=>exportFullBackup());
- button(bottom,'데이터 불러오기',6,()=>by('backupFileInput').click());
- button(bottom,'HTML 저장',8,()=>exportSelfContainedHtml());
- function sync(){
+ const info=add(bottom,'div');info.className='cp-info';
+ add(info,'small','업무 현황');
+ for(const [name,id] of [['재고 등록 품목','inventoryCountBadge'],['등록 물류센터','logisticsInfoCountBadge']]){
+   const row=add(info,'div',name);count(row,id);
+ }
+ add(bottom,'small','파일 업로드');
+ const uploads=add(bottom,'div');uploads.className='cp-files';
+ const files=[['발주 리스트',0,'fileList',4],['납품 양식',0,'fileTemplate',9],['실적 일괄',1,'batchListInput',1],['품목 마스터',2,'fileMasterTabInput',2],['창고 재고',2,'fileInventoryTabInput',10],['센터 정보',3,'logisticsInfoExcelInput',3]];
+ files.forEach(([name,index,id,icon])=>{
+   const b=button(uploads,name,icon,()=>{go(index);by(id).click()});
+   b.title=name+' 파일 업로드'+(index===3?' (기존 목록 전체 교체)':'');b.setAttribute('aria-label',b.title)
+ });
+ const admin=add(bottom,'div');admin.className='cp-admin';
+ menu.push(button(admin,'물류센터 관리',3,()=>go(3)));
+ const dialog=add(document.body,'dialog');dialog.id='cp-settings';dialog.setAttribute('aria-labelledby','cp-settings-title');
+ const bar=add(dialog,'div');bar.className='cp-setting-head';add(bar,'h2','설정').id='cp-settings-title';
+ button(bar,'닫기',11,()=>dialog.close());
+ const pref=add(dialog,'div');pref.className='cp-option';
+ const lbl=add(pref,'label','최종 수정일');lbl.htmlFor='cp-ref-date';
+ const date=add(pref,'input');date.type='date';date.id=lbl.htmlFor;date.onchange=()=>{const input=by('headerRefDateInput');input.value=date.value;input.dispatchEvent(new Event('change',{bubbles:true}))};
+ const palette=add(dialog,'div');palette.className='cp-option';const colorLabel=add(palette,'label','배경 색상');colorLabel.htmlFor='cp-wall';
+ const wall=add(palette,'select');wall.id=colorLabel.htmlFor;wall.add(new Option('런처와 연동','sync'));wall.add(new Option('화이트 & 블루','whiteBlue'));
+ const setWall=()=>root.classList.toggle('cp-white-blue',wall.value==='whiteBlue');
+ try{wall.value=localStorage.getItem('cp.wallpaper')==='whiteBlue'?'whiteBlue':'sync'}catch{}setWall();
+ wall.onchange=()=>{setWall();try{localStorage.setItem('cp.wallpaper',wall.value)}catch{}};
+ add(dialog,'small','데이터 관리');
+ button(dialog,'통합 백업',5,()=>{dialog.close();exportFullBackup()});
+ button(dialog,'데이터 불러오기',6,()=>{dialog.close();by('backupFileInput').click()});
+ button(dialog,'HTML 저장',8,()=>{dialog.close();exportSelfContainedHtml()});
+ button(dialog,'버전과 업데이트 내역',9,()=>{dialog.close();openVersionNotesModal()});
+ button(admin,'설정',12,()=>{date.value=by('headerRefDateInput')?.value||'';dialog.showModal()});
+ dialog.onclick=e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close()}};
+ const themes=add(bottom,'div');themes.className='cp-themes';themes.setAttribute('role','group');themes.setAttribute('aria-label','테마');
+ for(const [pref,name,icon] of [['sync','런처와 연동',13],['light','라이트',14],['dark','다크',15]]){
+   const item=button(themes,name,icon,()=>window.setZalnetAppThemePref(pref));
+   item.className='zalnet-theme-opt';item.dataset.themePref=pref;
+   item.setAttribute('aria-pressed',String((root.dataset.zalnetPref||'sync')===pref));
+ }
+ function fit(){
+   let top=0,bot=0;
+   try{
+     const frame=window.frameElement,outer=frame?.ownerDocument;
+     if(frame&&outer){
+       const bounds=frame.getBoundingClientRect(),scale=bounds.height/Math.max(1,innerHeight);
+       const head=outer.getElementById('top-header')?.getBoundingClientRect(),foot=outer.getElementById('zalnet-utility-footer')?.getBoundingClientRect();
+       if(scale>0&&head?.height)top=Math.min(90,Math.max(0,(head.bottom-bounds.top)/scale));
+       if(scale>0&&foot?.height)bot=Math.min(70,Math.max(0,(bounds.bottom-foot.top)/scale));
+     }
+   }catch{}
+   root.style.setProperty('--cp-top',Math.ceil(top)+'px');root.style.setProperty('--cp-bottom',Math.ceil(bot)+'px');
+ }
+ window.addEventListener('resize',fit);window.addEventListener('load',fit);fit();requestAnimationFrame(fit);setTimeout(fit,400);
+ try{if(window.frameElement)new ResizeObserver(fit).observe(window.frameElement)}catch{}
+ const arrows=add(heading,'div');arrows.className='cp-arrows';heading.prepend(arrows);
+ let history=[],pos=-1;
+ const back=button(arrows,'이전 화면',16,()=>{if(pos>0)go(history[--pos])});
+ const next=button(arrows,'다음 화면',17,()=>{if(pos+1<history.length)go(history[++pos])});
+  function sync(){
  const i=tabs.findIndex(id=>by(id)?.classList.contains('active'));if(i<0)return;
+ if(history[pos]!==i){history.splice(pos+1);history.push(i);pos=history.length-1}
+ back.disabled=pos<=0;next.disabled=pos>=history.length-1;
  menu.forEach((b,j)=>{if(i===j)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
  title.textContent=labels[i];desc.textContent=descriptions[i];
  primary.textContent=['발주 리스트 열기','실적 엑셀 다운로드','품목 엑셀 다운로드','센터 엑셀 다운로드'][i];
