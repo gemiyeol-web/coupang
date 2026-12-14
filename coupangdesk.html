@@ -1,6 +1,17 @@
 <!DOCTYPE html>
 <html lang="ko">
-<head>
+<head><style media="screen">@layer deskStatus{
+#cp-rail .cp-info>div{display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:7px!important;padding:6px 8px!important;border:1px solid #ffffff62!important;background:linear-gradient(118deg,#ffffff38,#ffffff12)!important;border-radius:13px!important;box-shadow:inset 0 1px #ffffff30,0 2px 5px #20427009!important;font:600 12px Pretendard,sans-serif!important;--tone:#1756b6}
+#cp-rail .cp-info>div:last-child{--tone:#6443ae;margin-top:4px!important}
+#cp-rail .cp-info>div::before{content:''!important;display:block!important;width:17px!important;height:17px!important;background:var(--tone)!important;mask:var(--icon) center/contain no-repeat!important;flex:none!important}
+#cp-rail .cp-info>div{--icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M3 7l9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5m-9 5v10'/%3E%3C/svg%3E")}
+#cp-rail .cp-info>div:last-child{--icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M3 21V8l9-5 9 5v13H3zM7 21V11h10v10M7 15h10'/%3E%3C/svg%3E")}
+#cp-rail .cp-info>div output{margin-left:auto!important;padding:3px 7px!important;background:#ffffff94!important;color:var(--tone)!important;border-radius:14px!important;font:750 12px Pretendard,sans-serif!important;font-variant-numeric:tabular-nums!important}
+html:is(.dark,.zalnet-dark,.theme-dark) #cp-rail .cp-info>div{--tone:#a6d7ff}
+html:is(.dark,.zalnet-dark,.theme-dark) #cp-rail .cp-info>div:last-child{--tone:#d9bcff}
+html:is(.dark,.zalnet-dark,.theme-dark) #cp-rail .cp-info>div output{background:#10204070!important}
+@media(max-height:800px){#cp-rail .cp-info>div{padding-block:3px!important}}
+}</style>
 <meta charset="utf-8">
 <style id="cp-workspace-css" media="screen">
 @layer cpWorkspace{
@@ -98,6 +109,14 @@ html.cp-ready #masterTable .cp-empty{width:min(100%,var(--cp-table-width,65vw));
 html.cp-ready #masterTable .cp-empty>div:first-child{color:var(--zs-ink)!important}
 html.cp-ready .table-wrap:has(#masterTable){container-type:inline-size}
 @supports (width:1cqi){html.cp-ready #masterTable .cp-empty{--cp-table-width:100cqi}}
+html.cp-ready,html.cp-ready body{overflow:hidden!important}html.cp-ready body>.container{position:fixed!important;inset:calc(var(--gap) + var(--cp-top)) var(--gap) calc(var(--gap) + var(--cp-bottom)) calc(var(--gap) + var(--rail))!important;width:auto!important;height:auto!important;min-height:0!important;overflow:auto!important;scrollbar-width:thin}
+@media(max-width:750px){html.cp-ready:not(.cp-mini) body>.container{left:73px!important}}
+html.cp-ready #dropList{min-height:0!important;padding:12px!important;gap:5px!important}
+html.cp-ready #dropList p,html.cp-ready #dropList:before{display:none!important}
+html.cp-ready .side-upload-stack{gap:6px!important}
+html.cp-ready .side-upload-stack .mini-upload-card{padding:8px 12px!important;min-height:0!important}
+html.cp-ready .side-upload-stack .mini-upload-info{display:flex!important;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px}
+html.cp-ready .side-upload-stack :is(h4,.mini-status){margin:0!important}
 html.cp-ready .upload-layout{display:grid!important;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)!important;gap:12px!important;margin-bottom:12px!important}
 html.cp-ready #dropList{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:8px!important;text-align:center!important;background:radial-gradient(ellipse at 5% 100%,#8580ff24,transparent 65%),linear-gradient(115deg,#76e2e619,#9bdeff23),var(--cp-glass)!important;padding:22px!important;min-height:190px!important;border:1px solid var(--cp-edge)!important}
 #dropList:before{content:'';display:grid;place-items:center;width:42px;height:42px;border-radius:15px;background:var(--zs-btn);box-shadow:var(--cp-shadow);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%233478ea' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 15v5h16v-5M12 16V3m-5 5 5-5 5 5'/%3E%3C/svg%3E");background-size:23px;background-position:center;background-repeat:no-repeat;background-color:#ffffff80}
@@ -582,7 +601,7 @@ setTimeout(reveal, 700);
     <div id="converterTab" class="tab-content active">
       <div class="upload-layout">
         <div class="upload-card" id="dropList" onclick="document.getElementById('fileList').click()">
-          <h3>쿠팡 발주 리스트 <span class="tag-req">필수 · 다중파일 가능</span></h3>
+          <h3>쿠팡 발주 리스트 <span class="tag-req">필수 · 클릭 또는 파일 끌어놓기</span></h3>
           <p>Supplier Hub에서 받은 PO_SKU_LIST 엑셀 파일(1개 또는 여러 일자 파일)을 클릭하거나 끌어다 놓으세요</p>
           <div class="file-status" id="statusList">대기 중 (파일을 선택해 주세요)</div>
           <input type="file" id="fileList" accept=".xlsx,.xls,.csv" multiple />
@@ -593,15 +612,15 @@ setTimeout(reveal, 700);
               <h4>납품자료 양식 <span class="tag-opt">선택사항</span></h4>
               <div class="mini-status" id="statusTemplate">미첨부 시 표준 납품자료 자동 생성</div>
             </div>
-            <button type="button" class="btn-outline btn-sm" style="flex-shrink:0;">양식 선택</button>
+            
             <input type="file" id="fileTemplate" accept=".xlsx,.xls" />
           </div>
           <div class="mini-upload-card" style="cursor:default; background:#f8fafc; border-style:solid;">
             <div class="mini-upload-info">
-              <h4>품목 · 창고 재고 연동 <span style="font-size:11px; color:var(--muted); font-weight:600;">(실행 탭 수정 잠금)</span></h4>
+              <h4>품목 · 창고 재고 연동 <span style="font-size:11px; color:var(--muted); font-weight:600;"></span></h4>
               <div class="mini-status" id="statusMaster">품목 0종 · 재고 0종 연동됨</div>
             </div>
-            <button type="button" class="btn-outline btn-sm" style="flex-shrink:0;" onclick="switchTab('masterTab', document.querySelectorAll('.tab-btn')[2])">마스터·재고 관리 ↗</button>
+            
           </div>
         </div>
       </div>
@@ -5634,7 +5653,7 @@ function switchTab(tabId, btnEl) {
  checkReady();
  switchTab('converterTab', document.querySelectorAll('.tab-btn')[0]);
  processFiles({ skipLedgerUpsert: true, sourceRecord: rec });
- window.scrollTo({ top: 0, behavior: 'smooth' });
+ (document.documentElement.classList.contains('cp-ready')?document.querySelector('body>.container'):window).scrollTo({ top: 0, behavior: 'smooth' });
  showToast(`📂 [${rec.date}] 일자 납품자료를 자동 변환기 실행 탭에 불러왔습니다.`);
  }
  function setWorksheetCellStyle(ws, r, c, style, numberFormat) {
@@ -10163,11 +10182,11 @@ else initV93();
  fold.querySelector('span').remove();
  function size(mini){root.classList.toggle('cp-mini',mini);fold.setAttribute('aria-expanded',String(!mini))}
  let mini=innerWidth<1050;try{mini=innerWidth<750||(localStorage.getItem('cp.rail.mini')??String(+mini))==='1'}catch{}size(mini);
- const go=i=>{original[i].click();if(innerWidth<750)size(true);window.scrollTo(0,0)};
+ const go=i=>{original[i].click();if(innerWidth<750)size(true);box.scrollTo(0,0)};
  const count=(b,id)=>{
    const src=by(id);if(!src)return;
    const out=add(b,'output');
-   const update=()=>{out.textContent=src.textContent.trim()};
+   const update=()=>{out.textContent=src.textContent.trim()+(id==="inventoryCountBadge"?"종":id==="logisticsInfoCountBadge"?"곳":"")};
    update();new MutationObserver(update).observe(src,{childList:true,subtree:true,characterData:true});
  };
  add(rail,'small','워크스페이스');
@@ -10238,6 +10257,7 @@ else initV93();
  back.disabled=pos<=0;next.disabled=pos>=history.length-1;
  menu.forEach((b,j)=>{if(i===j)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
  title.textContent=labels[i];desc.textContent=descriptions[i];
+ primary.hidden=i===0;primary.style.setProperty('display',i===0?'none':'inline-flex','important');
  primary.textContent=['발주 리스트 열기','실적 엑셀 다운로드','품목 엑셀 다운로드','센터 엑셀 다운로드'][i];
  primary.onclick=()=>[()=>by('fileList').click(),()=>exportDateSummaryToExcel(),()=>exportMasterToExcel(),()=>exportLogisticsInfoToExcel()][i]();
  }
