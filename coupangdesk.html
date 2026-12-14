@@ -126,6 +126,37 @@ html.cp-ready.cp-under-launcher #cp-rail{
 }
 html.cp-mini{--cp-rail-pad-top:14px}
 @media(max-height:820px){html.cp-mini{--cp-rail-pad-top:8px}}
+/* Match the shared desktop top frame at rest while allowing content under the launcher during scrolling. */
+html.cp-ready.cp-under-launcher:not(.cp-scrolled) body>.container{
+  clip-path:inset(var(--cp-top) 0 0 0 round 0 28px 0 0);
+}
+html.cp-ready.cp-under-launcher:not(.cp-scrolled) #cp-rail{
+  clip-path:inset(var(--cp-top) 0 0 0 round 28px 0 0 0);
+}
+html.cp-ready.cp-under-launcher body>.container{
+  padding-top:calc(16px + var(--cp-top))!important;
+  scroll-padding-top:calc(16px + var(--cp-top))!important;
+}
+html.cp-ready.cp-under-launcher #cp-heading{
+  min-height:40px!important;
+  margin-bottom:16px!important;
+  padding-bottom:0!important;
+  border-bottom:0!important;
+  gap:12px!important;
+}
+html.cp-ready.cp-under-launcher #cp-heading h2{
+  font:760 24px/1.2 Pretendard,sans-serif!important;
+}
+@media(min-width:1050px){
+  html.cp-ready.cp-under-launcher #cp-heading>.cp-caption{
+    display:flex!important;
+    flex-wrap:wrap;
+    align-items:baseline;
+    column-gap:12px;
+  }
+  html.cp-ready.cp-under-launcher #cp-heading>.cp-caption p{margin:0!important}
+}
+
 /* The frame runs behind the launcher footer. Keep the final scroll targets above it. */
 html.cp-ready.cp-under-footer body>.container{
   bottom:0!important;
@@ -10209,6 +10240,7 @@ else initV93();
  const rail=add(document.body,'aside');rail.id='cp-rail';rail.setAttribute('aria-label','쿠팡데스크 메뉴');
  const heading=document.createElement('div');heading.id='cp-heading';box.prepend(heading);
  const caption=add(heading,'div'),title=add(caption,'h2'),desc=add(caption,'p'),primary=add(heading,'button');
+ caption.className='cp-caption';
  function button(parent,name,icon,fn){
  const b=add(parent,'button');b.type='button';b.title=name;b.setAttribute('aria-label',name);
  b.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+icons[icon]+'"/></svg>';
@@ -10309,7 +10341,10 @@ else initV93();
  primary.onclick=()=>[()=>by('fileList').click(),()=>exportDateSummaryToExcel(),()=>exportMasterToExcel(),()=>exportLogisticsInfoToExcel()][i]();
  }
  const observer=new MutationObserver(sync);tabs.forEach(id=>observer.observe(by(id),{attributes:true,attributeFilter:['class']}));
- sync();root.classList.add('cp-ready');
+ const syncTopFrame=()=>root.classList.toggle('cp-scrolled',box.scrollTop>1||rail.scrollTop>1);
+ box.addEventListener('scroll',syncTopFrame,{passive:true});
+ rail.addEventListener('scroll',syncTopFrame,{passive:true});
+ sync();root.classList.add('cp-ready');syncTopFrame();
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount,{once:true});else mount();
 })();
