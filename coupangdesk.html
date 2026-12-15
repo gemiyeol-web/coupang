@@ -872,7 +872,16 @@ function bindDeskTheme(host){
  bind(host,'theme','button','theme',b=>b.getAttribute('aria-pressed')==='true');
  new MutationObserver(tracks.get(host).schedule).observe(host,{subtree:true,attributes:true,attributeFilter:['aria-pressed']});
 }
-</script></head>
+</script><style id="cp-nav-highlight">
+html.cp-ready #cp-rail :is(nav,.cp-admin)>button:not(:disabled):hover{
+ border-color:transparent!important;box-shadow:none!important;filter:none!important;transform:none!important;
+}
+html.cp-ready #cp-rail :is(nav,.cp-admin)>button:hover:not(:focus-visible){outline:none!important}
+html.cp-ready #cp-rail :is(nav,.cp-admin)>button:not([aria-current=page]):hover{background:#ffffff42!important}
+html.cp-ready:is(.dark,.zalnet-dark) #cp-rail :is(nav,.cp-admin)>button:not([aria-current=page]):hover{background:#ffffff0b!important}
+html.cp-ready #cp-rail :is(nav,.cp-admin)>button:focus-visible{outline:2px solid var(--cp-blue)!important;outline-offset:-3px!important}
+</style>
+</head>
 <body>
   <div class="cp-shell-frame" aria-hidden="true"></div>
   <div class="container">
@@ -10542,7 +10551,13 @@ else initV93();
    void rail.offsetWidth;
    size(!root.classList.contains('cp-mini'));try{localStorage.setItem('cp.rail.mini',root.classList.contains('cp-mini')?'1':'0')}catch{}});
  fold.querySelector('span').remove();
- function size(mini){root.classList.toggle('cp-mini',mini);fold.setAttribute('aria-expanded',String(!mini))}
+ function syncMenuTitles(){
+   for(const b of rail.querySelectorAll('nav>button,.cp-admin>button')){
+     if(root.classList.contains('cp-mini'))b.title=b.getAttribute('aria-label');
+     else b.removeAttribute('title');
+   }
+ }
+ function size(mini){root.classList.toggle('cp-mini',mini);syncMenuTitles();fold.setAttribute('aria-expanded',String(!mini))}
  let mini=innerWidth<1050;try{mini=innerWidth<750||(localStorage.getItem('cp.rail.mini')??String(+mini))==='1'}catch{}size(mini);
  const go=i=>{original[i].click();if(innerWidth<750)size(true);window.scrollTo(0,0)};
  const count=(b,id)=>{
@@ -10656,6 +10671,7 @@ else initV93();
  }
  const observer=new MutationObserver(sync);tabs.forEach(id=>observer.observe(by(id),{attributes:true,attributeFilter:['class']}));
  sync();root.classList.add('cp-ready');
+ syncMenuTitles();
  bindDeskTheme(themes);
  installDeskLens(rail,'button[aria-current=page]');
  }
