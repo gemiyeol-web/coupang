@@ -666,7 +666,86 @@ html.cp-ready #converterTab [data-choice] button:is(:hover,[aria-pressed=true]){
  html.cp-ready.cp-rail-moving:not(.cp-mini) #cp-rail :is(span,output,small,b){animation:cpReveal .26s ease-out both!important}
  @keyframes cpReveal{from{opacity:0;transform:translateX(-6px)}to{opacity:1;transform:none}}
 }
-</style></head>
+</style><style id="desk-rail-layout">
+html:root body :is(#cp-rail,#careRail){box-sizing:border-box!important;padding:16px 14px!important;gap:5px!important;scrollbar-width:none;border-radius:28px 0 0 28px!important;isolation:isolate}
+html:root body :is(#cp-rail,#careRail)>:is(.cp-brand,.care-brand){display:flex!important;align-items:center!important;justify-content:space-between!important;box-sizing:border-box!important;flex:0 0 40px!important;height:40px!important;padding:0 3px 0 10px!important;gap:4px!important;margin:0 0 7px!important}
+html:root body :is(#cp-rail,#careRail)>:is(.cp-brand,.care-brand)>b{font:740 20px/1.2 Pretendard,sans-serif!important;letter-spacing:-.045em!important;white-space:nowrap}
+html:root body :is(#cp-rail,#careRail)>:is(.cp-brand,.care-brand)>button{display:grid!important;place-items:center!important;justify-content:center!important;width:36px!important;min-width:36px!important;height:36px!important;padding:0!important;border:0!important;box-shadow:none!important}
+html:root body :is(#cp-rail,#careRail)>:is(.cp-brand,.care-brand)>button svg{width:18px!important;height:18px!important;stroke-width:2!important}
+html:root body :is(#cp-rail,#careRail)>small:first-of-type{box-sizing:border-box!important;flex:0 0 20px!important;height:20px!important;margin:0!important;padding:0 12px!important;font:600 12px/21px Pretendard,sans-serif!important}
+html:root body :is(#cp-rail,#careRail)>nav{gap:4px!important}
+html:root:is(.cp-mini,.care-mini) body :is(#cp-rail,#careRail)>:is(.cp-brand,.care-brand){padding:0!important;justify-content:center!important}
+html:root body :is(#cp-rail,#careRail) button:is([aria-current=page],[id^=tabBtn].active){background:transparent!important;box-shadow:none!important;border-color:transparent!important}
+html:root body :is(#cp-rail,#careRail)>.flow-lens{position:absolute;top:0;left:0;z-index:-1;pointer-events:none;transform-origin:center}
+  html:root body :is(#careRail .flow-lens,#cp-rail .flow-lens) {
+    border-radius:999px!important;
+    background:linear-gradient(155deg,#ffffffb8,#ffffff50 52%,#f4f9ff99)!important;
+    box-shadow:inset 1px 1.5px 1px #fff,inset -1px -1.5px 1px #fffd,inset 0 -3px 7px #fff7,0 4px 11px #24395720!important;
+    backdrop-filter:blur(11px) saturate(145%)!important;
+    overflow:hidden!important;
+  }
+  html:root:is(.dark,.theme-dark,.zalnet-dark) body :is(#careRail .flow-lens,#cp-rail .flow-lens) {
+    background:linear-gradient(155deg,#ffffff42,#b4ccff20 55%,#c5deff32)!important;
+    box-shadow:inset 1px 1.5px 1px #fff8,inset -1px -1.5px 1px #fff5,0 4px 11px #0003!important;
+  }
+html:root body :is(#careRail,#cp-rail) .flow-lens>span{display:block!important;position:absolute;inset:0;opacity:0;background:linear-gradient(112deg,transparent 27%,#fff7 47%,transparent 62%)}
+</style><script id="desk-rail-lens">
+function installDeskLens(rail,selector){
+ const lens=document.createElement('div');
+ lens.className='flow-lens';lens.innerHTML='<span></span>';
+ lens.setAttribute('aria-hidden','true');rail.append(lens);
+ const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+ let flight,glint,layout,selected;
+  const translate=(x,y,sx=1,sy=1)=>'translate3d('+x+'px,'+y+'px,0) scale('+sx+','+sy+')';
+ function positionLens(animate=false){
+   const target=selected;
+   if(!target||!target.offsetWidth)return;
+   const area=rail.getBoundingClientRect(), r=target.getBoundingClientRect();
+   const clipped=false;
+   const prior=lens.getBoundingClientRect();
+   const travel=animate&&prior.width&&!lens.hidden&&!reduce.matches&&lens.animate;
+   lens.hidden=clipped;
+   const x=r.left-area.left-rail.clientLeft+rail.scrollLeft,
+         y=r.top-area.top-rail.clientTop+rail.scrollTop;
+   const dx=prior.left-r.left+(prior.width-r.width)/2;
+   const dy=prior.top-r.top+(prior.height-r.height)/2;
+   const end=translate(x,y);
+   flight?.cancel(); glint?.cancel();
+   Object.assign(lens.style,{width:r.width+'px',height:r.height+'px',transform:end});
+   if(!travel||clipped||Math.abs(dy)<1)return;
+   const duration=420;
+   const frame=(offsetY,sx,sy,offset)=>({
+     transform:translate(x,y+offsetY,sx,sy),offset,easing:'cubic-bezier(.29,.14,.22,1)'
+   });
+   flight=lens.animate([
+     frame(dy,1,1,0),
+     frame(dy*.4,.96,1.19,.38),
+     frame(-Math.sign(dy)*Math.min(Math.abs(dy)*.07,5),1.018,.94,.72),
+     frame(0,1,1,1)
+   ],{duration});
+   glint=lens.firstChild.animate([{transform:'translateX(-110%)',opacity:0},{opacity:.95,offset:.46},{transform:'translateX(105%)',opacity:0}],{duration:duration+70,easing:'ease-out'});
+ }
+ function fit(){
+   cancelAnimationFrame(layout);
+   layout=requestAnimationFrame(()=>positionLens());
+ }
+ function update(){
+   const next=rail.querySelector(selector);
+   if(!next||next===selected)return;
+   const animate=!!selected;
+   selected=next;
+   positionLens(animate);
+ }
+ update();
+ new MutationObserver(update).observe(rail,{attributes:true,subtree:true,attributeFilter:['class','aria-current']});
+ const observer=new ResizeObserver(()=>{if(!flight||flight.playState!=='running')fit()});
+ observer.observe(rail);
+ rail.querySelectorAll('.care-bottom,.cp-bottom,#consultFilters').forEach(el=>observer.observe(el));
+ rail.addEventListener('transitionend',e=>{if(e.propertyName==='width')fit()});
+ window.addEventListener('resize',fit);
+ document.fonts.ready.then(fit);
+}
+</script></head>
 <body>
   <div class="cp-shell-frame" aria-hidden="true"></div>
   <div class="container">
@@ -10269,7 +10348,7 @@ else initV93();
 </script>
 <script id="cp-selection-motion">
 (()=>{
- const groups='#cp-rail nav,#cp-rail .cp-admin,#cp-rail .cp-themes,[data-choice]';
+ const groups='#cp-rail .cp-themes,[data-choice]';
  const selected='button:is([aria-current="page"],[aria-pressed="true"])';
  const running=new WeakMap();
  document.addEventListener('click',event=>{
@@ -10450,6 +10529,7 @@ else initV93();
  }
  const observer=new MutationObserver(sync);tabs.forEach(id=>observer.observe(by(id),{attributes:true,attributeFilter:['class']}));
  sync();root.classList.add('cp-ready');
+ installDeskLens(rail,'button[aria-current=page]');
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount,{once:true});else mount();
 })();
