@@ -204,7 +204,7 @@ html.cp-ready .cp-verification{display:flex!important;align-items:center!importa
 html.cp-ready #converterTab .kpi-card :is(.sub,.value){white-space:normal!important;overflow-wrap:anywhere!important}
 html.cp-ready #converterTab .table-header>div:first-child>div{color:var(--cp-muted)!important;font-weight:500!important}
 html.cp-ready #converterTab .action-bar>.btn-group{margin-left:auto!important}
-html.cp-ready #converterTab #btnProcess:enabled{background:linear-gradient(150deg,#2769df,#174ab5)!important;color:white!important}
+
 html.cp-ready #toastContainer{bottom:calc(var(--cp-bottom) + 16px)!important}
 html.cp-ready #converterTab .kpi-card .label{font-size:12px!important}
 html.cp-ready .cp-verification strong{color:var(--cp-green)}
@@ -648,6 +648,17 @@ html.cp-ready.desk-insets .cp-shell-frame {
 html.cp-ready.desk-insets:not(.cp-mini){--rail:clamp(206px,15.5vw,242px)}
 @media(max-width:750px){html.cp-ready.desk-insets{--gap:12px!important}}
 </style>
+<style>
+#converterTab .cp-modes,#converterTab [data-choice]{display:inline-flex;align-items:center;gap:5px}
+#converterTab .cp-modes{max-width:100%;flex-wrap:wrap}
+#converterTab .cp-modes select[hidden],#cp-convert-prefs[hidden]{display:none!important}
+#converterTab [data-choice]{background:var(--cp-faint);border:1px solid var(--cp-edge);box-shadow:var(--cp-shadow);border-radius:24px;padding:3px;gap:1px;max-width:100%;flex-wrap:wrap}
+html.cp-ready #converterTab [data-choice] button{display:inline-flex!important;align-items:center!important;gap:5px!important;border-radius:22px!important;background:transparent!important;box-shadow:none!important;border:1px solid transparent!important;padding:6px 10px!important;color:var(--zs-ink)!important;font:650 12px Pretendard,sans-serif!important;cursor:pointer}
+#converterTab [data-choice] svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
+html.cp-ready #converterTab [data-choice] button:is(:hover,[aria-pressed=true]){background:var(--cp-glass)!important;color:var(--cp-blue)!important;border-color:var(--cp-edge)!important;box-shadow:var(--cp-shadow)!important}
+#cp-settings #cp-convert-prefs label{display:flex;align-items:center;justify-content:space-between;flex-direction:row-reverse;min-height:36px;padding:0 10px;cursor:pointer;font:600 13px Pretendard,sans-serif;color:var(--zs-ink)}
+#cp-settings #cp-convert-prefs input{width:16px!important;height:16px!important;accent-color:var(--cp-blue)}
+</style>
 </head>
 <body>
   <div class="cp-shell-frame" aria-hidden="true"></div>
@@ -690,21 +701,7 @@ html.cp-ready.desk-insets:not(.cp-mini){--rail:clamp(206px,15.5vw,242px)}
             기본 납품일:
             <input type="date" id="defaultDateInput" />
           </label>
-          <label>
-            행 기준:
-            <select id="selRowMode">
-              <option value="active" selected>이번 발주 확정 품목만 표시</option>
-              <option value="all">전체 마스터 품목 표시</option>
-            </select>
-          </label>
-          <label title="입고가(부가세 미포함)와 납품가(부가세 포함)의 부가세 기준을 맞추어 매출·수익을 계산합니다.">
-            정산 기준:
-            <select id="selVatDisplayMode" onchange="onVatDisplayModeChange()">
-              <option value="supply" selected>VAT별도 기준</option>
-              <option value="vat">VAT포함 기준</option>
-            </select>
-          </label>
-          <label>
+          <div id="cp-convert-prefs" hidden>          <label>
             <input type="checkbox" id="chkOnlyListCenters" checked />
             발주 센터만 정리
           </label>
@@ -715,10 +712,36 @@ html.cp-ready.desk-insets:not(.cp-mini){--rail:clamp(206px,15.5vw,242px)}
           <label>
             <input type="checkbox" id="chkIncludeRaw" checked />
             부가 시트 포함
-          </label>
+          </label></div>
+          <div class="cp-modes"><span>품목</span><div role="group" aria-label="표시 품목" data-choice="selRowMode"></div>
+
+            <select hidden id="selRowMode">
+              <option value="active" selected>이번 발주 확정 품목만 표시</option>
+              <option value="all">전체 마스터 품목 표시</option>
+            </select>
+          </div>
+          <div class="cp-modes"><span>정산</span><div role="group" aria-label="정산 기준" data-choice="selVatDisplayMode"></div>
+
+            <select hidden id="selVatDisplayMode">
+              <option value="supply" selected>VAT별도 기준</option>
+              <option value="vat">VAT포함 기준</option>
+            </select>
+          </div>
+
+
+
+
+
+
+
+
+
+
+
+
         </div>
         <div class="btn-group">
-          <button class="btn-primary" id="btnProcess" disabled onclick="processFiles()">자동 매핑 실행</button>
+
           <button class="btn-success" id="btnDownload" disabled onclick="downloadResult()">납품자료 다운로드</button>
         </div>
       </div>
@@ -1392,7 +1415,7 @@ html.cp-ready.desk-insets:not(.cp-mini){--rail:clamp(206px,15.5vw,242px)}
  return el ? el.value : 'supply';
  }
  function onVatDisplayModeChange() {
- if (listWb || uploadedListRows.length > 0) { processFiles(); }
+ if (listWb || uploadedListRows.length > 0) processFiles({skipLedgerUpsert:true});
  renderAllDateTables();
  }
  function syncManualVatInputs(changedType) {
@@ -1833,6 +1856,9 @@ html.cp-ready.desk-insets:not(.cp-mini){--rail:clamp(206px,15.5vw,242px)}
  const liveScriptEl = document.getElementById('embeddedStateData');
  if (liveScriptEl) { liveScriptEl.textContent = safeJson; }
  const clone = document.documentElement.cloneNode(true);
+ const prefs=clone.querySelector('#cp-convert-prefs');
+ if(prefs){prefs.hidden=true;clone.querySelector('#converterTab .options').append(prefs)}
+ clone.querySelectorAll('[data-choice]').forEach(group=>group.replaceChildren());
  clone.querySelectorAll('#cp-rail,#cp-heading,#cp-settings').forEach(el=>el.remove());
  clone.classList.remove('cp-ready','cp-mini','cp-white-blue');
  const cloneScript = clone.querySelector('#embeddedStateData');
@@ -1943,6 +1969,8 @@ html.cp-ready.desk-insets:not(.cp-mini){--rail:clamp(206px,15.5vw,242px)}
   if (typeof opt.onlyListCenters === 'boolean' && document.getElementById('chkOnlyListCenters')) { document.getElementById('chkOnlyListCenters').checked = opt.onlyListCenters; }
   if (typeof opt.autoSaveDateLedger === 'boolean' && document.getElementById('chkAutoSaveDateLedger')) { document.getElementById('chkAutoSaveDateLedger').checked = opt.autoSaveDateLedger; }
   if (typeof opt.includeRaw === 'boolean' && document.getElementById('chkIncludeRaw')) { document.getElementById('chkIncludeRaw').checked = opt.includeRaw; }
+  syncConversionModes();
+  saveConversionPrefs();
   }
   if (Array.isArray(sess.uploadedListRows) && sess.uploadedListRows.length > 0) {
   uploadedListRows = sess.uploadedListRows;
@@ -1963,7 +1991,7 @@ html.cp-ready.desk-insets:not(.cp-mini){--rail:clamp(206px,15.5vw,242px)}
    ? `✅ [${activeLoadedLedgerDate}] 저장된 실적 데이터 복원됨 (${uploadedListRows.length}행)`
    : `✅ 저장된 발주 LIST 복원됨 (${uploadedListFileNames.join(', ')} / ${uploadedListRows.length}행)`;
   }
-  checkReady();
+
   processFiles({ skipLedgerUpsert: true });
   }
  }
@@ -2481,7 +2509,7 @@ function switchTab(tabId, btnEl) {
  async function exportAllCenterItemsToExcel() {
  const centerNames = Object.keys(latestCenterTotals || {}).filter(c => latestCenterTotals[c] && latestCenterTotals[c].qtySum > 0);
  if (centerNames.length === 0) {
-  showToast('⚠️ 다운로드할 물류센터 품목 내역이 없습니다. 먼저 자동 매핑을 실행해 주세요.');
+  showToast('⚠️ 다운로드할 물류센터 품목 내역이 없습니다. 사이드바에서 발주 리스트를 업로드해 주세요.');
   return;
  }
  const sheetNameInputVal = (document.getElementById('sheetNameInput') ? document.getElementById('sheetNameInput').value.trim() : '') || formatLocalTodayYmd();
@@ -4959,9 +4987,12 @@ function switchTab(tabId, btnEl) {
   e.target.value = '';
  });
  }
+ let listUploadSequence=0;
   async function handleListFiles(fileList, statusEl, dropEl) {
   const files = Array.from(fileList || []);
   if (!files.length) return;
+  const sequence=++listUploadSequence;
+  document.getElementById('btnDownload').disabled=true;
   statusEl.style.color = 'var(--accent)';
   statusEl.textContent = `⏳ ${files.length}개 파일을 확인하고 있습니다...`;
   try {
@@ -5009,6 +5040,7 @@ function switchTab(tabId, btnEl) {
     reader.readAsArrayBuffer(file);
    })));
    const mergedRows = [];
+   if(sequence!==listUploadSequence)return;
    let firstDetectedDate = null;
    results.forEach(({ file, rows }) => rows.forEach(r => {
     if (!firstDetectedDate && r.__resolvedDate) firstDetectedDate = r.__resolvedDate;
@@ -5046,8 +5078,10 @@ function switchTab(tabId, btnEl) {
    statusEl.style.color = 'var(--success)';
    statusEl.textContent = files.length === 1 ? `✅ ${files[0].name} (${mergedRows.length}행)` : `✅ ${files.length}개 발주 LIST 로드 완료 (총 ${mergedRows.length}행)`;
    showToast(statusEl.textContent);
-   checkReady();
+   processFiles({skipLedgerUpsert:false});
   } catch (err) {
+   if(sequence!==listUploadSequence)return;
+   document.getElementById('btnDownload').disabled=true;
    statusEl.style.color = 'var(--danger)';
    statusEl.textContent = `❌ ${err.message || '발주 파일을 불러오지 못했습니다.'}`;
    showToast(statusEl.textContent);
@@ -5085,7 +5119,7 @@ function switchTab(tabId, btnEl) {
     statusEl.textContent = '✅ ' + file.name;
     showToast(statusEl.textContent);
    }
-   checkReady();
+   if(type==='template')refreshConversion();
   } catch (err) {
    showReadError();
   }
@@ -5096,9 +5130,57 @@ function switchTab(tabId, btnEl) {
   showReadError();
  }
  }
- function checkReady() {
- document.getElementById('btnProcess').disabled = !(listWb || uploadedListRows.length > 0);
+ const conversionKeys=['chkOnlyListCenters','chkAutoSaveDateLedger','chkIncludeRaw'];
+ function saveConversionPrefs(){
+   safeSetStorage('cp.convert.options',JSON.stringify(Object.fromEntries(conversionKeys.map(id=>[id,document.getElementById(id).checked]))));
  }
+ function refreshConversion(){
+   if(!listWb&&!uploadedListRows.length)return;
+   document.getElementById('btnDownload').disabled=true;
+   processFiles({skipLedgerUpsert:true});
+ }
+ function syncConversionModes(){
+   document.querySelectorAll('[data-choice]').forEach(group=>{
+     const select=document.getElementById(group.dataset.choice);
+     group.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(select.value===b.value)));
+   });
+ }
+ function setupConversion(){
+   let saved={};
+   try{saved=JSON.parse(safeGetStorage('cp.convert.options')||'{}')||{}}catch{}
+   for(const id of conversionKeys){
+     const input=document.getElementById(id);
+     if(typeof saved[id]==='boolean')input.checked=saved[id];
+     input.addEventListener('change',()=>{
+       saveConversionPrefs();
+       if(id!=='chkAutoSaveDateLedger')refreshConversion();
+     });
+   }
+   for(const id of ['sheetNameInput','defaultDateInput'])document.getElementById(id).addEventListener('change',refreshConversion);
+   const labels={active:'발주 확정 품목',all:'전체 마스터 품목',supply:'VAT 별도',vat:'VAT 포함'};
+   const paths={active:'M3 12l6 6L21 5',all:'M4 6h16M4 12h16M4 18h16',supply:'M5 12h14',vat:'M5 12h14M12 5v14'};
+   document.querySelectorAll('[data-choice]').forEach(group=>{
+     const select=document.getElementById(group.dataset.choice);
+     group.replaceChildren();
+     for(const option of select.options){
+       const b=document.createElement('button');
+       b.type='button';b.value=option.value;b.title=option.textContent;
+       b.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+paths[b.value]+'"/></svg>'+labels[b.value];
+       b.onclick=()=>{
+         if(select.value===b.value)return;
+         select.value=b.value;
+         syncConversionModes();
+         if(select.id==='selVatDisplayMode')onVatDisplayModeChange();
+         else refreshConversion();
+       };
+       group.append(b);
+     }
+   });
+   syncConversionModes();
+ }
+ setupConversion();
+
+
  setupDropzone('dropTemplate', 'fileTemplate', 'statusTemplate', 'template');
  setupDropzone('dropList', 'fileList', 'statusList', 'list');
  function formatNum(n) {
@@ -5691,7 +5773,7 @@ function switchTab(tabId, btnEl) {
   statusEl.style.color = 'var(--success)';
   statusEl.textContent = `✅ [${rec.date}] 연/월/일 실적에서 불러옴 (확정수량 ${formatNum(rec.confirmedQty)}개 · ${rec.skuCount || 1}종)`;
  }
- checkReady();
+
  switchTab('converterTab', document.querySelectorAll('.tab-btn')[0]);
  processFiles({ skipLedgerUpsert: true, sourceRecord: rec });
  window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -10271,6 +10353,10 @@ else initV93();
  const setWall=()=>root.classList.toggle('cp-white-blue',wall.value==='whiteBlue');
  try{wall.value=localStorage.getItem('cp.wallpaper')==='whiteBlue'?'whiteBlue':'sync'}catch{}setWall();
  wall.onchange=()=>{setWall();try{localStorage.setItem('cp.wallpaper',wall.value)}catch{}};
+
+ add(dialog,'small','발주서 변환');
+ const prefs=by('cp-convert-prefs');
+ dialog.append(prefs);prefs.hidden=false;
  add(dialog,'small','데이터 관리');
  button(dialog,'통합 백업',5,()=>{dialog.close();exportFullBackup()});
  button(dialog,'데이터 불러오기',6,()=>{dialog.close();by('backupFileInput').click()});
