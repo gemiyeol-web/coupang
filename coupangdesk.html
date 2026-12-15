@@ -745,6 +745,133 @@ function installDeskLens(rail,selector){
  window.addEventListener('resize',fit);
  document.fonts.ready.then(fit);
 }
+</script><style id="desk-theme-motion">html:root {
+  --ld-tint:#4941cd;--ld-ink:#394252;
+  --ld-rim:inset 1px 1.5px 1px #fff,inset -1px -1px 1px #ffffffeb,0 2px 5px #19325113,0 5px 14px #2c477414;
+  --ld-chip:linear-gradient(142deg,#ffffffec,#ffffff91 58%,#ffffffdb);
+  --ld-track:linear-gradient(138deg,#8999c127, #c1d2ed2e 62%,#ffffff55);
+  --ld-stroke:#ffffffc9;
+}
+html:root:is(.dark,.theme-dark,.zalnet-dark) {
+  --ld-tint:#ccd2ff;--ld-ink:#e0ebff;
+  --ld-rim:inset 1px 1.5px 1px #ffffff69,inset -1px -1px 1px #ffffff44,0 3px 9px #03071c33;
+  --ld-chip:linear-gradient(144deg,#fdfdff46,#c3deff21 58%,#eafaff35);
+  --ld-track:linear-gradient(138deg,#05071a61,#8695c924);
+  --ld-stroke:#dae5ff45;
+}
+html:root body [data-lens]{position:relative!important;isolation:isolate}
+html:root body [data-lens]::after {
+  content:""!important;position:absolute!important;inset:0 auto auto 0!important;margin:0!important;
+  width:var(--lens-w,0px)!important;height:var(--lens-h,0px)!important;
+  transform:translate3d(var(--lens-x,0px),var(--lens-y,0px),0);
+  box-sizing:border-box!important;pointer-events:none!important;display:block!important;
+  background:var(--ld-chip)!important;box-shadow:var(--ld-rim)!important;
+  border-radius:100px!important;z-index:-1!important;opacity:0;
+  transition:transform .34s cubic-bezier(.2,.72,.25,1),width .34s cubic-bezier(.2,.72,.25,1),
+    height .34s cubic-bezier(.2,.72,.25,1),opacity .17s ease;
+}
+html:root body [data-lens][data-shine]::after{opacity:1}
+html:root body :is(#careRail,#cp-rail) :is(.care-themes,.cp-themes).ld-theme {
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  position:relative!important;inset:auto!important;width:max-content!important;height:auto!important;
+  flex:none!important;padding:4px!important;gap:0!important;margin:8px auto 1px!important;
+  box-shadow:inset 0 2px 6px #12194819,var(--ld-rim)!important;
+  background:var(--ld-track)!important;border:0!important;border-radius:44px!important;
+}
+html:root body :is(#careRail,#cp-rail) :is(.care-themes,.cp-themes).ld-theme button.zalnet-theme-opt {
+  display:grid!important;place-items:center!important;align-items:center!important;justify-content:center!important;position:relative!important;
+  height:32px!important;width:43px!important;min-width:0!important;min-height:0!important;
+  padding:0!important;margin:0!important;border:0!important;border-radius:40px!important;
+  background:none!important;box-shadow:none!important;color:var(--ld-ink)!important;cursor:pointer!important;
+  transition:color .22s,scale .28s!important;
+}
+html:root body :is(#careRail,#cp-rail) :is(.care-themes,.cp-themes).ld-theme button:is(.is-active,:hover) {
+  color:var(--ld-tint)!important;
+}
+html:root body :is(#careRail,#cp-rail) :is(.care-themes,.cp-themes).ld-theme button svg {
+  color:inherit!important;stroke:currentColor!important;display:block!important;fill:none!important;
+  width:17px!important;height:17px!important;opacity:1!important
+}
+html:root body :is(#careRail,#cp-rail) :is(.care-themes,.cp-themes).ld-theme button:active{scale:.88}
+html:root body :is(#careRail,#cp-rail) :is(.care-themes,.cp-themes).ld-theme button:focus-visible{outline:2px solid var(--ld-tint)!important}
+html:root:is(.care-mini,.cp-mini) body :is(#careRail,#cp-rail) .ld-theme{flex-direction:column!important}
+html:root:is(.care-mini,.cp-mini) body :is(#careRail,#cp-rail) .ld-theme button.zalnet-theme-opt{width:34px!important}
+html:root body :is(#careRail,#cp-rail) .ld-theme button.zalnet-theme-opt svg *{stroke:currentColor!important;fill:none!important}
+html:root body #careRail{--ld-tint:#c44308}
+html:root.dark body #careRail{--ld-tint:#ffc08f}
+html:root body #cp-rail{--ld-tint:var(--cp-blue)}
+html:root body #cp-rail :is(nav,.cp-admin) button[aria-current=page]{background:none!important;box-shadow:none!important;border-color:transparent!important}
+@media(prefers-reduced-motion:reduce){html:root body [data-lens]::after{transition:none!important}}
+</style><script>
+function bindDeskTheme(host){
+ const root=document.documentElement;
+   const icons={
+    sync:'<rect x="2" y="3" width="20" height="14" rx="2.7"/><path d="M12 17v4m-4 0h8"/>',
+    light:'<circle cx="12" cy="12" r="4.2"/><path d="M12 1.5v2M12 20.5v2M1.5 12h2m17 0h2M4.5 4.5l1.4 1.4m12.2 12.2 1.4 1.4m0-15-1.4 1.4M5.9 18.1l-1.4 1.4"/>',
+    dark:'<path d="M20.8 14.2A9.5 9.5 0 0 1 9.7 3a9.2 9.2 0 1 0 11.1 11.2Z"/>'
+  };
+  const labels={sync:'런처 또는 시스템 테마 연동',light:'라이트 모드',dark:'다크 모드'};
+     host.setAttribute('role','group');
+    host.setAttribute('aria-label','화면 모드');
+    host.classList.add('ld-theme');
+    host.removeAttribute('title');
+ for(const pref of Object.keys(icons)){
+   const b=host.querySelector('[data-theme-pref='+pref+']');
+
+         b.title=labels[pref];
+      b.setAttribute('aria-label',b.title);
+      b.innerHTML='<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+icons[pref]+'</svg>';
+    }
+     const sync=()=>{
+      const pref=root.dataset.zalnetPref || 'sync';
+      for (const b of host.querySelectorAll('button')) {
+        const selected=b.dataset.themePref===pref;
+        b.classList.toggle('is-active',selected);
+        b.setAttribute('aria-pressed',String(selected));
+      }
+    };
+    new MutationObserver(sync).observe(root,{attributes:true,attributeFilter:['data-zalnet-pref']});
+    sync();
+    host.addEventListener('keydown',e=>{
+      if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key))return;
+      e.preventDefault();
+      const keys=Array.from(host.querySelectorAll('button'));
+      const k=(keys.indexOf(document.activeElement)+(/Left|Up/.test(e.key)?2:1))%3;
+      keys[k].focus();keys[k].click();
+    });
+   const tracks=new Map();
+  const resize=new ResizeObserver(entries=>{
+    for(const {target} of entries) tracks.get(target)?.schedule();
+  });
+  function bind(node,key,selector,kind,selected) {
+    if(!node || tracks.has(node)) return;
+    node.dataset.lens=kind;
+    let frame=0;
+    let last='';
+    const align=()=>{
+      frame=0;
+      if(!node.isConnected || !node.offsetWidth) return;
+      const target=[...node.children].find(el=>el.matches(selector)&&el.offsetWidth&&!el.disabled&&selected(el));
+      if(!target){
+        node.removeAttribute('data-shine');
+        return;
+      }
+      const values=[target.offsetLeft,target.offsetTop,target.offsetWidth,target.offsetHeight];
+      const signature=values.join();
+      node.setAttribute('data-shine','');
+      if(last===signature) return;
+      last=signature;
+      ['x','y','w','h'].forEach((axis,i)=>node.style.setProperty('--lens-'+axis,values[i]+'px'));
+    };
+    const schedule=()=>{if(!frame)frame=requestAnimationFrame(align)};
+    tracks.set(node,{align:schedule,schedule});
+    node.addEventListener('click',schedule);
+    resize.observe(node);
+    align();
+  }
+ bind(host,'theme','button','theme',b=>b.getAttribute('aria-pressed')==='true');
+ new MutationObserver(tracks.get(host).schedule).observe(host,{subtree:true,attributes:true,attributeFilter:['aria-pressed']});
+}
 </script></head>
 <body>
   <div class="cp-shell-frame" aria-hidden="true"></div>
@@ -10348,7 +10475,7 @@ else initV93();
 </script>
 <script id="cp-selection-motion">
 (()=>{
- const groups='#cp-rail .cp-themes,[data-choice]';
+ const groups='[data-choice]';
  const selected='button:is([aria-current="page"],[aria-pressed="true"])';
  const running=new WeakMap();
  document.addEventListener('click',event=>{
@@ -10529,6 +10656,7 @@ else initV93();
  }
  const observer=new MutationObserver(sync);tabs.forEach(id=>observer.observe(by(id),{attributes:true,attributeFilter:['class']}));
  sync();root.classList.add('cp-ready');
+ bindDeskTheme(themes);
  installDeskLens(rail,'button[aria-current=page]');
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount,{once:true});else mount();
