@@ -14,6 +14,7 @@ html:is(.dark,.zalnet-dark,.theme-dark) #cp-rail .cp-info>div output{background:
 }</style>
 <meta charset="utf-8">
 <style id="cp-workspace-css" media="screen">
+@layer deskRailAlignment,cpWorkspace;
 @layer cpWorkspace{
 html.cp-ready{--rail:clamp(206px,15.5vw,242px);--gap:clamp(14px,1.4vw,24px);--cp-x:clamp(16px,1.55vw,26px);--cp-top:0px;--cp-bottom:0px;--cp-glass:linear-gradient(145deg,#ffffffb8,#ffffff54);--cp-edge:#ffffffcc;--cp-shadow:inset 0 1px 1px #ffffffae,inset 0 -1px 1px #ffffff66,0 3px 9px #17396215;--cp-faint:#ffffff40;--cp-green:#087257;--cp-warn:#965006;--cp-red:#bb213e;--cp-muted:#405671;--cp-blue:#1657c7;--cp-purple:#6541b7}
 html.cp-ready:is(.dark,.zalnet-dark,.theme-dark){--cp-glass:linear-gradient(140deg,#c0dfff29,#89b5f515);--cp-edge:#d1e7ff40;--cp-shadow:inset 0 1px 1px #ffffff20,0 3px 9px #06152728;--cp-faint:#c2ddff10;--cp-green:#7be9b9;--cp-warn:#ffd081;--cp-red:#ff98ae;--cp-muted:#bfd2ec;--cp-blue:#92c5ff;--cp-purple:#ccafff}
@@ -666,7 +667,7 @@ html.cp-ready #converterTab [data-choice] button:is(:hover,[aria-pressed=true]){
  html.cp-ready.cp-rail-moving:not(.cp-mini) #cp-rail :is(span,output,small,b){animation:cpReveal .26s ease-out both!important}
  @keyframes cpReveal{from{opacity:0;transform:translateX(-6px)}to{opacity:1;transform:none}}
 }
-</style><style id="desk-rail-layout">
+</style><style id="desk-rail-layout">@layer deskRailAlignment{
 html:root body :is(#cp-rail,#careRail){box-sizing:border-box!important;padding:16px 14px!important;gap:5px!important;scrollbar-width:none;border-radius:28px 0 0 28px!important;isolation:isolate}
 html:root body :is(#cp-rail,#careRail)>:is(.cp-brand,.care-brand){display:flex!important;align-items:center!important;justify-content:space-between!important;box-sizing:border-box!important;flex:0 0 40px!important;height:40px!important;padding:0 3px 0 10px!important;gap:4px!important;margin:0 0 7px!important}
 html:root body :is(#cp-rail,#careRail)>:is(.cp-brand,.care-brand)>b{font:740 20px/1.2 Pretendard,sans-serif!important;letter-spacing:-.045em!important;white-space:nowrap}
@@ -689,7 +690,17 @@ html:root body :is(#cp-rail,#careRail)>.flow-lens{position:absolute;top:0;left:0
     box-shadow:inset 1px 1.5px 1px #fff8,inset -1px -1.5px 1px #fff5,0 4px 11px #0003!important;
   }
 html:root body :is(#careRail,#cp-rail) .flow-lens>span{display:block!important;position:absolute;inset:0;opacity:0;background:linear-gradient(112deg,transparent 27%,#fff7 47%,transparent 62%)}
-</style><script id="desk-rail-lens">
+
+html:root body #cp-rail>.cp-brand>b{font-size:21px!important;line-height:1.18!important}
+html:root body #cp-rail>small:first-of-type{flex-basis:21px!important;height:21px!important;margin-bottom:-1px!important}
+html:root:not(.cp-mini) body #cp-rail nav>button{padding-inline:13px!important}
+
+html:root body #cp-rail nav>button{height:40px!important;font-size:14px!important;gap:11px!important}
+html:root body #cp-rail .cp-brand>button{display:grid!important;place-items:center!important}
+html:root body #cp-rail .cp-brand>button:hover{background:#ffffff40!important}
+html:root body #cp-rail>small:first-of-type{display:block!important}
+html:root.cp-mini body #cp-rail>small:first-of-type{display:none!important}
+}</style><script id="desk-rail-lens">
 function installDeskLens(rail,selector){
  const lens=document.createElement('div');
  lens.className='flow-lens';lens.innerHTML='<span></span>';
@@ -745,7 +756,7 @@ function installDeskLens(rail,selector){
  window.addEventListener('resize',fit);
  document.fonts.ready.then(fit);
 }
-</script><style id="desk-theme-motion">html:root {
+</script><style id="desk-theme-motion">@layer deskRailAlignment{html:root {
   --ld-tint:#4941cd;--ld-ink:#394252;
   --ld-rim:inset 1px 1.5px 1px #fff,inset -1px -1px 1px #ffffffeb,0 2px 5px #19325113,0 5px 14px #2c477414;
   --ld-chip:linear-gradient(142deg,#ffffffec,#ffffff91 58%,#ffffffdb);
@@ -802,7 +813,7 @@ html:root.dark body #careRail{--ld-tint:#ffc08f}
 html:root body #cp-rail{--ld-tint:var(--cp-blue)}
 html:root body #cp-rail :is(nav,.cp-admin) button[aria-current=page]{background:none!important;box-shadow:none!important;border-color:transparent!important}
 @media(prefers-reduced-motion:reduce){html:root body [data-lens]::after{transition:none!important}}
-</style><script>
+}</style><script>
 function bindDeskTheme(host){
  const root=document.documentElement;
    const icons={
@@ -872,7 +883,7 @@ function bindDeskTheme(host){
  bind(host,'theme','button','theme',b=>b.getAttribute('aria-pressed')==='true');
  new MutationObserver(tracks.get(host).schedule).observe(host,{subtree:true,attributes:true,attributeFilter:['aria-pressed']});
 }
-</script><style id="cp-nav-highlight">
+</script><style id="cp-nav-highlight">@layer deskRailAlignment{
 html.cp-ready #cp-rail :is(nav,.cp-admin)>button:not(:disabled):hover{
  border-color:transparent!important;box-shadow:none!important;filter:none!important;transform:none!important;
 }
@@ -880,7 +891,7 @@ html.cp-ready #cp-rail :is(nav,.cp-admin)>button:hover:not(:focus-visible){outli
 html.cp-ready #cp-rail :is(nav,.cp-admin)>button:not([aria-current=page]):hover{background:#ffffff42!important}
 html.cp-ready:is(.dark,.zalnet-dark) #cp-rail :is(nav,.cp-admin)>button:not([aria-current=page]):hover{background:#ffffff0b!important}
 html.cp-ready #cp-rail :is(nav,.cp-admin)>button:focus-visible{outline:2px solid var(--cp-blue)!important;outline-offset:-3px!important}
-</style>
+}</style>
 </head>
 <body>
   <div class="cp-shell-frame" aria-hidden="true"></div>
