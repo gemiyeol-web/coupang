@@ -1,6 +1,18 @@
 <!DOCTYPE html>
 <html lang="ko">
-<head><style media="screen">@layer deskStatus{
+<head><style>@layer cpStart{
+#converterTab :is(.cp-order-panel,#dropList,#fileList)[hidden]{display:none!important}
+#dropList{margin:clamp(22px,9vh,104px) auto 24px;width:min(100%,680px);padding:10px;box-sizing:border-box;border:1px solid var(--cp-edge);border-radius:26px;background:var(--cp-glass);box-shadow:var(--cp-shadow);backdrop-filter:blur(18px);text-align:center}
+#dropList #cpPickList{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:10px!important;width:100%!important;height:auto!important;max-height:none!important;padding:clamp(26px,6vh,64px) 14px!important;white-space:normal!important;border:1.5px dashed color-mix(in srgb,var(--cp-blue) 38%,transparent)!important;border-radius:19px!important;box-shadow:none!important;background:transparent!important;color:var(--zs-ink)!important;cursor:pointer!important;transition:background .18s,border-color .18s!important}
+#dropList #cpPickList>*{pointer-events:none}
+#dropList #cpPickList svg{width:56px!important;height:56px!important;color:var(--cp-blue)!important;margin-bottom:5px}
+#cpPickList strong{font:720 clamp(16px,1.4vw,21px)/1.4 Pretendard,sans-serif!important;word-break:keep-all}
+#cpFormats,#statusList{font:500 13px/1.55 Pretendard,sans-serif!important;color:var(--cp-muted)!important;word-break:keep-all}
+#dropList .cp-pick-label{margin-top:12px;background:linear-gradient(165deg,#337bf7,#164fc3)!important;box-shadow:inset 0 1px 2px #ffffff75,0 4px 12px #1049ae30;border:1px solid #ffffff90;padding:10px 26px;border-radius:30px;font:650 14px/1.3 Pretendard,sans-serif!important;color:white!important;-webkit-text-fill-color:white!important}
+#dropList.dragover #cpPickList,#dropList #cpPickList:is(:hover,:focus-visible){background:var(--cp-faint)!important;border-color:var(--cp-blue)!important;transform:none!important}
+#dropList #statusList:not(:empty){display:block;padding:12px;overflow-wrap:anywhere}
+#dropList #statusList:empty{display:none}
+}</style><style media="screen">@layer deskStatus{
 #cp-rail .cp-info>div{display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:7px!important;padding:6px 8px!important;border:1px solid #ffffff62!important;background:linear-gradient(118deg,#ffffff38,#ffffff12)!important;border-radius:13px!important;box-shadow:inset 0 1px #ffffff30,0 2px 5px #20427009!important;font:600 12px Pretendard,sans-serif!important;--tone:#1756b6}
 #cp-rail .cp-info>div:last-child{--tone:#6443ae;margin-top:4px!important}
 #cp-rail .cp-info>div::before{content:''!important;display:block!important;width:17px!important;height:17px!important;background:var(--tone)!important;mask:var(--icon) center/contain no-repeat!important;flex:none!important}
@@ -343,7 +355,7 @@ setTimeout(reveal, 700);
 
   
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CoupangDesk · 쿠팡 관리 V6.2</title>
+  <title>CoupangDesk · 쿠팡 관리 V6.3</title>
   <link id="zalnet-font-pretendard" rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
   <link id="zalnet-font-jbmono" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700;800&display=swap" />
   <!-- SheetJS (xlsx-js-style) for Excel processing -->
@@ -899,7 +911,7 @@ html.cp-ready #cp-rail :is(nav,.cp-admin)>button:focus-visible{outline:2px solid
     <header>
       <div class="header-title-row">
         <h1>📦 잘넷 쿠팡 로켓배송 납품자료 자동 변환기</h1>
-        <span class="z-desk-meta-btn">V6.2</span>
+        <span class="z-desk-meta-btn">V6.3</span>
       </div>
       <div class="header-actions">
         <div class="btn-header-date-wrap" onclick="if(event.target.tagName!=='INPUT'){ const inp=document.getElementById('headerRefDateInput'); if(inp){ inp.focus(); if(inp.showPicker) try{inp.showPicker();}catch(e){} } }" title="최종수정일을 확인하고 직접 수정할 수 있습니다.">
@@ -919,9 +931,22 @@ html.cp-ready #cp-rail :is(nav,.cp-admin)>button:focus-visible{outline:2px solid
       <button class="tab-btn" onclick="switchTab('logisticsInfoTab', this)">물류센터 목록 (<span id="logisticsInfoCountBadge">0</span>곳)</button>
     </div>
     <div id="converterTab" class="tab-content active">
-      <div class="cp-order-panel">
+<div id="dropList">
+<input type="file" id="fileList" accept=".xlsx,.xls,.csv" multiple hidden>
+<button type="button" id="cpPickList" onclick="document.getElementById('fileList').click()" aria-describedby="cpFormats">
+<svg width="56" height="56" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+<rect x="5" y="7" width="29" height="35" rx="6" fill="currentColor" opacity=".16" transform="rotate(-10 19 24)"/>
+<path d="M18 5h12l10 10v22a5 5 0 0 1-5 5H18a5 5 0 0 1-5-5V10a5 5 0 0 1 5-5Z" fill="#ffffff65" stroke="currentColor" stroke-width="1.7"/>
+<path d="M30 6v7q0 2 2 2h7M26 34V20m-6 6 6-6 6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<strong>쿠팡 발주 리스트를 여기에 끌어놓으세요</strong>
+<span id="cpFormats">XLSX · XLS · CSV 파일을 여러 개 한 번에 불러올 수 있어요.</span>
+<span class="cp-pick-label">파일 선택</span>
+</button>
+<output id="statusList" aria-live="polite"></output>
+</div>
+<div class="cp-order-panel" hidden>
       <div hidden>
-        <div id="dropList"><input type="file" id="fileList" accept=".xlsx,.xls,.csv" multiple><output id="statusList"></output></div>
+
         <div id="dropTemplate"><input type="file" id="fileTemplate" accept=".xlsx,.xls"><output id="statusTemplate"></output></div>
       </div>
       <div class="action-bar">
@@ -2113,6 +2138,10 @@ html.cp-ready #cp-rail :is(nav,.cp-admin)>button:focus-visible{outline:2px solid
  if (cloneDash) cloneDash.innerHTML = '';
  const cloneRes = clone.querySelector('#resultSection');
  if (cloneRes) cloneRes.style.display = 'none';
+    clone.querySelector('.cp-order-panel').hidden=true;
+    clone.querySelector('#dropList').hidden=false;
+    clone.querySelector('#dropList').classList.remove('dragover','loaded');
+    clone.querySelector('#statusList').textContent='';
  ['#centerSummaryTable tbody', '#productDetailTable tbody', '#tabDateSummaryTable tbody', '#masterTable tbody', '#logisticsInfoTable tbody'].forEach(sel => {
   const tb = clone.querySelector(sel);
   if (tb) tb.innerHTML = '';
@@ -6595,6 +6624,8 @@ if(preview){
  document.getElementById('btnDownload').disabled = false;
  const displayOrderCount = (opts.sourceRecord && opts.sourceRecord.orderCount) ? opts.sourceRecord.orderCount : confirmedRowCount;
  document.getElementById('resultSection').style.display = 'block';
+    document.querySelector('.cp-order-panel').hidden=false;
+    document.getElementById('dropList').hidden=true;
  document.getElementById('kpiMappedQty').textContent = `${formatNum(totalMappedQty)}개 (${formatNum(grandTotalBoxesCeil)}박스)`;
  document.getElementById('kpiTotalBoxes').textContent = `확정 발주 ${displayOrderCount}건 · SKU ${activeSkuCount}종 · 센터 ${listActiveCenters.length}곳`;
  document.getElementById('kpiShippingSplit').textContent = `밀크런 ${milkrunCenterCount} / 택배 ${shipmentCenterCount}`;
