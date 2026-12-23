@@ -39,7 +39,11 @@ function switchTab(tabId, btnEl) {
  function registerPopupData(title, tableHtml, meta = null, scope = 'conv') {
  popupSeq++;
  const key = 'pop_' + popupSeq;
- popupDataRegistry[key] = { title, tableHtml, meta, scope };
+ // 상세 표는 처음 열거나 내보낼 때만 생성하고 같은 변환 내에서 재사용한다.
+ popupDataRegistry[key] = { title, meta, scope, get tableHtml() {
+  if (typeof tableHtml === 'function') tableHtml = tableHtml();
+  return tableHtml;
+ } };
  return key;
  }
  function showHoverPopup(evt, key, pinOnClick = true) {

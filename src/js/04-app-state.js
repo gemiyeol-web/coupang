@@ -122,7 +122,7 @@
  }
  function onVatDisplayModeChange() {
  if (listWb || uploadedListRows.length > 0) processFiles({skipLedgerUpsert:true});
- renderAllDateTables();
+ else renderAllDateTables();
  }
  function syncManualVatInputs(changedType) {
  const supplyEl = document.getElementById('manualRevInput');
