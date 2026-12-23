@@ -1,0 +1,178 @@
+</style>
+<style></style></head>
+<body>
+  <div class="cp-shell-frame" aria-hidden="true"></div>
+  <div class="container">
+    <header>
+      <div class="header-title-row">
+        <h1>📦 잘넷 쿠팡 로켓배송 납품자료 자동 변환기</h1>
+        <span class="z-desk-meta-btn">V6.3</span>
+      </div>
+      <div class="header-actions">
+        <div class="btn-header-date-wrap" onclick="if(event.target.tagName!=='INPUT'){ const inp=document.getElementById('headerRefDateInput'); if(inp){ inp.focus(); if(inp.showPicker) try{inp.showPicker();}catch(e){} } }" title="최종수정일을 확인하고 직접 수정할 수 있습니다.">
+          <span>📅 최종수정일:</span>
+          <input type="date" id="headerRefDateInput" class="header-ref-date-input" onchange="onHeaderRefDateChange(this.value)" />
+        </div>
+        <button class="btn-header-highlight" onclick="exportSelfContainedHtml()" title="현재 저장된 품목 마스터, 연/월/일 누적 실적, 작업 화면 데이터를 HTML 파일 하나에 통째로 담아 다운로드합니다. 다른 PC에서 이 HTML을 열면 그대로 이어서 작업할 수 있습니다.">🌐HTML 저장</button>
+        <button class="btn-header" onclick="exportFullBackup()" title="품목 마스터(단가·입수량·품목코드·품명)와 연/월/일 누적 실적 장부를 JSON 파일로 백업합니다.">통합 백업</button>
+        <button class="btn-header" onclick="document.getElementById('backupFileInput').click()" title="백업해 둔 JSON 파일 또는 데이터 포함 HTML 파일을 불러와 복원합니다.">데이터 불러오기</button>
+        <input type="file" id="backupFileInput" accept=".json,.html,.htm" onchange="importFullBackup(event)" />
+      </div>
+    </header>
+    <div class="nav-tabs">
+      <button class="tab-btn active" onclick="switchTab('converterTab', this)">자동 변환기 실행</button>
+      <button class="tab-btn" onclick="switchTab('dateSummaryTab', this)">연/월/일별 실적 & 소계 (<span id="dateRecordCountBadge">0</span>일)</button>
+      <button class="tab-btn" onclick="switchTab('masterTab', this)">납품 리스트 & 재고 통합 관리 (품목 <span id="masterCountBadge">0</span>종 · 재고 <span id="inventoryCountBadge">0</span>종)</button>
+      <button class="tab-btn" onclick="switchTab('logisticsInfoTab', this)">물류센터 목록 (<span id="logisticsInfoCountBadge">0</span>곳)</button>
+    </div>
+    <div id="converterTab" class="tab-content active">
+<div id="dropList">
+<input type="file" id="fileList" accept=".xlsx,.xls,.csv" multiple hidden>
+<button type="button" id="cpPickList" onclick="document.getElementById('fileList').click()" aria-describedby="cpFormats">
+<svg width="56" height="56" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+<rect x="5" y="7" width="29" height="35" rx="6" fill="currentColor" opacity=".16" transform="rotate(-10 19 24)"/>
+<path d="M18 5h12l10 10v22a5 5 0 0 1-5 5H18a5 5 0 0 1-5-5V10a5 5 0 0 1 5-5Z" fill="#ffffff65" stroke="currentColor" stroke-width="1.7"/>
+<path d="M30 6v7q0 2 2 2h7M26 34V20m-6 6 6-6 6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<strong>쿠팡 발주 리스트를 여기에 끌어놓으세요</strong>
+<span id="cpFormats">XLSX · XLS · CSV 파일을 여러 개 한 번에 불러올 수 있어요.</span>
+<span class="cp-pick-label">파일 선택</span>
+</button>
+<output id="statusList" aria-live="polite"></output>
+</div>
+<div class="cp-order-panel" hidden>
+      <div hidden>
+
+        <div id="dropTemplate"><input type="file" id="fileTemplate" accept=".xlsx,.xls"><output id="statusTemplate"></output></div>
+      </div>
+      <div class="action-bar">
+        <div class="options">
+          <label>
+            시트명:
+            <input type="text" id="sheetNameInput" placeholder="예: 1016" value="납품자료" />
+          </label>
+          <label title="발주 LIST 내에 입고예정일/발주일이 없을 때 사용할 기본 납품일자입니다.">
+            기본 납품일:
+            <input type="date" id="defaultDateInput" />
+          </label>
+          <div id="cp-convert-prefs" hidden>          <label>
+            <input type="checkbox" id="chkOnlyListCenters" checked />
+            발주 센터만 정리
+          </label>
+          <label>
+            <input type="checkbox" id="chkAutoSaveDateLedger" checked />
+            연/월/일 장부 자동 누적
+          </label>
+          <label>
+            <input type="checkbox" id="chkIncludeRaw" checked />
+            부가 시트 포함
+          </label></div>
+          <div class="cp-modes"><span>품목</span><div role="group" aria-label="표시 품목" data-choice="selRowMode"></div>
+
+            <select hidden id="selRowMode">
+              <option value="active" selected>이번 발주 확정 품목만 표시</option>
+              <option value="all">전체 마스터 품목 표시</option>
+            </select>
+          </div>
+          <div class="cp-modes"><span>정산</span><div role="group" aria-label="정산 기준" data-choice="selVatDisplayMode"></div>
+
+            <select hidden id="selVatDisplayMode">
+              <option value="supply" selected>VAT별도 기준</option>
+              <option value="vat">VAT포함 기준</option>
+            </select>
+          </div>
+
+
+
+
+
+
+
+
+
+
+
+
+        </div>
+        <div class="btn-group">
+
+          <button class="btn-success" id="btnDownload" disabled onclick="downloadResult()">납품자료 다운로드</button>
+        </div>
+      </div>
+      </div>
+      <div class="result-section" id="resultSection">
+        <div class="cp-summary">
+        <div id="alertContainer"></div>
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="label">납품 수량</div>
+            <div class="value" id="kpiMappedQty">0개 (0박스)</div>
+            <div class="sub" id="kpiTotalBoxes">확정 발주 0건 · SKU 0종</div>
+          </div>
+          <div class="kpi-card">
+            <div class="label">센터별 출고 방식</div>
+            <div class="value" id="kpiShippingSplit">0 / 0</div>
+            <div class="sub" id="kpiShippingSub">밀크런 0곳 · 쉽먼트(택배) 0곳</div>
+          </div>
+          <div class="kpi-card">
+            <div class="label" id="kpiRevLabel">예상 매출 (VAT별도)</div>
+            <div class="value" id="kpiRevenue">0원</div>
+            <div class="sub" id="kpiRevenueVat">VAT포함: 0원</div>
+          </div>
+          <div class="kpi-card">
+            <div class="label" id="kpiProfitLabel">예상 수익 (VAT별도)</div>
+            <div class="value" id="kpiProfit">0원</div>
+            <div class="sub" id="kpiMargin">수익률 0.0% · VAT포함 0원</div>
+          </div>
+          <div class="kpi-card">
+            <div class="label">창고 재고</div>
+            <div class="value" id="kpiStockShortage">이상 없음</div>
+            <div class="sub" id="kpiStockSub">재고 매칭 대기 중</div>
+          </div>
+        </div>
+        </div>
+        <div class="table-card">
+          <div class="table-header">
+            <div>
+              <span>물류센터별 납품 및 출고</span>
+              <div style="font-size:12px; color:var(--accent); font-weight:600; margin-top:2px;">출고 구분이나 박스 수를 선택해 실제 출고량을 수정할 수 있습니다.</div>
+            </div>
+            <div class="btn-group" style="align-items:center;">
+              <button type="button" class="btn-success btn-sm" onclick="exportAllCenterItemsToExcel()" title="모든 물류센터의 품목별 납품수량 및 출고박스 상세 내역을 엑셀로 다운로드합니다.">전체 센터 품목·출고박스 엑셀 다운로드</button>
+              <button type="button" class="btn-outline btn-sm" style="border-color:#d97706; color:#92400e;" onclick="exportShipmentWaybillExcel()" title="쉽먼트(택배, 9박스 이하) 센터만 모아 쿠팡물류정보 배송지를 결합한 송장용 엑셀을 다운로드합니다.">쉽먼트(택배) 송장용 엑셀</button>
+              <div class="header-search-wrap">
+                <input type="text" id="centerSummarySearchInput" class="header-search-input" placeholder="센터, 상품명, 발주번호 검색" oninput="filterCenterSummaryTable()" />
+                <button type="button" id="btnClearCenterSummarySearch" class="search-clear-x" onclick="clearCenterSummarySearch()" title="검색어 지우기">✕</button>
+              </div>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table id="centerSummaryTable">
+              <thead>
+                <tr>
+                  <th>물류센터</th>
+                  <th>출고 구분 (밀크런 / 쉽먼트)</th>
+                  <th class="num">납품 SKU 수</th>
+                  <th class="num">납품 총수량</th>
+                  <th class="num">실제 출고 박스수</th>
+                  <th class="num">센터 매출(VAT별도)</th>
+                  <th class="num">센터 매출(VAT포함)</th>
+                  <th>품목별 박스 내역 (발주번호·비고·수량 수정/삭제)</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="table-card">
+          <div class="table-header">
+            <div>
+              <span>상품별 납품 · 재고 · 손익</span>
+              <div style="font-size:11.5px; color:var(--accent); font-weight:600; margin-top:2px;">
+                비고를 수정하면 센터별 박스 내역과 품목 마스터에 함께 반영됩니다.
+              </div>
+            </div>
+            <div class="btn-group" style="align-items:center;">
+
+              <div class="header-search-wrap">
+                <input type="text" id="prodDetailSearchInput" class="header-search-input" placeholder="상품명, 센터, 품목코드, 비고 검색" oninput="filterProdDetailTable()" />
+                

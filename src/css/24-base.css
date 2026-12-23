@@ -1,0 +1,10 @@
+
+#converterTab .cp-modes,#converterTab [data-choice]{display:inline-flex;align-items:center;gap:5px}
+#converterTab .cp-modes{max-width:100%;flex-wrap:wrap}
+#converterTab .cp-modes select[hidden],#cp-convert-prefs[hidden]{display:none!important}
+#converterTab [data-choice]{background:var(--cp-faint);border:1px solid var(--cp-edge);box-shadow:var(--cp-shadow);border-radius:24px;padding:3px;gap:1px;max-width:100%;flex-wrap:wrap}
+html.cp-ready #converterTab [data-choice] button{display:inline-flex!important;align-items:center!important;gap:5px!important;border-radius:22px!important;background:transparent!important;box-shadow:none!important;border:1px solid transparent!important;padding:6px 10px!important;color:var(--zs-ink)!important;font:650 12px Pretendard,sans-serif!important;cursor:pointer}
+#converterTab [data-choice] svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
+html.cp-ready #converterTab [data-choice] button:is(:hover,[aria-pressed=true]){background:var(--cp-glass)!important;color:var(--cp-blue)!important;border-color:var(--cp-edge)!important;box-shadow:var(--cp-shadow)!important}
+#cp-settings #cp-convert-prefs label{display:flex;align-items:center;justify-content:space-between;flex-direction:row-reverse;min-height:36px;padding:0 10px;cursor:pointer;font:600 13px Pretendard,sans-serif;color:var(--zs-ink)}
+#cp-settings #cp-convert-prefs input{width:16px!important;height:16px!important;accent-color:var(--cp-blue)}

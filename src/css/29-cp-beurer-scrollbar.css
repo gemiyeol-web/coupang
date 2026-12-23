@@ -1,0 +1,20 @@
+
+/* Match BeurerDesk visual tokens without changing which region scrolls. */
+html.cp-ready :is(#cp-rail,body>.container,.table-wrap,.overflow-x-auto,#compare-matrix-container,#cp-settings) {
+  scrollbar-width:auto !important;
+  scrollbar-color:auto !important;
+}
+html.cp-ready :is(#cp-rail,body>.container,.table-wrap,.overflow-x-auto,#compare-matrix-container,#cp-settings)::-webkit-scrollbar {
+  width:7px !important;
+  height:7px !important;
+}
+html.cp-ready :is(#cp-rail,body>.container,.table-wrap,.overflow-x-auto,#compare-matrix-container,#cp-settings)::-webkit-scrollbar-track {
+  background:transparent !important;
+}
+html.cp-ready :is(#cp-rail,body>.container,.table-wrap,.overflow-x-auto,#compare-matrix-container,#cp-settings)::-webkit-scrollbar-thumb {
+  background:rgba(100,116,139,.28) !important;
+  border-radius:99px !important;
+}
+html.cp-ready :is(#cp-rail,body>.container,.table-wrap,.overflow-x-auto,#compare-matrix-container,#cp-settings)::-webkit-scrollbar-thumb:hover {
+  background:rgba(100,116,139,.48) !important;
+}

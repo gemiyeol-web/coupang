@@ -1,0 +1,6 @@
+
+@media(prefers-reduced-motion:no-preference){
+ html.cp-ready.cp-rail-moving #cp-rail :is(nav,.cp-files,.cp-admin) button{transition:height .24s ease,padding .24s ease!important}
+ html.cp-ready.cp-rail-moving:not(.cp-mini) #cp-rail :is(span,output,small,b){animation:cpReveal .26s ease-out both!important}
+ @keyframes cpReveal{from{opacity:0;transform:translateX(-6px)}to{opacity:1;transform:none}}
+}

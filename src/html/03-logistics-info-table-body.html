@@ -1,0 +1,130 @@
+<tbody id="logisticsInfoTableBody"></tbody></table></div>
+      </div>
+      <div class="modal-backdrop" id="logisticsInfoModal" onclick="if(event.target===this) closeLogisticsInfoModal()">
+        <div class="logistics-modal-card" role="dialog" aria-modal="true" aria-labelledby="logisticsModalTitle">
+          <div class="logistics-modal-header"><h3 id="logisticsModalTitle">📍 쿠팡물류정보 점포 추가</h3><button class="popup-close-hint" onclick="closeLogisticsInfoModal()">닫기 ✕</button></div>
+        <div class="logistics-form-grid">
+          <div><label>점포 *</label><input id="logisticsNewStore" placeholder="예: 인천36" /></div><div><label>점포명(고객명)</label><input id="logisticsNewCustomer" /></div><div><label>전화번호1</label><input id="logisticsNewPhone1" /></div><div><label>전화번호2</label><input id="logisticsNewPhone2" /></div><div><label>우편번호</label><input id="logisticsNewPostalCode" /></div><div><label>주소</label><input id="logisticsNewAddress" /></div><div><label>E-mail</label><input id="logisticsNewEmail" /></div><div><label>비고</label><input id="logisticsNewNote" /></div><div style="display:flex;align-items:end"><button class="btn-primary btn-sm" onclick="addLogisticsInfoRecord()">점포 저장</button></div>
+        </div>
+        </div>
+      </div>
+    </div>
+    <div id="masterTab" class="tab-content">
+      <div class="table-card">
+        <div class="table-header">
+          <div>
+            <span>납품 품목과 창고 재고</span>
+            <div style="font-size:12px; color:var(--muted); margin-top:3px;">
+              마진에 마우스를 올리면 VAT를 제외한 공급가 기준 계산식이 표시됩니다.
+            </div>
+          </div>
+          <div class="btn-group">
+            <button class="btn-outline btn-sm" onclick="toggleCollapsibleForm('manualMasterFormWrap', this, '개별 품목 추가', '품목 추가 닫기')">개별 품목 추가</button>
+            <button class="btn-primary btn-sm" onclick="document.getElementById('fileMasterTabInput').click()">납품품목 엑셀 업로드</button>
+            <input type="file" id="fileMasterTabInput" accept=".xlsx,.xls" onchange="handleMasterExcelUpload(event)" />
+            <button class="btn-primary btn-sm" style="background:#0284c7;" onclick="document.getElementById('fileInventoryTabInput').click()" title="창고 재고 엑셀(재고.xlsx)을 업로드하여 SKU ID가 있는 품목의 가용재고를 일괄 갱신하고 자동으로 재고관리 켜짐으로 전환합니다.">재고 업로드</button>
+            <input type="file" id="fileInventoryTabInput" accept=".xlsx,.xls,.csv" onchange="handleInventoryExcelUpload(event)" />
+<button class="btn-outline btn-sm" type="button" data-paste="inventory" onclick="openSheetPaste('inventory')">재고 표 붙여넣기</button>
+            <label style="display:inline-flex; align-items:center; gap:5px; font-size:12px; font-weight:700; color:#0369a1; background:#e0f2fe; border:1px solid #7dd3fc; padding:5px 10px; border-radius:7px; cursor:pointer;" title="체크된 상태로 재고 엑셀을 업로드하면 현재 화면에 불러온 최근 발주건은 이미 출고(납품) 완료된 것으로 간주하여 재고 대조·벤타 매입 안내에서 제외됩니다.">
+              <input type="checkbox" id="chkInventoryAlreadyDeducted" checked />
+              업로드 시 현재 발주 출고완료 처리
+            </label>
+ <button class="btn-purple btn-sm" onclick="deductCurrentOrderFromInventory()" title="현재 자동 변환기에 매핑된 발주 출고수량을 가용재고에서 차감합니다.">이번 발주수량 재고 차감</button>
+ <button class="btn-outline btn-sm" id="btnUndoInventoryDeduction" onclick="undoLastInventoryDeduction()" disabled title="현재 화면에서 방금 실행한 재고 차감을 되돌립니다.">방금 차감 취소</button>
+            <button class="btn-success btn-sm" onclick="exportMasterToExcel()">마스터·재고 통합 엑셀 다운로드</button>
+            <button class="btn-outline btn-sm" style="color:var(--danger); border-color:#fca5a5;" onclick="clearAllInventoryData()" title="등록된 모든 창고 재고 수량 정보를 초기화(0개/비우기)합니다.">재고 초기화</button>
+            <button class="btn-outline btn-sm" onclick="resetMasterToDefault()" title="등록된 납품 품목 마스터 목록을 비웁니다.">품목 비우기</button>
+          </div>
+        </div>
+        <div class="collapsible-form" id="manualMasterFormWrap">
+          <div class="form-group">
+            <label>SKU ID (필수)</label>
+            <input type="text" id="newSkuId" placeholder="예: 37840870" />
+          </div>
+          <div class="form-group" style="grid-column: span 2;">
+            <label>쿠팡 상품명 (필수)</label>
+            <input type="text" id="newProdName" placeholder="예: 쿠킹플러스에어프라이어 스텐거름망세트 대" />
+          </div>
+          <div class="form-group">
+            <label>바코드</label>
+            <input type="text" id="newBarcode" placeholder="예: R015553080001" />
+          </div>
+          <div class="form-group">
+            <label>재고관리 여부</label>
+            <select id="newNoStockManage" style="width:100%; padding:6px 8px; border:1px solid var(--border); border-radius:6px; font-size:13px;">
+              <option value="false" selected>✅ 재고관리 함</option>
+              <option value="true">🚫 재고관리 안함</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>품목코드 1 (기본)</label>
+            <input type="text" id="newItemCode" list="inventoryCodeDatalist" placeholder="예: 2-0004-00007" oninput="onNewItemCodeInput(this.value)" />
+          </div>
+          <div class="form-group">
+            <label>품명 1 (내부 관리명)</label>
+            <input type="text" id="newInternalName" placeholder="예: 윌튼화이트아이싱칼라(KR)" />
+          </div>
+          <div class="form-group" title="쿠팡 1개 발주 시 출고되는 낱개/세트 배수 (예: 화이트아이싱 2개1세트면 2)">
+            <label>세트배수1(×)</label>
+            <input type="number" id="newStockMult" value="1" min="1" />
+          </div>
+          <div class="form-group" title="창고 재고 1개가 몇 개 묶음포장인지 (예: 머핀컵 3개입 1팩이면 3)">
+            <label>포장단위1(÷)</label>
+            <input type="number" id="newStockDiv" value="1" min="1" />
+          </div>
+          <div class="form-group">
+            <label>현재 가용재고 1 (개)</label>
+            <input type="number" id="newAvailStock" placeholder="입력 시 자동 관리켜짐" oninput="onNewAvailStockInput(this.value)" />
+          </div>
+          <div class="form-group">
+            <label>품목코드 2 (세트 구성시)</label>
+            <input type="text" id="newItemCode2" list="inventoryCodeDatalist" placeholder="선택: 2번째 품목코드" oninput="onNewItemCode2Input(this.value)" />
+          </div>
+          <div class="form-group">
+            <label>품명 2 (세트 구성시)</label>
+            <input type="text" id="newInternalName2" placeholder="선택: 2번째 내부품명" />
+          </div>
+          <div class="form-group">
+            <label>세트배수2(×) / 포장2(÷)</label>
+            <div style="display:flex; gap:4px;">
+              <input type="number" id="newStockMult2" value="1" min="1" title="2번째 품목 세트배수(×)" />
+              <input type="number" id="newStockDiv2" value="1" min="1" title="2번째 품목 포장단위(÷)" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label>현재 가용재고 2 (개)</label>
+            <input type="number" id="newAvailStock2" placeholder="선택: 2번째 재고" oninput="onNewAvailStockInput(this.value)" />
+          </div>
+          <div class="form-group">
+            <label>박스 입수량</label>
+            <input type="number" id="newBoxQty" value="20" min="1" />
+          </div>
+          <div class="form-group">
+            <label>입고가 (VAT별도)</label>
+            <input type="number" id="newCost" value="0" min="0" />
+          </div>
+          <div class="form-group">
+            <label>납품가 (VAT포함)</label>
+            <input type="number" id="newPrice" value="0" min="0" />
+          </div>
+          <div class="form-group">
+            <label>쿠팡 판매가 (VAT포함)</label>
+            <input type="number" id="newSalePrice" value="0" min="0" />
+          </div>
+          <div class="form-group">
+            <label style="color:#92400e;">비고</label>
+            <input type="text" id="newProdRemark" placeholder="특이사항/비고 입력" style="border-color:#fcd34d; background:#fffbeb;" />
+          </div>
+          <div class="form-group" title="출고 제한 물류센터명을 입력하세요 (+센터추가 버튼으로 여러 센터 지정 가능)">
+            <label style="color:var(--danger);">🚫 출고불가 센터 (+추가 가능)</label>
+            <div style="display:flex; gap:4px; align-items:center;">
+              <input type="text" id="newBlockedCenters" placeholder="센터입력" style="border-color:#fca5a5; background:#fff1f2;" />
+              <button type="button" class="btn-blocked-add" style="padding:6px 8px;" onclick="addNewFormBlockedCenterSlot()" title="출고불가 센터 입력란 추가">+센터추가</button>
+            </div>
+            <div id="newBlockedCentersExtraWrap" style="display:none; flex-direction:column; gap:4px; margin-top:4px;"></div>
+          </div>
+          <div style="display:flex; gap:6px;">
+            <button type="button" class="btn-outline btn-sm" style="white-space:nowrap; border-color:#6d28d9; color:#6d28d9;" onclick="addNewFormBundleSlot()" title="3번째, 4번째... 세트 구성 품목코드를 계속 추가합니다">세트상품 추가</button>
+            <button type="button" class="btn-primary" style="width:100%; padding:7px 12px;" onclick="addNewMasterItem()">추가</button>
+          </div>
+          

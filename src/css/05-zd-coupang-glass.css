@@ -1,0 +1,33 @@
+
+@layer zdSurfaces{
+html:root body{background:var(--zalnet-desktop-wallpaper,var(--zs-wall)) center/cover fixed!important;color:var(--zs-ink)!important;font-family:Pretendard,"Malgun Gothic",sans-serif!important}
+body>.container{background:transparent!important;box-shadow:none!important;border:none!important;max-width:1840px!important;margin-inline:auto!important;padding:clamp(10px,1.4vw,24px)!important;box-sizing:border-box!important}
+body :is(header,.nav-tabs,.action-bar,.filter-bar,.date-summary-quickbar,.popup-content,.popup-header,.logistics-modal-header,.version-modal-header,.table-header,.btn-header-date-wrap,.search-box-wrap,.alert-box){
+background:var(--zs-fill)!important;border:1px solid var(--zs-edge)!important;box-shadow:var(--zs-shadow)!important;color:var(--zs-ink)!important;border-radius:18px!important;backdrop-filter:blur(20px) saturate(150%)!important;box-sizing:border-box!important}
+body :is(header,.action-bar,.filter-bar,.date-summary-quickbar,.table-header){padding:10px 14px!important;display:flex;flex-wrap:wrap!important;gap:8px!important;align-items:center!important;height:auto!important}
+body .header-title-row{min-width:0!important;flex-wrap:wrap!important}
+body :is(.nav-tabs,.kpi-grid){gap:8px!important;margin-block:12px!important}
+body .nav-tabs{display:flex!important;flex-wrap:wrap!important;padding:6px!important;height:auto!important}
+body .tab-btn{flex:1 1 210px!important;min-height:38px!important;height:auto!important;font-weight:700!important;white-space:normal!important}
+body :is(.tab-btn,.btn-header,.btn-outline,.date-quick-btn,.z-pager-btn,.btn-col-collapse,.btn-header-highlight,button.btn,.btn-popup-excel){background:var(--zs-btn)!important;color:var(--zs-ink)!important;box-shadow:0 2px 6px #1b426419,inset 0 1px #ffffff70!important;border:1px solid var(--zs-edge)!important;border-radius:16px!important}
+body :is(.tab-btn.active,.tab-btn[data-z-v93-tab-active="1"],.btn-primary,.date-quick-btn.active,.z-pager-btn.active){background:linear-gradient(140deg,#347ffd,#184dbb)!important;color:white!important;border-radius:16px!important;box-shadow:inset 0 1px #ffffff82,0 4px 14px #1c55bb36!important}
+body :is(.btn-success,.btn-danger,.btn-purple){border-radius:16px!important;color:white!important;border:1px solid var(--zs-edge)!important}
+body .btn-success{background:linear-gradient(130deg,#09816e,#006551)!important}
+body .btn-danger{background:linear-gradient(130deg,#d53b59,#b31d3f)!important}
+body .btn-purple{background:linear-gradient(130deg,#7954d9,#5838b6)!important}
+body button:disabled{opacity:.52!important;cursor:not-allowed!important}
+body button:not(:disabled):hover{filter:brightness(1.05);outline:1px solid #518af88c;outline-offset:1px}
+body :is(.kpi-card,.mini-upload-card,.upload-card){padding:14px 16px!important;color:var(--zs-ink)!important}
+body .upload-card{border:1px dashed #347edbb5!important;border-radius:22px!important}
+body :is(.upload-card,.mini-upload-card):is(:hover,.dragover){outline:2px solid #4289f7!important;outline-offset:-3px}
+body :is(.table-header,h2,h3,h4,.kpi-label,.mini-upload-info,.popup-header,.filter-bar label){color:var(--zs-ink)!important}
+body :is(.table-wrap,.logistics-table-wrap){overflow:auto!important;border-radius:12px!important;max-width:100%!important}
+body :is(.table-card,.tab-content,.result-section,.popup-body,.version-modal-body){min-width:0!important;background-color:transparent!important}
+body table tbody tr:not([class])>td:not([class]):not([style]){background-color:transparent!important;color:var(--zs-ink)!important}
+body table :is(th,td){font-size:12px!important;line-height:1.45!important}
+body :is(input:not([type=file],[type=checkbox],[type=radio],[type=range],[type=color]),select,textarea){border:1px solid var(--zs-line)!important;background:var(--zs-btn)!important;color:var(--zs-ink)!important;border-radius:11px!important;max-width:100%!important;box-sizing:border-box!important}
+body :is(input[type=checkbox],input[type=radio]){accent-color:#2869df}
+body :is(.modal-backdrop,.popup-overlay){background:#0c1e3f52!important;backdrop-filter:blur(12px)!important}
+body :is(.modal-card,.logistics-modal-card,.version-modal-card,.popup-content){background:var(--zs-head)!important;max-width:calc(100vw - 24px)!important;color:var(--zs-ink)!important}
+@media(max-width:760px){body .tab-btn{flex-basis:44%!important}body .kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}body .header-actions{width:100%!important}}
+}

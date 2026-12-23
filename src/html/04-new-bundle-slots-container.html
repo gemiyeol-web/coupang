@@ -1,0 +1,191 @@
+<div id="newBundleSlotsContainer" style="grid-column: 1 / -1; display:none; flex-direction:column; gap:8px; padding-top:8px; border-top:1px dashed #cbd5e1;"></div>
+        </div>
+        <div class="filter-bar">
+          <div class="filter-group">
+            <div class="search-box-wrap">
+              <input type="text" id="masterSearchInput" class="search-box" placeholder="상품명, SKU ID, 바코드, 품목코드 검색" oninput="onMasterSearchInput()" />
+              <button type="button" id="btnInlineClearSearch" class="search-clear-x" onclick="clearMasterSearchTextOnly()" title="검색어 한 번에 지우기">✕</button>
+            </div>
+            <button type="button" id="btnClearMasterSearch" class="btn-outline btn-sm" style="display:none; padding:5px 10px;" onclick="clearMasterSearchFilter()">검색어·필터 초기화</button>
+            <label><b>상태 필터:</b>
+              <select id="masterFilterMode" onchange="renderMasterTable()">
+                <option value="ALL" selected>전체 품목 보기</option>
+                <option value="SHORTAGE">🚨 이번 발주 재고 부족 품목만</option>
+                <option value="VENTA_PURCHASE">🟡 벤타 매입 필요 품목만</option>
+                <option value="ACTIVE">📦 이번 발주 출고 대상 품목만</option>
+                <option value="BUNDLE">🔗 세트 구성(2개↑ 품목코드) 품목만</option>
+                <option value="BLOCKED_RULE">🚫 출고불가 센터 지정 품목만</option>
+                <option value="MANAGED">✅ 재고관리 사용 품목만</option>
+                <option value="IGNORED">🚫 재고관리 안함(제외) 품목만</option>
+                <option value="UNLINKED">❓ 재고 미등록 품목만</option>
+                <option value="ZERO_STOCK">🚫 가용재고 0 (품절) 품목만</option>
+              </select>
+            </label>
+            <label title="장부상 재고가 마이너스(-2 등)일 때 가용재고를 0개로 보수적 계산하여 착오를 방지합니다.">
+              <input type="checkbox" id="chkClampNegativeStock" checked onchange="onInventoryOptionChange()" />
+              음수(-) 재고는 가용재고 0개로 계산
+            </label>
+          </div>
+          <div id="masterSummaryBanner" style="font-size:12.5px; font-weight:700; color:var(--primary);"></div>
+        </div>
+        <div class="table-wrap" style="max-height: 600px;">
+          <table id="masterTable">
+            <thead>
+              <tr>
+                <th>No.</th>
+                <th>SKU ID</th>
+                <th class="sticky-prod-col">쿠팡 상품명</th>
+                <th class="num" title="납품가(VAT포함)를 VAT별도 공급가로 환산(÷1.1)한 뒤 입고가(VAT별도)를 차감한 개당 순마진액 및 마진율입니다.">개당 마진 · 마진율 (VAT별도)</th>
+                <th>바코드 <button type="button" id="btnInlineExpandStockCols" class="btn-col-collapse" style="display:none;" onclick="toggleMasterStockCols()" title="접혀 있는 품목코드·품명·재고환산·현재 가용재고 열을 펼칩니다">▶ 재고열 펼치기</button></th>
+                <th class="col-stock-detail">품목코드 · 세트 <button type="button" class="btn-col-collapse" onclick="toggleMasterStockCols()" title="품목코드·품명·재고환산·현재 가용재고 열 접기">◀ 접기</button></th>
+                <th class="col-stock-detail">품명</th>
+                <th class="col-stock-detail">재고환산 (×세트 ÷포장)</th>
+                <th class="num col-stock-detail">가용재고 (고정/연동)</th>
+                <th>재고 과부족 판정</th>
+                <th class="num">박스 입수량</th>
+                <th class="num">입고가(VAT별도)</th>
+                <th class="num">납품가(VAT포함)</th>
+                <th class="num">쿠팡 판매가(VAT포함)</th>
+                <th>비고</th>
+                <th>🚫 출고불가 센터 (+센터추가)</th>
+                <th>관리</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+  <datalist id="inventoryCodeDatalist"></datalist>
+  <div id="floatingHoverPopup">
+    <div class="popup-header">
+      <span id="popupTitleText">상세 내역</span>
+      <div style="display:flex; align-items:center; gap:8px; flex-shrink:0;">
+        <button type="button" class="btn-popup-excel" onclick="exportCurrentPopupToExcel()" title="현재 팝업창의 데이터를 엑셀 파일(.xlsx)로 다운로드합니다">엑셀 다운로드</button>
+        <span class="popup-close-hint" onclick="unpinAndHidePopup()">닫기 ✕</span>
+      </div>
+    </div>
+    <div class="popup-body" id="popupBodyContent"></div>
+  </div>
+  
+  <div class="modal-backdrop" id="confirmModal" onclick="if(event.target===this) closeConfirmModal(false)">
+    <div class="modal-card">
+      <h4 id="confirmModalTitle">확인</h4>
+      <p id="confirmModalMessage">진행하시겠습니까?</p>
+      <div class="modal-actions">
+        <button class="btn-outline btn-sm" onclick="closeConfirmModal(false)">취소</button>
+        <button class="btn-primary btn-sm" onclick="closeConfirmModal(true)">확인</button>
+      </div>
+    </div>
+  </div>
+  <div class="modal-backdrop" id="versionNotesModal" onclick="if(event.target===this) closeVersionNotesModal()">
+    <div class="version-modal-card">
+      <div class="version-modal-header">
+        <h3>✨ 잘넷 쿠팡 납품자료 자동 변환기 V6.1 업데이트 내역</h3>
+        <button type="button" class="popup-close-hint" style="border:none; color:#fff;" onclick="closeVersionNotesModal()">닫기 ✕</button>
+      </div>
+      <div class="version-modal-body">
+        <div class="update-note-item green">
+          <div class="u-title">🚀 [V6.1 신규] 설치형(Tauri/WebView2) 네이티브 저장 · 벤타 매입 발주서 · 쉽먼트 송장 엑셀 · 안정성 보강</div>
+          <div class="u-desc">1) <b>백업·HTML 저장·전체 엑셀 다운로드</b>에 Tauri 네이티브 저장 대화상자(1순위) → 브라우저 저장창(2순위) → 지연 해제 Blob(3순위) 분기를 적용해 경로 지정 완료 후에만 저장 알림이 표시됩니다.<br/>2) <b>벤타코리아 매입 필요 안내</b> 배너에 <b>[벤타 매입 발주서 엑셀]</b>, 물류센터 요약에 <b>[쉽먼트(택배) 송장용 엑셀]</b> 원클릭 다운로드가 추가되었습니다.<br/>3) 마스터 엑셀 재업로드 시 잘넷·벤타 재고열 복원 및 덮어쓰기 확인, 일괄 실적 업로드 검증, 무양식 센터 27개 한도 해제, CSS 오타 및 전체 모달 Esc 닫기를 수정했습니다.</div>
+        </div>
+        <div class="update-note-item green">
+          <div class="u-title">🏭 [V6.0 신규] 잘넷·벤타코리아 이중 재고 연동 및 출고완료 재고 기준 처리</div>
+          <div class="u-desc">1) <b>벤타잘넷재고현황</b> 엑셀 업로드 시 납품 리스트(마스터)에 등록된 품목코드만 선별하여 <b>잘넷 가용재고</b>와 <b>벤타 재고</b> 수량을 각각 반영합니다.<br/>2) <b>[업로드 시 현재 발주 출고완료 처리]</b> 옵션이 체크된 상태에서 최신 재고를 업로드하면 화면에 남아 있던 직전 발주건은 이미 출고 완료된 건으로 처리되어 불필요한 매입·부족 경보가 표시되지 않으며, 새 발주 LIST 업로드 시 자동으로 재대조됩니다.</div>
+        </div>
+        <div class="update-note-item green">
+          <div class="u-title">📍 [V5.9 신규] 쿠팡물류정보 관리 및 센터 출고 엑셀 연결</div>
+          <div class="u-desc">점포별 배송 정보 등록·수정과 엑셀 전체 업로드를 지원합니다. 전체 센터 출고박스 엑셀에는 배송지 정보와 해당 센터의 모든 발주번호가 각 품목 행에 표시됩니다.</div>
+        </div>
+        <div class="update-note-item danger">
+          <div class="u-title">🛡️ [V5.8.1 수정] 업로드 오류 처리·엑셀 서식 안정화</div>
+          <div class="u-desc">1) 센터명과 세트 행의 동적 이벤트 인자를 안전하게 처리합니다.<br/>2) 손상된 파일과 읽기 실패를 화면에 알리고, 일괄 업로드는 모든 파일이 정상일 때만 저장합니다.<br/>3) 엑셀의 0 표시 서식에서 대시 문자를 올바르게 따옴표 처리합니다.</div>
+        </div>
+        <div class="update-note-item green">
+          <div class="u-title">📦 [V5.8 개선] 납품 엑셀 가독성·세트 상품명 표시</div>
+          <div class="u-desc">1) 이번 발주 확정 수량이 없는 품목 행과 사용하지 않는 센터 열을 정리해 다운로드 파일을 간결하게 표시합니다.<br/>2) 머리글·품목 행·합계 행에 글꼴, 색상, 정렬, 테두리와 숫자 서식을 적용합니다.<br/>3) 세트 구성품 행은 유지하면서 상품명은 첫 구성 행에만 표시합니다.</div>
+        </div>
+        <div class="update-note-item green">
+          <div class="u-title">📊 [V5.7 개선] 실적 소계 대시보드·빠른 기간 선택·읽기 쉬운 소계 테이블</div>
+          <div class="u-desc">1) 실적 표 상단에 선택 기간의 운영 요약(일수·발주·수량·매출·수익)을 카드로 표시합니다.<br/>2) 이번 달·지난 달·올해·전체 기간을 한 번에 선택하고, 날짜 범위를 바로 좁힐 수 있습니다.<br/>3) 일·월·연 소계의 시각적 구분과 고정 헤더를 강화해 넓은 표에서도 합계를 쉽게 따라갈 수 있습니다.</div>
+        </div>
+        <div class="update-note-item green">
+          <div class="u-title">💹 [V5.5 신규] 납품 리스트 탭 [개당 마진 · 마진율 (VAT별도)] 열 추가 및 부가세 통일 환산</div>
+          <div class="u-desc">1) <b>[🛠️ 납품 리스트 & 재고 통합 관리]</b> 탭에서 <b>쿠팡 상품명 📌</b> 바로 오른쪽 열에 <b>개당 마진 · 마진율 (VAT별도)</b> 컬럼이 추가되었습니다.<br/>2) 입고가(VAT별도)와 납품가(VAT포함)의 부가세 기준 차이로 인한 오계산을 방지하기 위해 납품가를 <b>VAT별도 공급가(납품가 ÷ 1.1 반올림)</b>로 자동 환산한 뒤 마진액과 마진율(%)을 정확히 계산합니다.<br/>3) 한눈에 들어오는 <b>1줄 캡슐 배지</b>(20%↑ 초록 / 10~20% 파랑 / 0~10% 주황 / 적자 빨강)로 표시되며, 마우스를 올리면 상세 계산식 툴팁을 확인할 수 있습니다. 또한 <b>마스터·재고 통합 엑셀 다운로드</b> 시에도 <b>납품가(VAT별도 환산)</b>, <b>개당 마진액(VAT별도)</b>, <b>마진율(%)</b> 컬럼이 함께 출력됩니다.</div>
+        </div>
+        <div class="update-note-item green">
+          <div class="u-title">➗ [V5.4 신규] 세트 상품(다중 품목코드) 엑셀 다운로드 시 1/N 납품가·매출 분할 및 1원 단위 자동 보정</div>
+          <div class="u-desc">1) 세트 상품(예: 쿠킹플러스에어프라이어 스텐거름망세트 대 6,160원)이 품목코드별로 여러 행으로 나뉘어 엑셀 다운로드될 때, 구성 품목 수(<b>1/N</b>)로 납품가(3,080원씩)와 매출이 분할 입력됩니다.<br/>2) 3종 세트 등 나누어떨어지지 않는 단가의 경우 마지막 구성 품목에서 <b>1원 단위 자투리 오차를 자동 보정</b>하여, 다운로드한 엑셀의 매출 합계(SUM)가 카드뷰 총매출과 <b>1원도 틀리지 않고 100% 일치</b>합니다.</div>
+        </div>
+        <div class="update-note-item green">
+          <div class="u-title">💰 [V5.3 신규] 모든 엑셀 다운로드 내 [납품가(VAT포함)] 및 [매출(VAT포함)] 열 추가</div>
+          <div class="u-desc">1) 모든 엑셀 다운로드 자료에서 <b>실제 재고차감 수량(개)</b> 바로 오른쪽 열에 제품별 <b>납품가(VAT포함)</b>와 <b>매출(VAT포함)</b> 데이터가 함께 출력됩니다.<br/>2) <b>매출(VAT포함)</b>은 <b>납품수량(개) × 납품가(VAT포함)</b>으로 정확히 계산되어 반영됩니다.</div>
+        </div>
+        <div class="update-note-item purple">
+          <div class="u-title">🖥️ [V5.3 신규] 팝업 창 화면 정중앙 배치 & 와이드 뷰(제품명 한 줄 표시)</div>
+          <div class="u-desc">팝업 창 클릭 시 항상 <b>화면 정중앙</b>에 출력되며, 창 너비를 최대 <b>1420px</b>로 대폭 확대하고 줄바꿈 방지를 적용하여 긴 제품명도 한 줄로 깔끔하게 확인하실 수 있습니다.</div>
+        </div>
+        <div class="update-note-item green">
+          <div class="u-title">📊 [V5.2 신규] 모든 엑셀 다운로드 내 납품수량 우측 [실제 재고차감 수량(개)] 열 추가</div>
+          <div class="u-desc">1) <b>물류센터별 품목·출고박스 엑셀</b>(개별/전체) 및 부가시트 <b>물류센터별_출고구분</b>에서 납품수량 바로 오른쪽 열에 <b>실제 재고차감 수량(개)</b>이 표시됩니다.<br/>2) <b>연/월/일별 품목·센터 누적 상세 팝업 엑셀</b>, <b>일자별 상세 팝업 엑셀</b>, <b>상품별 센터 납품내역 엑셀</b>, <b>연/월/일별 실적 소계 엑셀</b>까지 모든 엑셀 다운로드 자료에서 납품(반영)수량 우측에 세트배수(×)·포장단위(÷)가 반영된 <b>실제 재고차감 수량(개)</b>이 함께 출력됩니다.</div>
+        </div>
+        <div class="update-note-item green">
+          <div class="u-title">📋 [V5.1 신규] 일자 불러오기 발주번호 복원 & 실출고 재고 보유 발주번호만 기입</div>
+          <div class="u-desc">연/월/일별 실적 탭에서 <b>[일자 불러오기]</b>를 실행해도 품목별 박스 내역에 <b>발주번호</b>가 그대로 유지·표시되며, 창고 가용재고가 실제로 존재하여 출고 가능한 품목의 발주번호만 기입됩니다 (품절·재고소진·미등록 품목은 발주번호 제외).</div>
+        </div>
+        <div class="update-note-item purple">
+          <div class="u-title">📆 [V5.1 신규] 월별·연도별 소계 품목/물류센터 누적 상세 내역 팝업</div>
+          <div class="u-desc">연/월/일별 실적 & 소계 탭에서 <b>[월별 소계]</b> 및 <b>[연도별 소계]</b>의 발주건수 열을 클릭하면 일자별 상세 내역처럼 해당 월/연도 전체의 <b>품목별 누적 납품수량·박스수·매출·수익 및 센터별 납품수량 내역</b>을 한눈에 확인할 수 있습니다.</div>
+        </div>
+        <div class="update-note-item danger">
+          <div class="u-title">🚫 [V5.1 신규] 가용재고 0개 시 [품절] 배지 직관적 표기</div>
+          <div class="u-desc">가용재고가 0개인 품목은 기존 `⚠️ 재고 0개` 대신 선명한 <b>`🚫 품절`</b> 배지로 표기되어 출고 가능 여부와 품절 상태를 즉시 분별할 수 있습니다.</div>
+        </div>
+        <div class="update-note-item green">
+          <div class="u-title">🔒 [V5.1 신규] 품목별 재고 고정(잠금) 기능 (아이싱칼라 등 수기관리 보호)</div>
+          <div class="u-desc">마스터 품목의 가용재고 옆 <b>[🔒고정 / 🔓연동]</b> 토글 버튼을 제공합니다. 아이싱칼라처럼 재고 엑셀과 별개로 관리하는 품목은 <b>[🔒고정]</b> 상태로 두면 <b>[재고 엑셀 업로드]</b>를 실행해도 기초재고가 덮어써지지 않고 안전하게 유지됩니다.</div>
+        </div>
+        <div class="update-note-item green">
+          <div class="u-title">📦 [V5.1 신규] 출고 구분 클릭 시 실출고 박스수량 직접 입력 & 밀크런/쉽먼트 자동 변경</div>
+          <div class="u-desc">물류센터별 요약 표의 <b>[출고 구분 (밀크런 / 쉽먼트)]</b> 또는 <b>[실제 출고 박스수]</b>를 클릭하여 <b>실출고 박스수량</b>을 입력하면, 입력한 실출고 박스수량(10박스 이상 밀크런 / 9박스 이하 쉽먼트)에 맞춰 출고 구분 배지·KPI 요약·엑셀 다운로드가 즉시 변경됩니다.</div>
+        </div>
+        <div class="update-note-item purple">
+          <div class="u-title">🚀 [V5.1 신규] 발주번호·센터별 매출 표시 & 엑셀 12개 표준열 다운로드</div>
+          <div class="u-desc">품목별 박스 내역 팝업에서 <b>발주번호</b>와 <b>물류센터별 매출</b>을 바로 확인할 수 있으며, 센터 품목·출고박스 엑셀 다운로드 시 <b>물류센터 / 출고구분 / No / 발주번호 / SKU ID / 상품명 / 품목코드 / 품명 / 납품수량(개) / 박스입수량(개) / 출고박스(올림) / 비고(특이건 메모)</b> 양식으로 생성됩니다.</div>
+        </div>
+        <div class="update-note-item green">
+          <div class="u-title">📌 [V5.1 신규] 상품명 열 고정(Sticky) · 재고열 접기/펼치기 · 세트 코드별 개별 재고관리</div>
+          <div class="u-desc">우측으로 스크롤해도 <b>쿠팡 상품명</b>이 고정되어 어떤 제품인지 항상 확인 가능하며, <b>품목코드·품명·재고환산·현재 가용재고</b> 열을 접었다 펼칠 수 있습니다. 세트 상품도 각 코드(1, 2, 3...)별로 개별 <b>재고관리 켜기/안함</b>을 설정할 수 있습니다.</div>
+        </div>
+        <div class="update-note-item">
+          <div class="u-title">🔍 [V5.1 신규] 요약/확정 테이블 통합 검색창 & 상단 최종수정일 버튼</div>
+          <div class="u-desc">물류센터별 요약 표와 상품별 확정수량 표 우측 상단에 통합 검색창이 추가되었으며, 상단 HTML 저장 버튼 우측에서 <b>최종수정일</b>를 확인·수정할 수 있습니다.</div>
+        </div>
+        <div class="update-note-item green">
+          <div class="u-title">📥 1. 물류센터별 [품목별 박스 내역] 팝업 엑셀 다운로드</div>
+          <div class="u-desc">물류센터별 납품 & 출고 형태 요약에서 [품목별 박스 내역]을 팝업하면 나오는 <b>제품명·납품수량·박스입수·환산박스·실제 출고박스·비고</b>를 센터별 개별 엑셀 또는 전체 센터 통합 엑셀로 즉시 다운로드할 수 있습니다.</div>
+        </div>
+        <div class="update-note-item">
+          <div class="u-title">📝 2. 센터별 팝업 내 비고(특이건 메모) 입력 및 수량·박스입수 수정/삭제</div>
+          <div class="u-desc">각 물류센터 팝업 안에서 특이건 비고(메모)를 기록하고, 납품수량이나 박스 입수량을 직접 수정하거나 특정 품목을 삭제(0개 처리)하면 전체 집계와 엑셀 파일에 실시간 반영됩니다.</div>
+        </div>
+        <div class="update-note-item purple">
+          <div class="u-title">🔗 3. 다중 세트 상품(+세트추가) 무제한 구성 & 세트별 재고차감 상세 표시</div>
+          <div class="u-desc">1개 쿠팡 SKU에 2개·3개 이상의 창고 품목코드를 제한 없이 연결할 수 있으며, <b>[실제 재고차감] 클릭 팝업</b>에서 No.1, No.2, No.3 등 모든 세트 구성 상품의 품목코드·품명·환산수량·가용재고가 각각 정확히 표시됩니다.</div>
+        </div>
+        <div class="update-note-item danger">
+          <div class="u-title">🚫 4. 품목별 출고불가 물류센터 자동 검출 및 원클릭 제외</div>
+          <div class="u-desc">특정 품목에 출고불가 센터(예: 화이트아이싱칼라 → 안산2)를 지정하면 발주 리스트 매핑 시 즉시 경보 배너로 알려주며, 원클릭으로 출고불가 센터 수량을 제외할 수 있습니다.</div>
+        </div>
+        <div class="update-note-item">
+          <div class="u-title">🧹 5. 부족 품목 이동 시 자동 검색 초기화 & 검색어 원클릭 삭제(✕)</div>
+          <div class="u-desc">재고 부족 경보에서 이동 시 이전 검색어가 자동으로 초기화되어 모든 부족 품목이 누락 없이 표시되며, 검색창 우측 [✕] 버튼으로 검색어를 한 번에 지울 수 있습니다.</div>
+        </div>
+      </div>
+      <div style="padding: 12px 22px; background: #f8fafc; border-top: 1px solid #e2e8f0; display: flex; justify-content: flex-end;">
+        <button type="button" class="btn-primary btn-sm" onclick="closeVersionNotesModal()">확인</button>
+      </div>
+    </div>
+  </div>
+  <script id="embeddedStateData" type="application/json">

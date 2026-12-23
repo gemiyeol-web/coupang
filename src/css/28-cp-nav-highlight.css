@@ -1,0 +1,9 @@
+@layer deskRailAlignment{
+html.cp-ready #cp-rail :is(nav,.cp-admin)>button:not(:disabled):hover{
+ border-color:transparent!important;box-shadow:none!important;filter:none!important;transform:none!important;
+}
+html.cp-ready #cp-rail :is(nav,.cp-admin)>button:hover:not(:focus-visible){outline:none!important}
+html.cp-ready #cp-rail :is(nav,.cp-admin)>button:not([aria-current=page]):hover{background:#ffffff42!important}
+html.cp-ready:is(.dark,.zalnet-dark) #cp-rail :is(nav,.cp-admin)>button:not([aria-current=page]):hover{background:#ffffff0b!important}
+html.cp-ready #cp-rail :is(nav,.cp-admin)>button:focus-visible{outline:2px solid var(--cp-blue)!important;outline-offset:-3px!important}
+}

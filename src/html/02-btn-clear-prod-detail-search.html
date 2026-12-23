@@ -1,0 +1,152 @@
+<button type="button" id="btnClearProdDetailSearch" class="search-clear-x" onclick="clearProdDetailSearch()" title="검색어 지우기">✕</button>
+              </div>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table id="productDetailTable">
+              <thead>
+                <tr>
+                  <th>SKU ID</th>
+                  <th class="sticky-prod-col">쿠팡 상품명</th>
+                  <th>센터별 납품수량</th>
+                  <th class="num">쿠팡 발주수량</th>
+                  <th class="num">실제 재고차감</th>
+                  <th>가용재고 / 과부족 판정</th>
+                  <th class="num">총 박스수</th>
+                  <th class="num">매출 합계(VAT별도)</th>
+                  <th class="num">매출 합계(VAT포함)</th>
+                  <th class="num" id="thProdProfit">수익(VAT별도)</th>
+                  <th>비고</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div id="dateSummaryTab" class="tab-content">
+      <div class="table-card date-summary-card">
+        <div class="table-header">
+          <div>
+            <span>기간별 납품 실적</span>
+            <div style="font-size:12px; color:var(--accent); font-weight:600; margin-top:3px;">
+              납품일을 선택하면 <b>발주서 변환</b>에서 해당 일자의 자료가 열립니다.
+            </div>
+          </div>
+          <div class="btn-group">
+            <button class="btn-outline btn-sm" onclick="toggleCollapsibleForm('manualDateFormWrap', this, '수동 실적 입력 열기', '수동 실적 입력 닫기')">수동 실적 입력 열기</button>
+            <button class="btn-primary btn-sm" onclick="document.getElementById('batchListInput').click()">발주 LIST 여러 파일 일괄 등록</button>
+            <input type="file" id="batchListInput" accept=".xlsx,.xls,.csv" multiple onchange="handleBatchListUpload(event)" />
+            <button class="btn-success btn-sm" onclick="exportDateSummaryToExcel()">연/월/일 소계 엑셀 다운로드</button>
+            <button class="btn-outline btn-sm" onclick="clearAllDateRecords()">전체 초기화</button>
+          </div>
+        </div>
+        <div class="collapsible-form" id="manualDateFormWrap">
+          <div class="form-group">
+            <label>납품일자 (연-월-일)</label>
+            <input type="date" id="manualDateInput" />
+          </div>
+          <div class="form-group">
+            <label>구분 / 메모 (선택)</label>
+            <input type="text" id="manualMemoInput" placeholder="예: 10월 3주차 로켓배송" />
+          </div>
+          <div class="form-group">
+            <label>확정수량</label>
+            <input type="number" id="manualConfirmedQty" value="0" min="0" />
+          </div>
+          <div class="form-group">
+            <label>납품자료 반영 수량</label>
+            <input type="number" id="manualMappedQty" value="0" min="0" />
+          </div>
+          <div class="form-group">
+            <label>총 출고 박스수</label>
+            <input type="number" id="manualBoxesQty" value="0" min="0" />
+          </div>
+          <div class="form-group">
+            <label>예상 매출 합계 (VAT별도)</label>
+            <input type="number" id="manualRevInput" value="0" min="0" oninput="syncManualVatInputs('supply')" />
+          </div>
+          <div class="form-group">
+            <label>예상 매출 합계 (VAT포함)</label>
+            <input type="number" id="manualRevVatInput" value="0" min="0" oninput="syncManualVatInputs('vat')" />
+          </div>
+          <div class="form-group">
+            <label>예상 수익 (VAT별도)</label>
+            <input type="number" id="manualProfitInput" value="0" />
+          </div>
+          <div>
+            <button class="btn-primary" style="width:100%; padding:7px 12px;" onclick="addManualDateRecord()">저장/반영</button>
+          </div>
+        </div>
+        <div class="date-summary-quickbar" role="group" aria-label="빠른 실적 기간 선택">
+          <strong>빠른 기간</strong>
+          <button type="button" class="date-quick-btn" data-range="thisMonth" aria-pressed="false" onclick="setDateQuickRange('thisMonth')">이번 달</button>
+          <button type="button" class="date-quick-btn" data-range="lastMonth" aria-pressed="false" onclick="setDateQuickRange('lastMonth')">지난 달</button>
+          <button type="button" class="date-quick-btn" data-range="thisYear" aria-pressed="false" onclick="setDateQuickRange('thisYear')">올해</button>
+          <button type="button" class="date-quick-btn active" data-range="all" aria-pressed="true" onclick="setDateQuickRange('all')">전체</button>
+          <span class="date-quickbar-hint">아래 날짜·연도·월 필터와 함께 사용할 수 있습니다.</span>
+        </div>
+        <div class="date-summary-dashboard" id="dateSummaryDashboard" aria-live="polite"></div>
+        <div class="filter-bar date-summary-filter-bar">
+          <div class="filter-group">
+            <span><b>보기 모드:</b></span>
+            <select id="tabGroupMode" onchange="renderAllDateTables()">
+              <option value="detail_with_subtotals" selected>연/월/일 상세 + 소계 함께 보기</option>
+              <option value="daily_only">일별 요약만 보기</option>
+              <option value="monthly_only">월별 소계 요약만 보기</option>
+              <option value="yearly_only">연도별 소계 요약만 보기</option>
+            </select>
+            <span style="margin-left:6px;"><b>소계 표시:</b></span>
+            <label><input type="checkbox" id="tabChkMonthSub" checked onchange="renderAllDateTables()" /> 월별 소계</label>
+            <label><input type="checkbox" id="tabChkYearSub" checked onchange="renderAllDateTables()" /> 연도별 소계</label>
+          </div>
+          <div class="filter-group">
+            <label>연도:
+              <select id="tabYearFilter" onchange="onManualDateFilterChange()">
+                <option value="ALL">전체 연도</option>
+              </select>
+            </label>
+            <label>월:
+              <select id="tabMonthFilter" onchange="onManualDateFilterChange()">
+                <option value="ALL">전체 월</option>
+                <option value="01">1월</option><option value="02">2월</option><option value="03">3월</option>
+                <option value="04">4월</option><option value="05">5월</option><option value="06">6월</option>
+                <option value="07">7월</option><option value="08">8월</option><option value="09">9월</option>
+                <option value="10">10월</option><option value="11">11월</option><option value="12">12월</option>
+              </select>
+            </label>
+            <label>기간:
+              <input type="date" id="tabStartDate" onchange="onManualDateFilterChange()" /> ~
+              <input type="date" id="tabEndDate" onchange="onManualDateFilterChange()" />
+            </label>
+            <button class="btn-outline btn-sm" onclick="resetDateFilters()">필터 초기화</button>
+          </div>
+        </div>
+        <div class="table-wrap date-summary-table-wrap" style="max-height: 600px;">
+          <table id="tabDateSummaryTable" aria-label="일별·월별·연도별 납품 실적과 소계">
+            <thead>
+              <tr>
+                <th>연도</th>
+                <th>월</th>
+                <th>일자(상세보기)</th>
+                <th>발주건수 · 품목/센터 내역</th>
+                <th class="num">확정수량</th>
+                <th class="num">납품자료 반영 수량</th>
+                <th class="num">예상 매출 합계 (VAT별도)</th>
+                <th class="num">예상 매출 (VAT포함)</th>
+                <th class="num" id="thDateProfit">예상 수익 (VAT별도)</th>
+                <th>관리</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    <div id="logisticsInfoTab" class="tab-content">
+      <div class="table-card">
+        <div class="table-header"><div><b>📍 쿠팡물류정보</b><div style="font-size:12px;color:var(--muted);margin-top:3px;">물류센터별 배송지와 담당자 정보를 관리합니다.</div></div>
+          <div class="btn-group"><button class="btn-outline btn-sm" onclick="downloadLogisticsInfoTemplate()">업로드 양식</button><button class="btn-primary btn-sm" onclick="openLogisticsInfoModal()">점포 추가</button><button class="btn-success btn-sm" onclick="exportLogisticsInfoToExcel()">현재 목록 엑셀</button><button class="btn-primary btn-sm" onclick="document.getElementById('logisticsInfoExcelInput').click()">엑셀 전체 업로드</button><input type="file" id="logisticsInfoExcelInput" accept=".xlsx,.xls,.csv" onchange="handleLogisticsInfoExcelUpload(event)" /></div>
+        </div><div class="logistics-help">점포 값이 자동 변환기의 물류센터명과 같으면 출고박스 엑셀에 배송 정보가 연결됩니다. 엑셀 업로드는 현재 목록 전체를 교체합니다.</div>
+<div class="logistics-table-wrap"><table id="logisticsInfoTable" onchange="handleLogisticsInfoTableChange(event)"><thead><tr><th>점포</th><th>점포명(고객명)</th><th>전화번호1</th><th>전화번호2</th><th>우편번호</th><th>주소</th><th>E-mail</th><th style="width:28px"></th><th>비고</th><th>관리</th></tr></thead>
