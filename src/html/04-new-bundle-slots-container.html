@@ -6,6 +6,7 @@
             <button type="button" aria-pressed="false" onclick="setInventoryView(this, 1)">가격 · 마진</button>
             <button type="button" aria-pressed="false" onclick="setInventoryView(this, 2)">품목 설정</button>
             <button type="button" aria-pressed="false" onclick="setInventoryView(this, 3)">전체 열</button>
+            <button type="button" aria-pressed="false" onclick="setInventoryView(this, 4)">미등록</button>
           </div>
             <div class="search-box-wrap">
               <input type="text" id="masterSearchInput" class="search-box" aria-label="품목 검색" placeholder="상품명, SKU, 바코드, 품목코드 검색" oninput="onMasterSearchInput()" />
@@ -22,7 +23,6 @@
                 <option value="BLOCKED_RULE">출고 제한</option>
                 <option value="MANAGED">재고 관리 중</option>
                 <option value="IGNORED">관리 제외</option>
-                <option value="UNLINKED">재고 미등록</option>
                 <option value="ZERO_STOCK">품절</option>
               </select>
             </label>

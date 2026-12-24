@@ -77,6 +77,7 @@ function handleInventoryExcelUpload(e) {
  highlightedMasterSku = null;
  if (filterEl) filterEl.value = 'SHORTAGE';
  syncSearchClearButtonsVisibility();
+ selectInventoryView(0);
  switchTab('masterTab', document.querySelectorAll('.tab-btn')[2]);
  renderMasterTable();
  showToast('🚨 기존 검색 기록을 초기화하고 이번 발주 재고 부족 품목만 표시합니다.');
@@ -88,6 +89,7 @@ function handleInventoryExcelUpload(e) {
  highlightedMasterSku = null;
  if (filterEl) filterEl.value = 'VENTA_PURCHASE';
  syncSearchClearButtonsVisibility();
+ selectInventoryView(0);
  switchTab('masterTab', document.querySelectorAll('.tab-btn')[2]);
  renderMasterTable();
  showToast('🟡 벤타코리아 매입이 필요한 품목만 표시합니다.');
@@ -129,6 +131,7 @@ function handleInventoryExcelUpload(e) {
  const searchEl = document.getElementById('masterSearchInput');
  if (searchEl) { searchEl.value = targetSku || cleanName; }
  syncSearchClearButtonsVisibility();
+ selectInventoryView(mItem && getAllSkuComponents(mItem, mItem.name).some(c => !c.noStockManage && !c.invItem) ? 4 : 0);
  switchTab('masterTab', document.querySelectorAll('.tab-btn')[2]);
  setTimeout(() => {
   const targetRow = document.querySelector('#masterTable tbody tr.row-highlight-target') ||

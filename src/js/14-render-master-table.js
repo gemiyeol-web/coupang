@@ -1,7 +1,33 @@
+function selectInventoryView(view) {
+ const table = document.getElementById('masterTable');
+ const tabs = document.querySelector('.inv-views');
+ const button = tabs.children[view];
+ const prev = tabs.querySelector('[aria-pressed=true]');
+ const from = prev.getBoundingClientRect(), to = button.getBoundingClientRect();
+ table.dataset.view = view;
+ for (const el of tabs.children) el.setAttribute('aria-pressed', el === button);
+ table.parentElement.scrollLeft = 0;
+ if (prev !== button && to.width && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  const dx = from.left - to.left + (from.width - to.width)/2;
+  button.animate([
+   {transform:'translateX('+dx+'px) scaleX('+from.width/to.width+')'},
+   {transform:'translateX('+dx*.36+'px) scale(1.24,.91)',offset:.38},
+   {transform:'translateX('+(-Math.sign(dx)*3)+'px) scale(.96,1.04)',offset:.78},
+   {transform:'none'}
+  ], {duration:360,easing:'cubic-bezier(.22,.72,.36,1)',pseudoElement:'::before'});
+ }
+}
 function setInventoryView(button, view) {
- document.getElementById('masterTable').dataset.view = view;
- for (const el of button.parentElement.children) el.setAttribute('aria-pressed', el === button);
- document.querySelector('#masterTab .table-wrap').scrollLeft = 0;
+ const table = document.getElementById('masterTable');
+ const changed = (table.dataset.view === '4') !== (view === 4);
+ selectInventoryView(view);
+ if (changed) {
+  highlightedMasterSku = null;
+  document.getElementById('masterFilterMode').value = 'ALL';
+  window.__zMasterPage = 1;
+  table.parentElement.scrollTop = 0;
+  renderMasterTable();
+ }
 }
 function renderMasterTable() {
  syncSearchClearButtonsVisibility();
@@ -10,6 +36,8 @@ function renderMasterTable() {
  const tbody = document.querySelector('#masterTable tbody');
  if (!tbody) return;
  tbody.innerHTML = '';
+ const missingOnly = tbody.closest('table').dataset.view === '4';
+ let missingCount = 0;
  let validSkuItemCount = 0;
  let linkedCount = 0;
  let bundleCount = 0;
@@ -72,6 +100,9 @@ function renderMasterTable() {
   if (needsVentaAny) ventaNeedCount++;
   if (isShortage) shortageCount++;
   }
+  const missing = compEval.some(c => !c.slotIgnored && !c.hasInv);
+  if (missing) missingCount++;
+  if (missing !== missingOnly) return;
   if (filterMode === 'SHORTAGE' && !isShortage) return;
   if (filterMode === 'VENTA_PURCHASE' && !needsVentaAny) return;
   if (filterMode === 'ACTIVE' && reqCeilAny <= 0) return;
@@ -79,7 +110,6 @@ function renderMasterTable() {
   if (filterMode === 'BLOCKED_RULE' && blockedList.length === 0) return;
   if (filterMode === 'MANAGED' && isIgnored) return;
   if (filterMode === 'IGNORED' && !isIgnored) return;
-  if (filterMode === 'UNLINKED' && (isIgnored || hasInvAny)) return;
   if (filterMode === 'ZERO_STOCK' && (isIgnored || !anyZeroStock)) return;
   if (q) {
   const compHay = compEval.map(c => `${c.itemCode} ${c.internalName} ${c.invItem ? c.invItem.itemName : ''}`).join(' ');
@@ -99,6 +129,7 @@ function renderMasterTable() {
   needsVentaAny
   });
  });
+ document.querySelector('.inv-views').children[4].textContent = '미등록 '+missingCount;
  const bannerEl = document.getElementById('masterSummaryBanner');
  if (bannerEl) {
   bannerEl.innerHTML = `<span>전체 <b>${validSkuItemCount}</b></span><span>출고 대상 <b>${activeOrderCount}</b></span><span>벤타 매입 <b>${ventaNeedCount}</b></span><span>재고 부족 <b>${shortageCount}</b></span>`;
@@ -122,7 +153,7 @@ function renderMasterTable() {
   tbody.innerHTML = `
   <tr>
    <td colspan="16" style="text-align:center; padding:28px; color:var(--muted);">
-   선택한 검색어 또는 필터 조건에 해당하는 품목이 없습니다.
+   ${missingOnly && !missingCount ? '미등록 품목이 없습니다.' : '조건에 맞는 품목이 없습니다.'}
    <div style="margin-top:8px;">
     <button type="button" class="btn-outline btn-sm" onclick="clearMasterSearchFilter()">검색어·필터 초기화</button>
    </div>
@@ -277,7 +308,6 @@ function renderMasterTable() {
   }).join('');
   const ratioCellHtml = `<div class="bundle-stack">${ratioRowsHtml}</div>`;
   const availRowsHtml = compEval.map(c => {
-  const tagCls = getTagClass(c.slotNum);
   const colorStyle = c.slotNum === 1 ? 'var(--primary)' : (c.slotNum === 2 ? 'var(--purple)' : '#b45309');
   const isLocked = isComponentStockLocked(item, c.slotNum, c.itemCode);
   const lockBtnHtml = `
@@ -293,7 +323,7 @@ function renderMasterTable() {
    : `<input type="number" class="inline-input" style="width:65px; font-weight:700; color:${colorStyle};" value="${c.hasInv ? c.avail : ''}" placeholder="미등록"
     title="품목코드${c.slotNum} 잘넷 가용재고 직접 수정"
     onchange="updateMasterStock(${idx}, this.value, ${c.slotNum})" />`;
-  return `<div class="bundle-row">${isBundle ? `<span class="bundle-tag ${tagCls}">${c.slotNum}</span>` : ''}${inp}${lockBtnHtml}</div>`;
+  return `<div class="bundle-row">${inp}${lockBtnHtml}</div>`;
   }).join('');
   const ventaRows = compEval.map(c => `<div class="bundle-row inv-venta">${c.hasInv ? formatNum(c.ventaAvail) : '—'}</div>`).join('');
   const availCellHtml = `<div class="bundle-stack" style="align-items:flex-end;">${availRowsHtml}</div>`;

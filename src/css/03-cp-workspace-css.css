@@ -88,6 +88,22 @@ html.cp-mini #cp-rail .cp-admin{padding-top:4px!important}
 html.cp-mini #cp-rail .cp-bottom{padding-top:2px!important}
 }
 /* 품목 및 창고 재고 */
+#masterTab .inv-views button{position:relative;isolation:isolate;overflow:visible!important}
+#masterTab .inv-views button[aria-pressed=true]{color:var(--cp-blue)!important;z-index:1}
+#masterTab .inv-views button[aria-pressed=true]::before{content:""!important;position:absolute!important;inset:0!important;pointer-events:none;z-index:-1;border-radius:999px;background:var(--cp-glass)!important;border:1px solid var(--cp-edge)!important;box-shadow:var(--cp-shadow)!important;opacity:1!important}
+
+#masterTab #masterTable[data-view="0"]{width:100%!important;min-width:985px!important;max-width:1190px!important;margin-inline:auto!important;table-layout:fixed!important}
+#masterTable[data-view="0"] th.inv-code{width:205px!important;padding-left:35px!important}
+#masterTable[data-view="0"] th:nth-child(3){width:170px!important}
+#masterTable[data-view="0"] th:nth-child(4){width:100px!important}
+#masterTable[data-view="0"] th:nth-child(5){width:238px!important}
+#masterTable .inv-code .bundle-row{display:grid!important;grid-template-columns:22px 118px 26px!important;gap:4px!important;justify-content:start!important}
+#masterTable .inv-code input{grid-column:2}
+#masterTable .inv-code .bundle-tag{width:20px!important;padding:0!important}
+#masterTable .inv-stock .bundle-row{justify-content:flex-end!important}
+#masterTable .inv-stock:last-child .bundle-row,#masterTable td:nth-child(5) .bundle-row{justify-content:flex-start!important}
+#masterTab .inv-filter .inv-settled{margin-left:0!important}
+
 #masterTab .inv-tools,#masterSummaryBanner,#masterTab .inv-views,#masterTab .inv-settled,#invOptions label{display:flex;align-items:center;gap:8px!important;flex-wrap:wrap}
 #masterTab .inv-tools{padding:10px 10px 12px!important}
 #masterTab .inv-filter{padding-top:0!important}
@@ -98,7 +114,6 @@ html.cp-mini #cp-rail .cp-bottom{padding-top:2px!important}
 #masterTab .inv-views{border-radius:20px!important;background:var(--cp-faint);gap:2px!important;padding:3px!important;border:1px solid var(--cp-edge)}
 #masterTab .inv-views button{height:31px!important;min-height:31px!important;padding:0 13px!important;background:transparent!important;box-shadow:none!important;border:0!important;color:var(--cp-muted)!important;font-size:12px!important;border-radius:20px!important}
 #masterTab .inv-views button:hover{background:var(--cp-faint)!important}
-#masterTab .inv-views button[aria-pressed=true]{background:var(--cp-glass)!important;box-shadow:var(--cp-shadow)!important;color:var(--cp-blue)!important}
 #masterTab .search-box-wrap{flex:1 1 240px;min-width:min(230px,100%);max-width:420px}
 #masterTab #masterSearchInput{width:100%!important;min-width:0!important}
 #masterTab .inv-settled{margin-left:auto!important;font-size:12px!important;color:var(--cp-muted);cursor:pointer}
@@ -140,7 +155,6 @@ html.cp-mini #cp-rail .cp-bottom{padding-top:2px!important}
 
 #masterTab #invOptions{position:fixed!important;inset:0!important;margin:auto!important;height:fit-content!important;max-height:85vh!important;overflow:auto!important;box-sizing:border-box!important;background:var(--zs-head)!important;color:var(--zs-ink)!important}
 #masterTab .inv-views{background:var(--cp-faint)!important;border:1px solid var(--cp-edge)!important}
-#masterTab .inv-views button[aria-pressed=true]{border:1px solid var(--cp-edge)!important}
 #masterTab #invOptions button{min-width:0!important;font-size:12px!important}
 #masterTab #invOptions .inv-close{position:absolute!important;right:10px;top:10px;width:26px!important;height:26px!important;min-height:26px!important}
 #masterTable .inv-code .btn-bundle-add{padding:0!important}
