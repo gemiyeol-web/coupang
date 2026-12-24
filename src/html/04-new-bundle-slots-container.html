@@ -1,54 +1,55 @@
 <div id="newBundleSlotsContainer" style="grid-column: 1 / -1; display:none; flex-direction:column; gap:8px; padding-top:8px; border-top:1px dashed #cbd5e1;"></div>
         </div>
-        <div class="filter-bar">
-          <div class="filter-group">
+        <div class="inv-tools inv-filter">
+          <div class="inv-views" role="group" aria-label="표 보기">
+            <button type="button" aria-pressed="true" onclick="setInventoryView(this, 0)">재고 현황</button>
+            <button type="button" aria-pressed="false" onclick="setInventoryView(this, 1)">가격 · 마진</button>
+            <button type="button" aria-pressed="false" onclick="setInventoryView(this, 2)">품목 설정</button>
+            <button type="button" aria-pressed="false" onclick="setInventoryView(this, 3)">전체 열</button>
+          </div>
             <div class="search-box-wrap">
-              <input type="text" id="masterSearchInput" class="search-box" placeholder="상품명, SKU ID, 바코드, 품목코드 검색" oninput="onMasterSearchInput()" />
+              <input type="text" id="masterSearchInput" class="search-box" aria-label="품목 검색" placeholder="상품명, SKU, 바코드, 품목코드 검색" oninput="onMasterSearchInput()" />
               <button type="button" id="btnInlineClearSearch" class="search-clear-x" onclick="clearMasterSearchTextOnly()" title="검색어 한 번에 지우기">✕</button>
             </div>
             <button type="button" id="btnClearMasterSearch" class="btn-outline btn-sm" style="display:none; padding:5px 10px;" onclick="clearMasterSearchFilter()">검색어·필터 초기화</button>
-            <label><b>상태 필터:</b>
+            <label aria-label="상태 필터">
               <select id="masterFilterMode" onchange="renderMasterTable()">
-                <option value="ALL" selected>전체 품목 보기</option>
-                <option value="SHORTAGE">🚨 이번 발주 재고 부족 품목만</option>
-                <option value="VENTA_PURCHASE">🟡 벤타 매입 필요 품목만</option>
-                <option value="ACTIVE">📦 이번 발주 출고 대상 품목만</option>
-                <option value="BUNDLE">🔗 세트 구성(2개↑ 품목코드) 품목만</option>
-                <option value="BLOCKED_RULE">🚫 출고불가 센터 지정 품목만</option>
-                <option value="MANAGED">✅ 재고관리 사용 품목만</option>
-                <option value="IGNORED">🚫 재고관리 안함(제외) 품목만</option>
-                <option value="UNLINKED">❓ 재고 미등록 품목만</option>
-                <option value="ZERO_STOCK">🚫 가용재고 0 (품절) 품목만</option>
+                <option value="ALL" selected>전체 상태</option>
+                <option value="SHORTAGE">재고 부족</option>
+                <option value="VENTA_PURCHASE">벤타 매입 필요</option>
+                <option value="ACTIVE">이번 발주 출고 대상</option>
+                <option value="BUNDLE">세트 구성</option>
+                <option value="BLOCKED_RULE">출고 제한</option>
+                <option value="MANAGED">재고 관리 중</option>
+                <option value="IGNORED">관리 제외</option>
+                <option value="UNLINKED">재고 미등록</option>
+                <option value="ZERO_STOCK">품절</option>
               </select>
             </label>
-            <label title="장부상 재고가 마이너스(-2 등)일 때 가용재고를 0개로 보수적 계산하여 착오를 방지합니다.">
-              <input type="checkbox" id="chkClampNegativeStock" checked onchange="onInventoryOptionChange()" />
-              음수(-) 재고는 가용재고 0개로 계산
-            </label>
-          </div>
-          <div id="masterSummaryBanner" style="font-size:12.5px; font-weight:700; color:var(--primary);"></div>
+          <label class="inv-settled" title="체크하면 재고 업로드 시 현재 발주를 재고 대조와 벤타 매입 안내에서 제외합니다.">
+            <input type="checkbox" id="chkInventoryAlreadyDeducted" checked> 업로드 시 현재 발주 출고 완료
+          </label>
         </div>
         <div class="table-wrap" style="max-height: 600px;">
-          <table id="masterTable">
+          <table id="masterTable" data-view="0">
             <thead>
               <tr>
-                <th>No.</th>
-                <th>SKU ID</th>
-                <th class="sticky-prod-col">쿠팡 상품명</th>
-                <th class="num" title="납품가(VAT포함)를 VAT별도 공급가로 환산(÷1.1)한 뒤 입고가(VAT별도)를 차감한 개당 순마진액 및 마진율입니다.">개당 마진 · 마진율 (VAT별도)</th>
-                <th>바코드 <button type="button" id="btnInlineExpandStockCols" class="btn-col-collapse" style="display:none;" onclick="toggleMasterStockCols()" title="접혀 있는 품목코드·품명·재고환산·현재 가용재고 열을 펼칩니다">▶ 재고열 펼치기</button></th>
-                <th class="col-stock-detail">품목코드 · 세트 <button type="button" class="btn-col-collapse" onclick="toggleMasterStockCols()" title="품목코드·품명·재고환산·현재 가용재고 열 접기">◀ 접기</button></th>
-                <th class="col-stock-detail">품명</th>
-                <th class="col-stock-detail">재고환산 (×세트 ÷포장)</th>
-                <th class="num col-stock-detail">가용재고 (고정/연동)</th>
-                <th>재고 과부족 판정</th>
-                <th class="num">박스 입수량</th>
-                <th class="num">입고가(VAT별도)</th>
-                <th class="num">납품가(VAT포함)</th>
-                <th class="num">쿠팡 판매가(VAT포함)</th>
-                <th>비고</th>
-                <th>🚫 출고불가 센터 (+센터추가)</th>
-                <th>관리</th>
+                <th class="sticky-prod-col">쿠팡 상품명 · SKU</th>
+                <th class="inv-code">품목코드 · 세트</th>
+                <th class="inv-stock num">잘넷 재고</th>
+                <th class="inv-stock num">벤타 재고</th>
+                <th class="inv-stock">재고 상태</th>
+                <th class="inv-price num" title="납품가에서 VAT를 제외한 공급가 기준">개당 마진 · 마진율</th>
+                <th class="inv-price num">입고가(VAT별도)</th>
+                <th class="inv-price num">납품가(VAT포함)</th>
+                <th class="inv-price num">판매가(VAT포함)</th>
+                <th class="inv-config">바코드</th>
+                <th class="inv-config">품명</th>
+                <th class="inv-config">재고환산 (×세트 ÷포장)</th>
+                <th class="inv-config num">박스 입수량</th>
+                <th class="inv-config">비고</th>
+                <th class="inv-config">출고 제한 센터</th>
+                <th class="inv-config">관리</th>
               </tr>
             </thead>
             <tbody></tbody>

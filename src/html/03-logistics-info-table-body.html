@@ -11,27 +11,24 @@
     </div>
     <div id="masterTab" class="tab-content">
       <div class="table-card">
-        <div class="table-header">
-          <div>
-            <span>납품 품목과 창고 재고</span>
-            <div style="font-size:12px; color:var(--muted); margin-top:3px;">
-              마진에 마우스를 올리면 VAT를 제외한 공급가 기준 계산식이 표시됩니다.
-            </div>
-          </div>
-          <div class="btn-group">
-            <button class="btn-outline btn-sm" onclick="toggleCollapsibleForm('manualMasterFormWrap', this, '개별 품목 추가', '품목 추가 닫기')">개별 품목 추가</button>
-            <button class="btn-primary btn-sm" onclick="document.getElementById('fileMasterTabInput').click()">납품품목 엑셀 업로드</button>
-            <input type="file" id="fileMasterTabInput" accept=".xlsx,.xls" onchange="handleMasterExcelUpload(event)" />
-            <button class="btn-primary btn-sm" style="background:#0284c7;" onclick="document.getElementById('fileInventoryTabInput').click()" title="창고 재고 엑셀(재고.xlsx)을 업로드하여 SKU ID가 있는 품목의 가용재고를 일괄 갱신하고 자동으로 재고관리 켜짐으로 전환합니다.">재고 업로드</button>
-            <input type="file" id="fileInventoryTabInput" accept=".xlsx,.xls,.csv" onchange="handleInventoryExcelUpload(event)" />
-<button class="btn-outline btn-sm" type="button" data-paste="inventory" onclick="openSheetPaste('inventory')">재고 표 붙여넣기</button>
-            <label style="display:inline-flex; align-items:center; gap:5px; font-size:12px; font-weight:700; color:#0369a1; background:#e0f2fe; border:1px solid #7dd3fc; padding:5px 10px; border-radius:7px; cursor:pointer;" title="체크된 상태로 재고 엑셀을 업로드하면 현재 화면에 불러온 최근 발주건은 이미 출고(납품) 완료된 것으로 간주하여 재고 대조·벤타 매입 안내에서 제외됩니다.">
-              <input type="checkbox" id="chkInventoryAlreadyDeducted" checked />
-              업로드 시 현재 발주 출고완료 처리
-            </label>
- <button class="btn-purple btn-sm" onclick="deductCurrentOrderFromInventory()" title="현재 자동 변환기에 매핑된 발주 출고수량을 가용재고에서 차감합니다.">이번 발주수량 재고 차감</button>
- <button class="btn-outline btn-sm" id="btnUndoInventoryDeduction" onclick="undoLastInventoryDeduction()" disabled title="현재 화면에서 방금 실행한 재고 차감을 되돌립니다.">방금 차감 취소</button>
-            <button class="btn-success btn-sm" onclick="exportMasterToExcel()">마스터·재고 통합 엑셀 다운로드</button>
+
+        <div class="inv-tools">
+          <div id="masterSummaryBanner"></div>
+          <button class="btn-outline btn-sm" onclick="toggleCollapsibleForm('manualMasterFormWrap', this, '＋ 품목 추가', '품목 추가 닫기')">＋ 품목 추가</button>
+          <button class="btn-outline btn-sm" onclick="document.getElementById('fileMasterTabInput').click()">품목 업로드</button>
+          <input type="file" id="fileMasterTabInput" accept=".xlsx,.xls" onchange="handleMasterExcelUpload(event)" />
+          <button class="btn-primary btn-sm" onclick="document.getElementById('fileInventoryTabInput').click()" title="창고 재고 엑셀(재고.xlsx)을 업로드하여 SKU ID가 있는 품목의 가용재고를 일괄 갱신하고 자동으로 재고관리 켜짐으로 전환합니다.">재고 업로드</button>
+          <input type="file" id="fileInventoryTabInput" accept=".xlsx,.xls,.csv" onchange="handleInventoryExcelUpload(event)" />
+          <button class="btn-outline btn-sm" type="button" data-paste="inventory" onclick="openSheetPaste('inventory')">재고 표 붙여넣기</button>
+          <button class="btn-outline btn-sm" popovertarget="invOptions">재고 관리 ▾</button>
+          <div popover id="invOptions">
+            <button class="inv-close" popovertarget="invOptions" popovertargetaction="hide" aria-label="닫기">×</button>
+            <strong>재고 계산</strong>
+            <label><input type="checkbox" id="chkClampNegativeStock" checked onchange="onInventoryOptionChange()"> 음수 재고는 0개로 계산</label>
+            <strong>현재 발주</strong>
+            <button class="btn-purple btn-sm" onclick="deductCurrentOrderFromInventory()" title="현재 자동 변환기에 매핑된 발주 출고수량을 가용재고에서 차감합니다.">발주 재고 차감</button>
+            <button class="btn-outline btn-sm" id="btnUndoInventoryDeduction" onclick="undoLastInventoryDeduction()" disabled title="현재 화면에서 방금 실행한 재고 차감을 되돌립니다.">방금 차감 취소</button>
+            <strong>데이터 초기화</strong>
             <button class="btn-outline btn-sm" style="color:var(--danger); border-color:#fca5a5;" onclick="clearAllInventoryData()" title="등록된 모든 창고 재고 수량 정보를 초기화(0개/비우기)합니다.">재고 초기화</button>
             <button class="btn-outline btn-sm" onclick="resetMasterToDefault()" title="등록된 납품 품목 마스터 목록을 비웁니다.">품목 비우기</button>
           </div>

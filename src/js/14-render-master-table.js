@@ -1,3 +1,8 @@
+function setInventoryView(button, view) {
+ document.getElementById('masterTable').dataset.view = view;
+ for (const el of button.parentElement.children) el.setAttribute('aria-pressed', el === button);
+ document.querySelector('#masterTab .table-wrap').scrollLeft = 0;
+}
 function renderMasterTable() {
  syncSearchClearButtonsVisibility();
  const q = (document.getElementById('masterSearchInput') ? document.getElementById('masterSearchInput').value : "").trim().toLowerCase();
@@ -96,12 +101,13 @@ function renderMasterTable() {
  });
  const bannerEl = document.getElementById('masterSummaryBanner');
  if (bannerEl) {
-  bannerEl.innerHTML = `SKU 등록 <b>${validSkuItemCount}종</b> (재고연동 <b>${linkedCount}종</b> · 세트구성 <b style="color:var(--purple);">${bundleCount}종</b> · 출고제한 <b style="color:var(--danger);">${blockedRuleCount}종</b> · 관리안함 <b style="color:var(--muted);">${ignoredCount}종</b>) · 출고대상 <b style="color:var(--accent);">${activeOrderCount}종</b> · 벤타매입 <b style="color:var(--warning);">${ventaNeedCount}종</b> · 재고부족 <b style="color:var(--danger);">${shortageCount}종</b>`;
+  bannerEl.innerHTML = `<span>전체 <b>${validSkuItemCount}</b></span><span>출고 대상 <b>${activeOrderCount}</b></span><span>벤타 매입 <b>${ventaNeedCount}</b></span><span>재고 부족 <b>${shortageCount}</b></span>`;
+  bannerEl.title = `재고 연동 ${linkedCount}종 · 세트 ${bundleCount}종 · 출고 제한 ${blockedRuleCount}종 · 관리 제외 ${ignoredCount}종`;
  }
  if (validSkuItemCount === 0) {
   tbody.innerHTML = `
   <tr>
-   <td colspan="17" style="text-align:center; padding:36px 20px; color:var(--muted);">
+   <td colspan="16" style="text-align:center; padding:36px 20px; color:var(--muted);">
    <div class="cp-empty"><div style="font-size:14px; font-weight:700; color:var(--text); margin-bottom:8px;">등록된 납품 품목이 없습니다.</div>
    <div style="font-size:12.5px; margin-bottom:14px;">SKU ID가 포함된 품목 리스트를 업로드해 주세요.</div>
    <div style="display:inline-flex; gap:8px; flex-wrap:wrap; justify-content:center;">
@@ -115,7 +121,7 @@ function renderMasterTable() {
  if (rowsToRender.length === 0) {
   tbody.innerHTML = `
   <tr>
-   <td colspan="17" style="text-align:center; padding:28px; color:var(--muted);">
+   <td colspan="16" style="text-align:center; padding:28px; color:var(--muted);">
    선택한 검색어 또는 필터 조건에 해당하는 품목이 없습니다.
    <div style="margin-top:8px;">
     <button type="button" class="btn-outline btn-sm" onclick="clearMasterSearchFilter()">검색어·필터 초기화</button>
@@ -139,34 +145,26 @@ function renderMasterTable() {
   const __endIdx = Math.min(__totalRows, __startIdx + __ps);
   const __pageRows = rowsToRender.slice(__startIdx, __endIdx);
   const __frag = document.createDocumentFragment();
-  __pageRows.forEach((row, __localIdx) => {
-  const rIdx = __startIdx + __localIdx;
+  __pageRows.forEach(row => {
+
   const { item, idx, isIgnored, isBundle, blockedStr, blockedList, prodRemark, compEval, isShortage, needsVentaAny } = row;
   const getTagClass = (slotNum) => slotNum === 1 ? 'primary' : (slotNum === 2 ? 'secondary' : 'tertiary');
-  const buildSlotBadge = (slotLabel, hasInv, resolvedCode, isShort, needsVenta, ventaNeedQty, finalShortQty, reqCeil, remain, avail, ventaAvail) => {
-  const prefix = isBundle ? `<b>[${slotLabel}]</b> ` : '';
-  const ventaHint = ventaAvail > 0 ? ` · 벤타 ${formatNum(ventaAvail)}개` : '';
-  if (hasInv) {
-   if (isShort) {
-   return `<span class="badge-stock-short" title="이번 발주 차감: ${formatNum(reqCeil)}개 / 잘넷: ${formatNum(avail)}개 / 벤타 재고: ${formatNum(ventaAvail)}개">${prefix}🚨 부족 ${formatNum(finalShortQty)}개 (잘넷 ${formatNum(avail)} + 벤타 ${formatNum(ventaAvail)})</span>`;
-   } else if (needsVenta) {
-   return `<span class="badge-stock-warn" title="잘넷 재고 부족분 ${formatNum(ventaNeedQty)}개를 벤타코리아 재고(${formatNum(ventaAvail)}개)에서 매입 필요">${prefix}🟡 벤타 매입 ${formatNum(ventaNeedQty)}개 필요 (잘넷 ${formatNum(avail)} / 벤타 ${formatNum(ventaAvail)})</span>`;
-   } else if (reqCeil > 0 && remain <= 5) {
-   return `<span class="badge-stock-warn" title="이번 발주 차감: ${formatNum(reqCeil)}개 / 잘넷 출고후 잔여: ${formatNum(remain)}개">${prefix}⚠️ 임박 (잘넷잔여 ${formatNum(remain)}개${ventaHint})</span>`;
-   } else if (reqCeil > 0) {
-   return `<span class="badge-stock-ok" title="이번 발주 차감: ${formatNum(reqCeil)}개 / 잘넷 출고후 잔여: ${formatNum(remain)}개">${prefix}✅ 자체출고 (잔여 ${formatNum(remain)}개${ventaHint})</span>`;
-   } else if (avail <= 0 && ventaAvail > 0) {
-   return `<span class="badge-stock-warn" title="잘넷 재고 0개, 벤타코리아 재고 ${formatNum(ventaAvail)}개 보유">${prefix}🟡 잘넷 0개 (벤타 ${formatNum(ventaAvail)}개)</span>`;
-   } else if (avail <= 0) {
-   return `<span class="badge-stock-short" style="background:#fee2e2; color:#b91c1c; border:1.5px solid #f87171;">${prefix}🚫 품절</span>`;
-   } else {
-   return `<span class="badge-stock-ok">${prefix}✅ 여유 (잘넷 ${formatNum(avail)}개${ventaHint})</span>`;
+  function stockBadge(c) {
+   let tone = 'muted', label = '미등록';
+   if (c.hasInv) {
+    tone = 'green';
+    if (c.isShortage) { tone='red'; label='부족 '+formatNum(c.finalShortQty)+'개'; }
+    else if (c.needsVentaPurchase) { tone='warn'; label='벤타 매입 '+formatNum(c.ventaNeededQty)+'개'; }
+    else if (c.reqCeil > 0) {
+     if (c.remain <= 5) tone='warn';
+     label=(c.remain <= 5 ? '임박' : '자체 출고')+' · 잔여 '+formatNum(c.remain)+'개';
+    } else if (c.avail <= 0) {
+     tone=c.ventaAvail>0?'warn':'red';
+     label=c.ventaAvail>0?'벤타 보유':'품절';
+    } else label='여유';
    }
-  } else if (resolvedCode) {
-   return `<span class="badge-stock-warn">${prefix}⚠️ 재고 미등록</span>`;
+   return `<span class="inv-state" style="--tone:var(--cp-${tone})" title="이번 발주 차감 ${formatNum(c.reqCeil)}개">${label}</span>`;
   }
-  return `<span class="badge-stock-unlinked">${prefix}❓ 재고 미등록</span>`;
-  };
   const bSlots = (Array.isArray(item.blockedCenterSlots) && item.blockedCenterSlots.length > 0)
   ? item.blockedCenterSlots
   : (blockedList.length > 0 ? [...blockedList] : ['']);
@@ -214,7 +212,7 @@ function renderMasterTable() {
     ${isBundle ? `<span class="bundle-tag ${tagCls}">1</span>` : ''}
     <input type="text" class="inline-input-code" list="inventoryCodeDatalist" placeholder="${isIgnored ? '코드입력시 켜짐' : '품목코드 입력'}" value="${escapeHtml(c.itemCode)}"
     onchange="updateMasterField(${idx}, 'itemCode', this.value.trim())" />
-    <button type="button" class="btn-bundle-add" onclick="addBundleComponent(${idx})" title="클릭할 때마다 2번째, 3번째, 4번째... 세트 구성 품목코드를 계속 추가합니다">+세트추가</button>
+    <button type="button" class="btn-bundle-add" onclick="addBundleComponent(${idx})" title="클릭할 때마다 2번째, 3번째, 4번째... 세트 구성 품목코드를 계속 추가합니다" aria-label="세트 추가">＋</button>
    </div>
    `;
   } else {
@@ -286,7 +284,7 @@ function renderMasterTable() {
    <button type="button" class="btn-lock-toggle ${isLocked ? 'locked' : ''}"
    onclick="toggleStockLock(${idx}, ${c.slotNum})"
    title="${isLocked ? '🔒 재고 고정(잠김): 엑셀 업로드 시 기초재고가 덮어써지지 않고 유지됩니다. (클릭 시 연동)' : '🔓 엑셀 연동 중: 재고 엑셀 업로드 시 수량이 자동 갱신됩니다. (클릭 시 고정)'}">
-   ${isLocked ? '🔒고정' : '🔓연동'}
+   ${isLocked ? '고정' : '연동'}
    </button>
   `;
   const inp = c.slotIgnored
@@ -295,30 +293,15 @@ function renderMasterTable() {
    : `<input type="number" class="inline-input" style="width:65px; font-weight:700; color:${colorStyle};" value="${c.hasInv ? c.avail : ''}" placeholder="미등록"
     title="품목코드${c.slotNum} 잘넷 가용재고 직접 수정"
     onchange="updateMasterStock(${idx}, this.value, ${c.slotNum})" />`;
-  const ventaSubHtml = (!c.slotIgnored && c.hasInv)
-   ? `<div style="font-size:10.5px; color:${c.ventaAvail > 0 ? '#0369a1' : 'var(--muted)'}; font-weight:700; margin-top:2px;">벤타 재고: ${formatNum(c.ventaAvail)}개</div>`
-   : '';
-  return `<div style="display:flex; flex-direction:column; align-items:flex-end;"><div class="bundle-row">${isBundle ? `<span class="bundle-tag ${tagCls}">${c.slotNum}</span>` : ''}${inp}${lockBtnHtml}</div>${ventaSubHtml}</div>`;
+  return `<div class="bundle-row">${isBundle ? `<span class="bundle-tag ${tagCls}">${c.slotNum}</span>` : ''}${inp}${lockBtnHtml}</div>`;
   }).join('');
+  const ventaRows = compEval.map(c => `<div class="bundle-row inv-venta">${c.hasInv ? formatNum(c.ventaAvail) : '—'}</div>`).join('');
   const availCellHtml = `<div class="bundle-stack" style="align-items:flex-end;">${availRowsHtml}</div>`;
   const badgesHtml = compEval.map(c => {
-  const prefix = isBundle ? `<b>[코드${c.slotNum}]</b> ` : '';
-  if (c.slotIgnored) {
-   return `
-   <div class="bundle-row">
-    <span class="badge-stock-ignored" title="가용재고를 입력하면 자동으로 재고관리가 켜집니다">${prefix}🚫 재고관리 안함</span>
-    <button type="button" class="btn-stock-toggle on-btn" onclick="toggleStockManage(${idx}, ${c.slotNum})" title="클릭하면 코드${c.slotNum}의 재고관리를 다시 켭니다">관리켜기</button>
-   </div>
-   `;
-  } else {
-   const bHtml = buildSlotBadge(`코드${c.slotNum}`, c.hasInv, c.itemCode, c.isShortage, c.needsVentaPurchase, c.ventaNeededQty, c.finalShortQty, c.reqCeil, c.remain, c.avail, c.ventaAvail);
-   return `
-   <div class="bundle-row">
-    ${bHtml}
-    <button type="button" class="btn-stock-toggle off-btn" onclick="toggleStockManage(${idx}, ${c.slotNum})" title="클릭하면 코드${c.slotNum}을(를) 재고관리 대상에서 제외합니다">🚫 관리안함</button>
-   </div>
-   `;
-  }
+  return `<div class="bundle-row">
+   ${c.slotIgnored ? '<span class="inv-state">관리 제외</span>' : stockBadge(c)}
+   <button type="button" class="btn-stock-toggle" onclick="toggleStockManage(${idx}, ${c.slotNum})" title="품목 ${c.slotNum} 재고 관리 전환">${c.slotIgnored ? '관리 켜기' : '관리 제외'}</button>
+  </div>`;
   }).join('');
   const judgeCellHtml = `<div class="bundle-stack">${badgesHtml}</div>`;
   const marginInfo = calcUnitMarginInfo(item.cost, item.price);
@@ -331,42 +314,41 @@ function renderMasterTable() {
   if (rowClasses.length > 0) tr.className = rowClasses.join(' ');
   tr.setAttribute('data-sku-id', String(item.skuId || '').trim());
   tr.innerHTML = `
-  <td>${rIdx + 1}</td>
-  <td>
-   <b>${escapeHtml(item.skuId)}</b>
-   ${isBundle ? `<div style="margin-top:2px;"><span class="bundle-tag secondary">${compEval.length}종 세트</span></div>` : ''}
-  </td>
   <td class="sticky-prod-col">
-   <input type="text" class="inline-input-text" value="${escapeHtml(item.name)}"
+   <input type="text" class="inline-input-text" value="${escapeHtml(item.name)}" title="${escapeHtml(item.name)}"
    onchange="updateMasterField(${idx}, 'name', this.value)" />
+   <div class="inv-sku">SKU ${escapeHtml(item.skuId)}${isBundle ? ' · '+compEval.length+'종 세트' : ''}</div>
   </td>
-  <td class="num">${marginCellHtml}</td>
-  <td style="font-size:12px; color:var(--muted);">${escapeHtml(item.barcode || '-')}</td>
-  <td class="col-stock-detail">${codeCellHtml}</td>
-  <td class="col-stock-detail">${nameCellHtml}</td>
-  <td class="col-stock-detail">${ratioCellHtml}</td>
-  <td class="num col-stock-detail">${availCellHtml}</td>
-  <td>${judgeCellHtml}</td>
-  <td class="num">
-   <input type="number" class="inline-input" style="width:65px;" min="1" value="${item.boxQty || 1}"
-   onchange="updateMasterField(${idx}, 'boxQty', Number(this.value))" />
-  </td>
-  <td class="num">
+  <td class="inv-code">${codeCellHtml}</td>
+  <td class="inv-stock num">${availCellHtml}</td>
+  <td class="inv-stock num"><div class="bundle-stack">${ventaRows}</div></td>
+  <td class="inv-stock">${judgeCellHtml}</td>
+  <td class="num inv-price">${marginCellHtml}</td>
+
+  <td class="num inv-price">
    <input type="number" class="inline-input" min="0" value="${item.cost || 0}"
    onchange="updateMasterField(${idx}, 'cost', Number(this.value))" />
   </td>
-  <td class="num">
+  <td class="num inv-price">
    <input type="number" class="inline-input" min="0" value="${item.price || 0}"
    onchange="updateMasterField(${idx}, 'price', Number(this.value))" />
   </td>
-  <td class="num">
+  <td class="num inv-price">
    <input type="number" class="inline-input" min="0" value="${item.salePrice || 0}"
    oninput="syncMasterSalePriceSilently(${idx}, this.value)"
    onchange="updateMasterField(${idx}, 'salePrice', Number(this.value))" />
   </td>
-  <td>${remarkCellHtml}</td>
-  <td>${blockedCellHtml}</td>
-  <td>
+
+  <td class="inv-config">${escapeHtml(item.barcode || '-')}</td>
+  <td class="inv-config">${nameCellHtml}</td>
+  <td class="inv-config">${ratioCellHtml}</td>
+  <td class="num inv-config">
+   <input type="number" class="inline-input" style="width:65px;" min="1" value="${item.boxQty || 1}"
+   onchange="updateMasterField(${idx}, 'boxQty', Number(this.value))" />
+  </td>
+  <td class="inv-config">${remarkCellHtml}</td>
+  <td class="inv-config">${blockedCellHtml}</td>
+  <td class="inv-config">
    <button class="btn-danger" onclick="deleteMasterItem(${idx})">삭제</button>
   </td>
   `;

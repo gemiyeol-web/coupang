@@ -65,19 +65,6 @@ function showConfirmModal(title, message, onConfirm) {
  safeSetStorage('jalnet_coupang_ref_date_v51', referenceLastModifiedDate);
  syncHeaderRefDateUI();
  }
- function toggleMasterStockCols() {
- masterStockColsCollapsed = !masterStockColsCollapsed;
- const tbl = document.getElementById('masterTable');
- const btn = document.getElementById('btnToggleStockCols');
- const inlineBtn = document.getElementById('btnInlineExpandStockCols');
- if (tbl) { tbl.classList.toggle('hide-stock-detail-cols', masterStockColsCollapsed); }
- if (btn) {
-  btn.textContent = masterStockColsCollapsed
-  ? '▶ 재고열 펼치기 (품목코드·품명·환산·가용재고)'
-  : '◀ 재고열 접기 (품목코드·품명·환산·가용재고)';
- }
- if (inlineBtn) { inlineBtn.style.display = masterStockColsCollapsed ? 'inline-block' : 'none'; }
- }
  function filterTableByHay(inpId, btnId, rowSel) {
  const inp = document.getElementById(inpId), clearBtn = document.getElementById(btnId);
  const q = (inp ? inp.value : '').trim().toLowerCase();

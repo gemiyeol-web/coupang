@@ -33,7 +33,7 @@
  let productRemarks = {};
  let centerActualBoxOverrides = {};
  let poHistoryByDate = {};
- let masterStockColsCollapsed = false;
+
  let referenceLastModifiedDate = '';
  let dateLedgerRecords = [];
  let currentRunDateRecords = [];
