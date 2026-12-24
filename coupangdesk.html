@@ -114,9 +114,64 @@ html.cp-mini #cp-rail .cp-themes{margin-top:4px!important}
 html.cp-mini #cp-rail .cp-admin{padding-top:4px!important}
 html.cp-mini #cp-rail .cp-bottom{padding-top:2px!important}
 }
-html.cp-ready #masterTable th .btn-col-collapse{font:650 11px/1.3 Pretendard,sans-serif!important;min-height:24px!important;padding:3px 7px!important;margin:0 0 0 4px!important;vertical-align:middle!important;white-space:nowrap!important}
-html.cp-ready #masterTable th.col-stock-detail:has(.btn-col-collapse){min-width:144px!important}
-html.cp-ready #masterTable th:has(#btnInlineExpandStockCols:not([style*="none"])){min-width:160px!important}
+/* 품목 및 창고 재고 */
+#masterTab .inv-tools,#masterSummaryBanner,#masterTab .inv-views,#masterTab .inv-settled,#invOptions label{display:flex;align-items:center;gap:8px!important;flex-wrap:wrap}
+#masterTab .inv-tools{padding:10px 10px 12px!important}
+#masterTab .inv-filter{padding-top:0!important}
+#masterSummaryBanner{margin-right:auto!important;gap:14px!important;color:var(--cp-muted);font-size:12px!important}
+#masterSummaryBanner b{font-size:15px!important;margin-left:3px!important;color:var(--zs-ink)}
+#masterSummaryBanner span:nth-child(3) b{color:var(--cp-warn)}
+#masterSummaryBanner span:last-child b{color:var(--cp-red)}
+#masterTab .inv-views{border-radius:20px!important;background:var(--cp-faint);gap:2px!important;padding:3px!important;border:1px solid var(--cp-edge)}
+#masterTab .inv-views button{height:31px!important;min-height:31px!important;padding:0 13px!important;background:transparent!important;box-shadow:none!important;border:0!important;color:var(--cp-muted)!important;font-size:12px!important;border-radius:20px!important}
+#masterTab .inv-views button:hover{background:var(--cp-faint)!important}
+#masterTab .inv-views button[aria-pressed=true]{background:var(--cp-glass)!important;box-shadow:var(--cp-shadow)!important;color:var(--cp-blue)!important}
+#masterTab .search-box-wrap{flex:1 1 240px;min-width:min(230px,100%);max-width:420px}
+#masterTab #masterSearchInput{width:100%!important;min-width:0!important}
+#masterTab .inv-settled{margin-left:auto!important;font-size:12px!important;color:var(--cp-muted);cursor:pointer}
+#invOptions{margin:auto;width:min(310px,90vw);border-radius:22px!important;background:var(--zs-head);color:var(--zs-ink);backdrop-filter:blur(32px);border:1px solid var(--cp-edge);padding:18px!important;box-shadow:0 16px 55px #10294c40}
+#invOptions:popover-open{display:grid;gap:9px!important;grid-template-columns:1fr 1fr}
+#invOptions::backdrop{background:#071c3933}
+#invOptions :is(strong,label){grid-column:1/-1;font-size:12px!important}
+#invOptions strong:not(:first-child){margin-top:8px}
+#invOptions button{padding:5px!important;white-space:normal!important}
+#invOptions button:nth-last-child(-n+2){color:var(--cp-red)!important}
+#masterTable[data-view="0"] :is(.inv-price,.inv-config),
+#masterTable[data-view="1"] :is(.inv-stock,.inv-config,.inv-code),
+#masterTable[data-view="2"] :is(.inv-stock,.inv-price){display:none!important}
+#masterTable .inv-sku{font-size:11px!important;color:var(--cp-muted);padding-left:7px!important;margin-top:2px}
+#masterTable .sticky-prod-col{min-width:240px;width:32%}
+#masterTable .sticky-prod-col .inline-input-text{width:100%!important;min-width:0!important;text-overflow:ellipsis;font-weight:650!important}
+#masterTable .sticky-prod-col input:not(:hover,:focus){background:transparent!important;border-color:transparent!important;box-shadow:none!important}
+#masterTable .inv-venta{justify-content:flex-end;padding-right:4px!important;font-size:14px!important;font-weight:700;color:var(--cp-blue)}
+#masterTable .inv-stock .bundle-row{height:32px!important;white-space:nowrap;flex-wrap:nowrap!important}
+#masterTable .inv-stock input{width:78px!important;color:var(--zs-ink)!important;text-align:right;appearance:textfield}
+#masterTable .inv-stock input::-webkit-inner-spin-button{appearance:none}
+#masterTable .inv-state{color:var(--tone,var(--cp-muted))!important;background:color-mix(in srgb,var(--tone,var(--cp-muted)) 9%,transparent);font-weight:650;font-size:12px!important;border-radius:16px!important;padding:5px 10px!important}
+#masterTable .btn-stock-toggle{margin-left:auto!important}
+#masterTable .inv-code .bundle-row{height:32px}
+#masterTable .inv-code .btn-bundle-add{width:26px!important;min-width:26px!important;padding:0!important}
+#masterTable .inv-code input{width:118px!important}
+#masterTable :is(.inv-price,.inv-stock,.inv-config,.inv-code){font-variant-numeric:tabular-nums}
+@media(max-width:820px){#masterTable .sticky-prod-col{position:static!important;min-width:207px}#masterTable th.sticky-prod-col{position:sticky!important;left:auto!important}}
+
+#masterTable .inv-stock .bundle-row:not(.inv-venta){gap:8px!important}
+#masterTable :is(.btn-lock-toggle,.btn-stock-toggle,.btn-bundle-add,.btn-bundle-remove){background:var(--cp-glass)!important;border:1px solid var(--cp-edge)!important;box-shadow:var(--cp-shadow)!important;color:var(--cp-muted)!important;font:600 11px Pretendard,sans-serif!important;height:26px!important;min-height:26px!important;border-radius:15px!important;padding:0 10px!important}
+#masterTable .btn-lock-toggle.locked,#masterTable .btn-bundle-add{color:var(--cp-blue)!important}
+#masterTable :is(.btn-bundle-remove,.btn-stock-toggle:hover){color:var(--cp-red)!important}
+#masterTable .inv-code .btn-bundle-remove{width:26px!important;padding:0!important}
+#masterTable .inv-venta{min-width:60px}
+#masterTable .inv-stock .inv-state{white-space:nowrap!important}
+#masterTab .inv-tools>button{white-space:nowrap}
+@media(max-width:1200px){#masterSummaryBanner{flex-basis:100%}#masterTab .inv-filter .inv-settled{margin-left:0!important}}
+
+#masterTab #invOptions{position:fixed!important;inset:0!important;margin:auto!important;height:fit-content!important;max-height:85vh!important;overflow:auto!important;box-sizing:border-box!important;background:var(--zs-head)!important;color:var(--zs-ink)!important}
+#masterTab .inv-views{background:var(--cp-faint)!important;border:1px solid var(--cp-edge)!important}
+#masterTab .inv-views button[aria-pressed=true]{border:1px solid var(--cp-edge)!important}
+#masterTab #invOptions button{min-width:0!important;font-size:12px!important}
+#masterTab #invOptions .inv-close{position:absolute!important;right:10px;top:10px;width:26px!important;height:26px!important;min-height:26px!important}
+#masterTable .inv-code .btn-bundle-add{padding:0!important}
+#masterTab #invOptions .inv-close{display:grid!important;place-items:center!important;color:var(--zs-ink)!important;background:var(--cp-glass)!important;border-radius:50%!important;border:1px solid var(--cp-edge)!important;padding:0!important}
 html.cp-ready .btn-group label:has(#chkInventoryAlreadyDeducted){background:var(--cp-glass)!important;border:1px solid var(--cp-edge)!important;box-shadow:var(--cp-shadow)!important;color:var(--cp-blue)!important;min-height:32px!important;box-sizing:border-box!important;gap:6px!important}
 html.cp-ready #masterSummaryBanner,html.cp-ready #masterSummaryBanner b{color:var(--cp-muted)!important;line-height:1.7!important}
 html.cp-ready #masterTable td:has(>.cp-empty){padding:0!important;text-align:left!important}
@@ -384,7 +439,7 @@ setTimeout(reveal, 700);
   tr.row-stock-ignored td.sticky-prod-col {background:#f8fafc !important;}
   tr.row-blocked-violation td.sticky-prod-col {background:#fef2f2 !important;}
   tr.row-highlight-target td.sticky-prod-col {background:#eff6ff !important;}
-  #masterTable.hide-stock-detail-cols th.col-stock-detail, #masterTable.hide-stock-detail-cols td.col-stock-detail {display:none !important;}
+
   .btn-col-collapse {background:#e0f2fe;color:#0369a1;border:1px solid #7dd3fc;padding:2px 7px;border-radius:5px;font-size:11px;font-weight:800;cursor:pointer;margin-left:4px;transition:all 0.15s ease;}
   .btn-col-collapse:hover {background:#bae6fd;}
   .header-search-wrap {position:relative;display:inline-flex;align-items:center;}
@@ -1245,27 +1300,24 @@ html.cp-ready #cp-rail :is(nav,.cp-admin)>button:focus-visible{outline:2px solid
     </div>
     <div id="masterTab" class="tab-content">
       <div class="table-card">
-        <div class="table-header">
-          <div>
-            <span>납품 품목과 창고 재고</span>
-            <div style="font-size:12px; color:var(--muted); margin-top:3px;">
-              마진에 마우스를 올리면 VAT를 제외한 공급가 기준 계산식이 표시됩니다.
-            </div>
-          </div>
-          <div class="btn-group">
-            <button class="btn-outline btn-sm" onclick="toggleCollapsibleForm('manualMasterFormWrap', this, '개별 품목 추가', '품목 추가 닫기')">개별 품목 추가</button>
-            <button class="btn-primary btn-sm" onclick="document.getElementById('fileMasterTabInput').click()">납품품목 엑셀 업로드</button>
-            <input type="file" id="fileMasterTabInput" accept=".xlsx,.xls" onchange="handleMasterExcelUpload(event)" />
-            <button class="btn-primary btn-sm" style="background:#0284c7;" onclick="document.getElementById('fileInventoryTabInput').click()" title="창고 재고 엑셀(재고.xlsx)을 업로드하여 SKU ID가 있는 품목의 가용재고를 일괄 갱신하고 자동으로 재고관리 켜짐으로 전환합니다.">재고 업로드</button>
-            <input type="file" id="fileInventoryTabInput" accept=".xlsx,.xls,.csv" onchange="handleInventoryExcelUpload(event)" />
-<button class="btn-outline btn-sm" type="button" data-paste="inventory" onclick="openSheetPaste('inventory')">재고 표 붙여넣기</button>
-            <label style="display:inline-flex; align-items:center; gap:5px; font-size:12px; font-weight:700; color:#0369a1; background:#e0f2fe; border:1px solid #7dd3fc; padding:5px 10px; border-radius:7px; cursor:pointer;" title="체크된 상태로 재고 엑셀을 업로드하면 현재 화면에 불러온 최근 발주건은 이미 출고(납품) 완료된 것으로 간주하여 재고 대조·벤타 매입 안내에서 제외됩니다.">
-              <input type="checkbox" id="chkInventoryAlreadyDeducted" checked />
-              업로드 시 현재 발주 출고완료 처리
-            </label>
- <button class="btn-purple btn-sm" onclick="deductCurrentOrderFromInventory()" title="현재 자동 변환기에 매핑된 발주 출고수량을 가용재고에서 차감합니다.">이번 발주수량 재고 차감</button>
- <button class="btn-outline btn-sm" id="btnUndoInventoryDeduction" onclick="undoLastInventoryDeduction()" disabled title="현재 화면에서 방금 실행한 재고 차감을 되돌립니다.">방금 차감 취소</button>
-            <button class="btn-success btn-sm" onclick="exportMasterToExcel()">마스터·재고 통합 엑셀 다운로드</button>
+
+        <div class="inv-tools">
+          <div id="masterSummaryBanner"></div>
+          <button class="btn-outline btn-sm" onclick="toggleCollapsibleForm('manualMasterFormWrap', this, '＋ 품목 추가', '품목 추가 닫기')">＋ 품목 추가</button>
+          <button class="btn-outline btn-sm" onclick="document.getElementById('fileMasterTabInput').click()">품목 업로드</button>
+          <input type="file" id="fileMasterTabInput" accept=".xlsx,.xls" onchange="handleMasterExcelUpload(event)" />
+          <button class="btn-primary btn-sm" onclick="document.getElementById('fileInventoryTabInput').click()" title="창고 재고 엑셀(재고.xlsx)을 업로드하여 SKU ID가 있는 품목의 가용재고를 일괄 갱신하고 자동으로 재고관리 켜짐으로 전환합니다.">재고 업로드</button>
+          <input type="file" id="fileInventoryTabInput" accept=".xlsx,.xls,.csv" onchange="handleInventoryExcelUpload(event)" />
+          <button class="btn-outline btn-sm" type="button" data-paste="inventory" onclick="openSheetPaste('inventory')">재고 표 붙여넣기</button>
+          <button class="btn-outline btn-sm" popovertarget="invOptions">재고 관리 ▾</button>
+          <div popover id="invOptions">
+            <button class="inv-close" popovertarget="invOptions" popovertargetaction="hide" aria-label="닫기">×</button>
+            <strong>재고 계산</strong>
+            <label><input type="checkbox" id="chkClampNegativeStock" checked onchange="onInventoryOptionChange()"> 음수 재고는 0개로 계산</label>
+            <strong>현재 발주</strong>
+            <button class="btn-purple btn-sm" onclick="deductCurrentOrderFromInventory()" title="현재 자동 변환기에 매핑된 발주 출고수량을 가용재고에서 차감합니다.">발주 재고 차감</button>
+            <button class="btn-outline btn-sm" id="btnUndoInventoryDeduction" onclick="undoLastInventoryDeduction()" disabled title="현재 화면에서 방금 실행한 재고 차감을 되돌립니다.">방금 차감 취소</button>
+            <strong>데이터 초기화</strong>
             <button class="btn-outline btn-sm" style="color:var(--danger); border-color:#fca5a5;" onclick="clearAllInventoryData()" title="등록된 모든 창고 재고 수량 정보를 초기화(0개/비우기)합니다.">재고 초기화</button>
             <button class="btn-outline btn-sm" onclick="resetMasterToDefault()" title="등록된 납품 품목 마스터 목록을 비웁니다.">품목 비우기</button>
           </div>
@@ -1363,55 +1415,56 @@ html.cp-ready #cp-rail :is(nav,.cp-admin)>button:focus-visible{outline:2px solid
           </div>
           <div id="newBundleSlotsContainer" style="grid-column: 1 / -1; display:none; flex-direction:column; gap:8px; padding-top:8px; border-top:1px dashed #cbd5e1;"></div>
         </div>
-        <div class="filter-bar">
-          <div class="filter-group">
+        <div class="inv-tools inv-filter">
+          <div class="inv-views" role="group" aria-label="표 보기">
+            <button type="button" aria-pressed="true" onclick="setInventoryView(this, 0)">재고 현황</button>
+            <button type="button" aria-pressed="false" onclick="setInventoryView(this, 1)">가격 · 마진</button>
+            <button type="button" aria-pressed="false" onclick="setInventoryView(this, 2)">품목 설정</button>
+            <button type="button" aria-pressed="false" onclick="setInventoryView(this, 3)">전체 열</button>
+          </div>
             <div class="search-box-wrap">
-              <input type="text" id="masterSearchInput" class="search-box" placeholder="상품명, SKU ID, 바코드, 품목코드 검색" oninput="onMasterSearchInput()" />
+              <input type="text" id="masterSearchInput" class="search-box" aria-label="품목 검색" placeholder="상품명, SKU, 바코드, 품목코드 검색" oninput="onMasterSearchInput()" />
               <button type="button" id="btnInlineClearSearch" class="search-clear-x" onclick="clearMasterSearchTextOnly()" title="검색어 한 번에 지우기">✕</button>
             </div>
             <button type="button" id="btnClearMasterSearch" class="btn-outline btn-sm" style="display:none; padding:5px 10px;" onclick="clearMasterSearchFilter()">검색어·필터 초기화</button>
-            <label><b>상태 필터:</b>
+            <label aria-label="상태 필터">
               <select id="masterFilterMode" onchange="renderMasterTable()">
-                <option value="ALL" selected>전체 품목 보기</option>
-                <option value="SHORTAGE">🚨 이번 발주 재고 부족 품목만</option>
-                <option value="VENTA_PURCHASE">🟡 벤타 매입 필요 품목만</option>
-                <option value="ACTIVE">📦 이번 발주 출고 대상 품목만</option>
-                <option value="BUNDLE">🔗 세트 구성(2개↑ 품목코드) 품목만</option>
-                <option value="BLOCKED_RULE">🚫 출고불가 센터 지정 품목만</option>
-                <option value="MANAGED">✅ 재고관리 사용 품목만</option>
-                <option value="IGNORED">🚫 재고관리 안함(제외) 품목만</option>
-                <option value="UNLINKED">❓ 재고 미등록 품목만</option>
-                <option value="ZERO_STOCK">🚫 가용재고 0 (품절) 품목만</option>
+                <option value="ALL" selected>전체 상태</option>
+                <option value="SHORTAGE">재고 부족</option>
+                <option value="VENTA_PURCHASE">벤타 매입 필요</option>
+                <option value="ACTIVE">이번 발주 출고 대상</option>
+                <option value="BUNDLE">세트 구성</option>
+                <option value="BLOCKED_RULE">출고 제한</option>
+                <option value="MANAGED">재고 관리 중</option>
+                <option value="IGNORED">관리 제외</option>
+                <option value="UNLINKED">재고 미등록</option>
+                <option value="ZERO_STOCK">품절</option>
               </select>
             </label>
-            <label title="장부상 재고가 마이너스(-2 등)일 때 가용재고를 0개로 보수적 계산하여 착오를 방지합니다.">
-              <input type="checkbox" id="chkClampNegativeStock" checked onchange="onInventoryOptionChange()" />
-              음수(-) 재고는 가용재고 0개로 계산
-            </label>
-          </div>
-          <div id="masterSummaryBanner" style="font-size:12.5px; font-weight:700; color:var(--primary);"></div>
+          <label class="inv-settled" title="체크하면 재고 업로드 시 현재 발주를 재고 대조와 벤타 매입 안내에서 제외합니다.">
+            <input type="checkbox" id="chkInventoryAlreadyDeducted" checked> 업로드 시 현재 발주 출고 완료
+          </label>
         </div>
         <div class="table-wrap" style="max-height: 600px;">
-          <table id="masterTable">
+          <table id="masterTable" data-view="0">
             <thead>
               <tr>
-                <th>No.</th>
-                <th>SKU ID</th>
-                <th class="sticky-prod-col">쿠팡 상품명</th>
-                <th class="num" title="납품가(VAT포함)를 VAT별도 공급가로 환산(÷1.1)한 뒤 입고가(VAT별도)를 차감한 개당 순마진액 및 마진율입니다.">개당 마진 · 마진율 (VAT별도)</th>
-                <th>바코드 <button type="button" id="btnInlineExpandStockCols" class="btn-col-collapse" style="display:none;" onclick="toggleMasterStockCols()" title="접혀 있는 품목코드·품명·재고환산·현재 가용재고 열을 펼칩니다">▶ 재고열 펼치기</button></th>
-                <th class="col-stock-detail">품목코드 · 세트 <button type="button" class="btn-col-collapse" onclick="toggleMasterStockCols()" title="품목코드·품명·재고환산·현재 가용재고 열 접기">◀ 접기</button></th>
-                <th class="col-stock-detail">품명</th>
-                <th class="col-stock-detail">재고환산 (×세트 ÷포장)</th>
-                <th class="num col-stock-detail">가용재고 (고정/연동)</th>
-                <th>재고 과부족 판정</th>
-                <th class="num">박스 입수량</th>
-                <th class="num">입고가(VAT별도)</th>
-                <th class="num">납품가(VAT포함)</th>
-                <th class="num">쿠팡 판매가(VAT포함)</th>
-                <th>비고</th>
-                <th>🚫 출고불가 센터 (+센터추가)</th>
-                <th>관리</th>
+                <th class="sticky-prod-col">쿠팡 상품명 · SKU</th>
+                <th class="inv-code">품목코드 · 세트</th>
+                <th class="inv-stock num">잘넷 재고</th>
+                <th class="inv-stock num">벤타 재고</th>
+                <th class="inv-stock">재고 상태</th>
+                <th class="inv-price num" title="납품가에서 VAT를 제외한 공급가 기준">개당 마진 · 마진율</th>
+                <th class="inv-price num">입고가(VAT별도)</th>
+                <th class="inv-price num">납품가(VAT포함)</th>
+                <th class="inv-price num">판매가(VAT포함)</th>
+                <th class="inv-config">바코드</th>
+                <th class="inv-config">품명</th>
+                <th class="inv-config">재고환산 (×세트 ÷포장)</th>
+                <th class="inv-config num">박스 입수량</th>
+                <th class="inv-config">비고</th>
+                <th class="inv-config">출고 제한 센터</th>
+                <th class="inv-config">관리</th>
               </tr>
             </thead>
             <tbody></tbody>
@@ -1587,7 +1640,7 @@ html.cp-ready #cp-rail :is(nav,.cp-admin)>button:focus-visible{outline:2px solid
  let productRemarks = {};
  let centerActualBoxOverrides = {};
  let poHistoryByDate = {};
- let masterStockColsCollapsed = false;
+
  let referenceLastModifiedDate = '';
  let dateLedgerRecords = [];
  let currentRunDateRecords = [];
@@ -1877,19 +1930,6 @@ html.cp-ready #cp-rail :is(nav,.cp-admin)>button:focus-visible{outline:2px solid
  referenceLastModifiedDate = formatLocalTodayYmd();
  safeSetStorage('jalnet_coupang_ref_date_v51', referenceLastModifiedDate);
  syncHeaderRefDateUI();
- }
- function toggleMasterStockCols() {
- masterStockColsCollapsed = !masterStockColsCollapsed;
- const tbl = document.getElementById('masterTable');
- const btn = document.getElementById('btnToggleStockCols');
- const inlineBtn = document.getElementById('btnInlineExpandStockCols');
- if (tbl) { tbl.classList.toggle('hide-stock-detail-cols', masterStockColsCollapsed); }
- if (btn) {
-  btn.textContent = masterStockColsCollapsed
-  ? '▶ 재고열 펼치기 (품목코드·품명·환산·가용재고)'
-  : '◀ 재고열 접기 (품목코드·품명·환산·가용재고)';
- }
- if (inlineBtn) { inlineBtn.style.display = masterStockColsCollapsed ? 'inline-block' : 'none'; }
  }
  function filterTableByHay(inpId, btnId, rowSel) {
  const inp = document.getElementById(inpId), clearBtn = document.getElementById(btnId);
@@ -4328,7 +4368,12 @@ if(preview){
   showToast(`✅ [${item.name}] (코드${slot}) 현재 가용재고가 ${formatNum(val)}개로 수정되었습니다.`);
  }
  }
- function renderMasterTable() {
+ function setInventoryView(button, view) {
+ document.getElementById('masterTable').dataset.view = view;
+ for (const el of button.parentElement.children) el.setAttribute('aria-pressed', el === button);
+ document.querySelector('#masterTab .table-wrap').scrollLeft = 0;
+}
+function renderMasterTable() {
  syncSearchClearButtonsVisibility();
  const q = (document.getElementById('masterSearchInput') ? document.getElementById('masterSearchInput').value : "").trim().toLowerCase();
  const filterMode = document.getElementById('masterFilterMode') ? document.getElementById('masterFilterMode').value : 'ALL';
@@ -4426,12 +4471,13 @@ if(preview){
  });
  const bannerEl = document.getElementById('masterSummaryBanner');
  if (bannerEl) {
-  bannerEl.innerHTML = `SKU 등록 <b>${validSkuItemCount}종</b> (재고연동 <b>${linkedCount}종</b> · 세트구성 <b style="color:var(--purple);">${bundleCount}종</b> · 출고제한 <b style="color:var(--danger);">${blockedRuleCount}종</b> · 관리안함 <b style="color:var(--muted);">${ignoredCount}종</b>) · 출고대상 <b style="color:var(--accent);">${activeOrderCount}종</b> · 벤타매입 <b style="color:var(--warning);">${ventaNeedCount}종</b> · 재고부족 <b style="color:var(--danger);">${shortageCount}종</b>`;
+  bannerEl.innerHTML = `<span>전체 <b>${validSkuItemCount}</b></span><span>출고 대상 <b>${activeOrderCount}</b></span><span>벤타 매입 <b>${ventaNeedCount}</b></span><span>재고 부족 <b>${shortageCount}</b></span>`;
+  bannerEl.title = `재고 연동 ${linkedCount}종 · 세트 ${bundleCount}종 · 출고 제한 ${blockedRuleCount}종 · 관리 제외 ${ignoredCount}종`;
  }
  if (validSkuItemCount === 0) {
   tbody.innerHTML = `
   <tr>
-   <td colspan="17" style="text-align:center; padding:36px 20px; color:var(--muted);">
+   <td colspan="16" style="text-align:center; padding:36px 20px; color:var(--muted);">
    <div class="cp-empty"><div style="font-size:14px; font-weight:700; color:var(--text); margin-bottom:8px;">등록된 납품 품목이 없습니다.</div>
    <div style="font-size:12.5px; margin-bottom:14px;">SKU ID가 포함된 품목 리스트를 업로드해 주세요.</div>
    <div style="display:inline-flex; gap:8px; flex-wrap:wrap; justify-content:center;">
@@ -4445,7 +4491,7 @@ if(preview){
  if (rowsToRender.length === 0) {
   tbody.innerHTML = `
   <tr>
-   <td colspan="17" style="text-align:center; padding:28px; color:var(--muted);">
+   <td colspan="16" style="text-align:center; padding:28px; color:var(--muted);">
    선택한 검색어 또는 필터 조건에 해당하는 품목이 없습니다.
    <div style="margin-top:8px;">
     <button type="button" class="btn-outline btn-sm" onclick="clearMasterSearchFilter()">검색어·필터 초기화</button>
@@ -4469,34 +4515,26 @@ if(preview){
   const __endIdx = Math.min(__totalRows, __startIdx + __ps);
   const __pageRows = rowsToRender.slice(__startIdx, __endIdx);
   const __frag = document.createDocumentFragment();
-  __pageRows.forEach((row, __localIdx) => {
-  const rIdx = __startIdx + __localIdx;
+  __pageRows.forEach(row => {
+
   const { item, idx, isIgnored, isBundle, blockedStr, blockedList, prodRemark, compEval, isShortage, needsVentaAny } = row;
   const getTagClass = (slotNum) => slotNum === 1 ? 'primary' : (slotNum === 2 ? 'secondary' : 'tertiary');
-  const buildSlotBadge = (slotLabel, hasInv, resolvedCode, isShort, needsVenta, ventaNeedQty, finalShortQty, reqCeil, remain, avail, ventaAvail) => {
-  const prefix = isBundle ? `<b>[${slotLabel}]</b> ` : '';
-  const ventaHint = ventaAvail > 0 ? ` · 벤타 ${formatNum(ventaAvail)}개` : '';
-  if (hasInv) {
-   if (isShort) {
-   return `<span class="badge-stock-short" title="이번 발주 차감: ${formatNum(reqCeil)}개 / 잘넷: ${formatNum(avail)}개 / 벤타 재고: ${formatNum(ventaAvail)}개">${prefix}🚨 부족 ${formatNum(finalShortQty)}개 (잘넷 ${formatNum(avail)} + 벤타 ${formatNum(ventaAvail)})</span>`;
-   } else if (needsVenta) {
-   return `<span class="badge-stock-warn" title="잘넷 재고 부족분 ${formatNum(ventaNeedQty)}개를 벤타코리아 재고(${formatNum(ventaAvail)}개)에서 매입 필요">${prefix}🟡 벤타 매입 ${formatNum(ventaNeedQty)}개 필요 (잘넷 ${formatNum(avail)} / 벤타 ${formatNum(ventaAvail)})</span>`;
-   } else if (reqCeil > 0 && remain <= 5) {
-   return `<span class="badge-stock-warn" title="이번 발주 차감: ${formatNum(reqCeil)}개 / 잘넷 출고후 잔여: ${formatNum(remain)}개">${prefix}⚠️ 임박 (잘넷잔여 ${formatNum(remain)}개${ventaHint})</span>`;
-   } else if (reqCeil > 0) {
-   return `<span class="badge-stock-ok" title="이번 발주 차감: ${formatNum(reqCeil)}개 / 잘넷 출고후 잔여: ${formatNum(remain)}개">${prefix}✅ 자체출고 (잔여 ${formatNum(remain)}개${ventaHint})</span>`;
-   } else if (avail <= 0 && ventaAvail > 0) {
-   return `<span class="badge-stock-warn" title="잘넷 재고 0개, 벤타코리아 재고 ${formatNum(ventaAvail)}개 보유">${prefix}🟡 잘넷 0개 (벤타 ${formatNum(ventaAvail)}개)</span>`;
-   } else if (avail <= 0) {
-   return `<span class="badge-stock-short" style="background:#fee2e2; color:#b91c1c; border:1.5px solid #f87171;">${prefix}🚫 품절</span>`;
-   } else {
-   return `<span class="badge-stock-ok">${prefix}✅ 여유 (잘넷 ${formatNum(avail)}개${ventaHint})</span>`;
+  function stockBadge(c) {
+   let tone = 'muted', label = '미등록';
+   if (c.hasInv) {
+    tone = 'green';
+    if (c.isShortage) { tone='red'; label='부족 '+formatNum(c.finalShortQty)+'개'; }
+    else if (c.needsVentaPurchase) { tone='warn'; label='벤타 매입 '+formatNum(c.ventaNeededQty)+'개'; }
+    else if (c.reqCeil > 0) {
+     if (c.remain <= 5) tone='warn';
+     label=(c.remain <= 5 ? '임박' : '자체 출고')+' · 잔여 '+formatNum(c.remain)+'개';
+    } else if (c.avail <= 0) {
+     tone=c.ventaAvail>0?'warn':'red';
+     label=c.ventaAvail>0?'벤타 보유':'품절';
+    } else label='여유';
    }
-  } else if (resolvedCode) {
-   return `<span class="badge-stock-warn">${prefix}⚠️ 재고 미등록</span>`;
+   return `<span class="inv-state" style="--tone:var(--cp-${tone})" title="이번 발주 차감 ${formatNum(c.reqCeil)}개">${label}</span>`;
   }
-  return `<span class="badge-stock-unlinked">${prefix}❓ 재고 미등록</span>`;
-  };
   const bSlots = (Array.isArray(item.blockedCenterSlots) && item.blockedCenterSlots.length > 0)
   ? item.blockedCenterSlots
   : (blockedList.length > 0 ? [...blockedList] : ['']);
@@ -4544,7 +4582,7 @@ if(preview){
     ${isBundle ? `<span class="bundle-tag ${tagCls}">1</span>` : ''}
     <input type="text" class="inline-input-code" list="inventoryCodeDatalist" placeholder="${isIgnored ? '코드입력시 켜짐' : '품목코드 입력'}" value="${escapeHtml(c.itemCode)}"
     onchange="updateMasterField(${idx}, 'itemCode', this.value.trim())" />
-    <button type="button" class="btn-bundle-add" onclick="addBundleComponent(${idx})" title="클릭할 때마다 2번째, 3번째, 4번째... 세트 구성 품목코드를 계속 추가합니다">+세트추가</button>
+    <button type="button" class="btn-bundle-add" onclick="addBundleComponent(${idx})" title="클릭할 때마다 2번째, 3번째, 4번째... 세트 구성 품목코드를 계속 추가합니다" aria-label="세트 추가">＋</button>
    </div>
    `;
   } else {
@@ -4616,7 +4654,7 @@ if(preview){
    <button type="button" class="btn-lock-toggle ${isLocked ? 'locked' : ''}"
    onclick="toggleStockLock(${idx}, ${c.slotNum})"
    title="${isLocked ? '🔒 재고 고정(잠김): 엑셀 업로드 시 기초재고가 덮어써지지 않고 유지됩니다. (클릭 시 연동)' : '🔓 엑셀 연동 중: 재고 엑셀 업로드 시 수량이 자동 갱신됩니다. (클릭 시 고정)'}">
-   ${isLocked ? '🔒고정' : '🔓연동'}
+   ${isLocked ? '고정' : '연동'}
    </button>
   `;
   const inp = c.slotIgnored
@@ -4625,30 +4663,15 @@ if(preview){
    : `<input type="number" class="inline-input" style="width:65px; font-weight:700; color:${colorStyle};" value="${c.hasInv ? c.avail : ''}" placeholder="미등록"
     title="품목코드${c.slotNum} 잘넷 가용재고 직접 수정"
     onchange="updateMasterStock(${idx}, this.value, ${c.slotNum})" />`;
-  const ventaSubHtml = (!c.slotIgnored && c.hasInv)
-   ? `<div style="font-size:10.5px; color:${c.ventaAvail > 0 ? '#0369a1' : 'var(--muted)'}; font-weight:700; margin-top:2px;">벤타 재고: ${formatNum(c.ventaAvail)}개</div>`
-   : '';
-  return `<div style="display:flex; flex-direction:column; align-items:flex-end;"><div class="bundle-row">${isBundle ? `<span class="bundle-tag ${tagCls}">${c.slotNum}</span>` : ''}${inp}${lockBtnHtml}</div>${ventaSubHtml}</div>`;
+  return `<div class="bundle-row">${isBundle ? `<span class="bundle-tag ${tagCls}">${c.slotNum}</span>` : ''}${inp}${lockBtnHtml}</div>`;
   }).join('');
+  const ventaRows = compEval.map(c => `<div class="bundle-row inv-venta">${c.hasInv ? formatNum(c.ventaAvail) : '—'}</div>`).join('');
   const availCellHtml = `<div class="bundle-stack" style="align-items:flex-end;">${availRowsHtml}</div>`;
   const badgesHtml = compEval.map(c => {
-  const prefix = isBundle ? `<b>[코드${c.slotNum}]</b> ` : '';
-  if (c.slotIgnored) {
-   return `
-   <div class="bundle-row">
-    <span class="badge-stock-ignored" title="가용재고를 입력하면 자동으로 재고관리가 켜집니다">${prefix}🚫 재고관리 안함</span>
-    <button type="button" class="btn-stock-toggle on-btn" onclick="toggleStockManage(${idx}, ${c.slotNum})" title="클릭하면 코드${c.slotNum}의 재고관리를 다시 켭니다">관리켜기</button>
-   </div>
-   `;
-  } else {
-   const bHtml = buildSlotBadge(`코드${c.slotNum}`, c.hasInv, c.itemCode, c.isShortage, c.needsVentaPurchase, c.ventaNeededQty, c.finalShortQty, c.reqCeil, c.remain, c.avail, c.ventaAvail);
-   return `
-   <div class="bundle-row">
-    ${bHtml}
-    <button type="button" class="btn-stock-toggle off-btn" onclick="toggleStockManage(${idx}, ${c.slotNum})" title="클릭하면 코드${c.slotNum}을(를) 재고관리 대상에서 제외합니다">🚫 관리안함</button>
-   </div>
-   `;
-  }
+  return `<div class="bundle-row">
+   ${c.slotIgnored ? '<span class="inv-state">관리 제외</span>' : stockBadge(c)}
+   <button type="button" class="btn-stock-toggle" onclick="toggleStockManage(${idx}, ${c.slotNum})" title="품목 ${c.slotNum} 재고 관리 전환">${c.slotIgnored ? '관리 켜기' : '관리 제외'}</button>
+  </div>`;
   }).join('');
   const judgeCellHtml = `<div class="bundle-stack">${badgesHtml}</div>`;
   const marginInfo = calcUnitMarginInfo(item.cost, item.price);
@@ -4661,42 +4684,41 @@ if(preview){
   if (rowClasses.length > 0) tr.className = rowClasses.join(' ');
   tr.setAttribute('data-sku-id', String(item.skuId || '').trim());
   tr.innerHTML = `
-  <td>${rIdx + 1}</td>
-  <td>
-   <b>${escapeHtml(item.skuId)}</b>
-   ${isBundle ? `<div style="margin-top:2px;"><span class="bundle-tag secondary">${compEval.length}종 세트</span></div>` : ''}
-  </td>
   <td class="sticky-prod-col">
-   <input type="text" class="inline-input-text" value="${escapeHtml(item.name)}"
+   <input type="text" class="inline-input-text" value="${escapeHtml(item.name)}" title="${escapeHtml(item.name)}"
    onchange="updateMasterField(${idx}, 'name', this.value)" />
+   <div class="inv-sku">SKU ${escapeHtml(item.skuId)}${isBundle ? ' · '+compEval.length+'종 세트' : ''}</div>
   </td>
-  <td class="num">${marginCellHtml}</td>
-  <td style="font-size:12px; color:var(--muted);">${escapeHtml(item.barcode || '-')}</td>
-  <td class="col-stock-detail">${codeCellHtml}</td>
-  <td class="col-stock-detail">${nameCellHtml}</td>
-  <td class="col-stock-detail">${ratioCellHtml}</td>
-  <td class="num col-stock-detail">${availCellHtml}</td>
-  <td>${judgeCellHtml}</td>
-  <td class="num">
-   <input type="number" class="inline-input" style="width:65px;" min="1" value="${item.boxQty || 1}"
-   onchange="updateMasterField(${idx}, 'boxQty', Number(this.value))" />
-  </td>
-  <td class="num">
+  <td class="inv-code">${codeCellHtml}</td>
+  <td class="inv-stock num">${availCellHtml}</td>
+  <td class="inv-stock num"><div class="bundle-stack">${ventaRows}</div></td>
+  <td class="inv-stock">${judgeCellHtml}</td>
+  <td class="num inv-price">${marginCellHtml}</td>
+
+  <td class="num inv-price">
    <input type="number" class="inline-input" min="0" value="${item.cost || 0}"
    onchange="updateMasterField(${idx}, 'cost', Number(this.value))" />
   </td>
-  <td class="num">
+  <td class="num inv-price">
    <input type="number" class="inline-input" min="0" value="${item.price || 0}"
    onchange="updateMasterField(${idx}, 'price', Number(this.value))" />
   </td>
-  <td class="num">
+  <td class="num inv-price">
    <input type="number" class="inline-input" min="0" value="${item.salePrice || 0}"
    oninput="syncMasterSalePriceSilently(${idx}, this.value)"
    onchange="updateMasterField(${idx}, 'salePrice', Number(this.value))" />
   </td>
-  <td>${remarkCellHtml}</td>
-  <td>${blockedCellHtml}</td>
-  <td>
+
+  <td class="inv-config">${escapeHtml(item.barcode || '-')}</td>
+  <td class="inv-config">${nameCellHtml}</td>
+  <td class="inv-config">${ratioCellHtml}</td>
+  <td class="num inv-config">
+   <input type="number" class="inline-input" style="width:65px;" min="1" value="${item.boxQty || 1}"
+   onchange="updateMasterField(${idx}, 'boxQty', Number(this.value))" />
+  </td>
+  <td class="inv-config">${remarkCellHtml}</td>
+  <td class="inv-config">${blockedCellHtml}</td>
+  <td class="inv-config">
    <button class="btn-danger" onclick="deleteMasterItem(${idx})">삭제</button>
   </td>
   `;
