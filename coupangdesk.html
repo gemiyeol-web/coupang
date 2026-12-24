@@ -115,6 +115,22 @@ html.cp-mini #cp-rail .cp-admin{padding-top:4px!important}
 html.cp-mini #cp-rail .cp-bottom{padding-top:2px!important}
 }
 /* 품목 및 창고 재고 */
+#masterTab .inv-views button{position:relative;isolation:isolate;overflow:visible!important}
+#masterTab .inv-views button[aria-pressed=true]{color:var(--cp-blue)!important;z-index:1}
+#masterTab .inv-views button[aria-pressed=true]::before{content:""!important;position:absolute!important;inset:0!important;pointer-events:none;z-index:-1;border-radius:999px;background:var(--cp-glass)!important;border:1px solid var(--cp-edge)!important;box-shadow:var(--cp-shadow)!important;opacity:1!important}
+
+#masterTab #masterTable[data-view="0"]{width:100%!important;min-width:985px!important;max-width:1190px!important;margin-inline:auto!important;table-layout:fixed!important}
+#masterTable[data-view="0"] th.inv-code{width:205px!important;padding-left:35px!important}
+#masterTable[data-view="0"] th:nth-child(3){width:170px!important}
+#masterTable[data-view="0"] th:nth-child(4){width:100px!important}
+#masterTable[data-view="0"] th:nth-child(5){width:238px!important}
+#masterTable .inv-code .bundle-row{display:grid!important;grid-template-columns:22px 118px 26px!important;gap:4px!important;justify-content:start!important}
+#masterTable .inv-code input{grid-column:2}
+#masterTable .inv-code .bundle-tag{width:20px!important;padding:0!important}
+#masterTable .inv-stock .bundle-row{justify-content:flex-end!important}
+#masterTable .inv-stock:last-child .bundle-row,#masterTable td:nth-child(5) .bundle-row{justify-content:flex-start!important}
+#masterTab .inv-filter .inv-settled{margin-left:0!important}
+
 #masterTab .inv-tools,#masterSummaryBanner,#masterTab .inv-views,#masterTab .inv-settled,#invOptions label{display:flex;align-items:center;gap:8px!important;flex-wrap:wrap}
 #masterTab .inv-tools{padding:10px 10px 12px!important}
 #masterTab .inv-filter{padding-top:0!important}
@@ -125,7 +141,6 @@ html.cp-mini #cp-rail .cp-bottom{padding-top:2px!important}
 #masterTab .inv-views{border-radius:20px!important;background:var(--cp-faint);gap:2px!important;padding:3px!important;border:1px solid var(--cp-edge)}
 #masterTab .inv-views button{height:31px!important;min-height:31px!important;padding:0 13px!important;background:transparent!important;box-shadow:none!important;border:0!important;color:var(--cp-muted)!important;font-size:12px!important;border-radius:20px!important}
 #masterTab .inv-views button:hover{background:var(--cp-faint)!important}
-#masterTab .inv-views button[aria-pressed=true]{background:var(--cp-glass)!important;box-shadow:var(--cp-shadow)!important;color:var(--cp-blue)!important}
 #masterTab .search-box-wrap{flex:1 1 240px;min-width:min(230px,100%);max-width:420px}
 #masterTab #masterSearchInput{width:100%!important;min-width:0!important}
 #masterTab .inv-settled{margin-left:auto!important;font-size:12px!important;color:var(--cp-muted);cursor:pointer}
@@ -167,7 +182,6 @@ html.cp-mini #cp-rail .cp-bottom{padding-top:2px!important}
 
 #masterTab #invOptions{position:fixed!important;inset:0!important;margin:auto!important;height:fit-content!important;max-height:85vh!important;overflow:auto!important;box-sizing:border-box!important;background:var(--zs-head)!important;color:var(--zs-ink)!important}
 #masterTab .inv-views{background:var(--cp-faint)!important;border:1px solid var(--cp-edge)!important}
-#masterTab .inv-views button[aria-pressed=true]{border:1px solid var(--cp-edge)!important}
 #masterTab #invOptions button{min-width:0!important;font-size:12px!important}
 #masterTab #invOptions .inv-close{position:absolute!important;right:10px;top:10px;width:26px!important;height:26px!important;min-height:26px!important}
 #masterTable .inv-code .btn-bundle-add{padding:0!important}
@@ -1421,6 +1435,7 @@ html.cp-ready #cp-rail :is(nav,.cp-admin)>button:focus-visible{outline:2px solid
             <button type="button" aria-pressed="false" onclick="setInventoryView(this, 1)">가격 · 마진</button>
             <button type="button" aria-pressed="false" onclick="setInventoryView(this, 2)">품목 설정</button>
             <button type="button" aria-pressed="false" onclick="setInventoryView(this, 3)">전체 열</button>
+            <button type="button" aria-pressed="false" onclick="setInventoryView(this, 4)">미등록</button>
           </div>
             <div class="search-box-wrap">
               <input type="text" id="masterSearchInput" class="search-box" aria-label="품목 검색" placeholder="상품명, SKU, 바코드, 품목코드 검색" oninput="onMasterSearchInput()" />
@@ -1437,7 +1452,6 @@ html.cp-ready #cp-rail :is(nav,.cp-admin)>button:focus-visible{outline:2px solid
                 <option value="BLOCKED_RULE">출고 제한</option>
                 <option value="MANAGED">재고 관리 중</option>
                 <option value="IGNORED">관리 제외</option>
-                <option value="UNLINKED">재고 미등록</option>
                 <option value="ZERO_STOCK">품절</option>
               </select>
             </label>
@@ -4142,6 +4156,7 @@ if(preview){
  highlightedMasterSku = null;
  if (filterEl) filterEl.value = 'SHORTAGE';
  syncSearchClearButtonsVisibility();
+ selectInventoryView(0);
  switchTab('masterTab', document.querySelectorAll('.tab-btn')[2]);
  renderMasterTable();
  showToast('🚨 기존 검색 기록을 초기화하고 이번 발주 재고 부족 품목만 표시합니다.');
@@ -4153,6 +4168,7 @@ if(preview){
  highlightedMasterSku = null;
  if (filterEl) filterEl.value = 'VENTA_PURCHASE';
  syncSearchClearButtonsVisibility();
+ selectInventoryView(0);
  switchTab('masterTab', document.querySelectorAll('.tab-btn')[2]);
  renderMasterTable();
  showToast('🟡 벤타코리아 매입이 필요한 품목만 표시합니다.');
@@ -4194,6 +4210,7 @@ if(preview){
  const searchEl = document.getElementById('masterSearchInput');
  if (searchEl) { searchEl.value = targetSku || cleanName; }
  syncSearchClearButtonsVisibility();
+ selectInventoryView(mItem && getAllSkuComponents(mItem, mItem.name).some(c => !c.noStockManage && !c.invItem) ? 4 : 0);
  switchTab('masterTab', document.querySelectorAll('.tab-btn')[2]);
  setTimeout(() => {
   const targetRow = document.querySelector('#masterTable tbody tr.row-highlight-target') ||
@@ -4368,10 +4385,36 @@ if(preview){
   showToast(`✅ [${item.name}] (코드${slot}) 현재 가용재고가 ${formatNum(val)}개로 수정되었습니다.`);
  }
  }
- function setInventoryView(button, view) {
- document.getElementById('masterTable').dataset.view = view;
- for (const el of button.parentElement.children) el.setAttribute('aria-pressed', el === button);
- document.querySelector('#masterTab .table-wrap').scrollLeft = 0;
+ function selectInventoryView(view) {
+ const table = document.getElementById('masterTable');
+ const tabs = document.querySelector('.inv-views');
+ const button = tabs.children[view];
+ const prev = tabs.querySelector('[aria-pressed=true]');
+ const from = prev.getBoundingClientRect(), to = button.getBoundingClientRect();
+ table.dataset.view = view;
+ for (const el of tabs.children) el.setAttribute('aria-pressed', el === button);
+ table.parentElement.scrollLeft = 0;
+ if (prev !== button && to.width && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  const dx = from.left - to.left + (from.width - to.width)/2;
+  button.animate([
+   {transform:'translateX('+dx+'px) scaleX('+from.width/to.width+')'},
+   {transform:'translateX('+dx*.36+'px) scale(1.24,.91)',offset:.38},
+   {transform:'translateX('+(-Math.sign(dx)*3)+'px) scale(.96,1.04)',offset:.78},
+   {transform:'none'}
+  ], {duration:360,easing:'cubic-bezier(.22,.72,.36,1)',pseudoElement:'::before'});
+ }
+}
+function setInventoryView(button, view) {
+ const table = document.getElementById('masterTable');
+ const changed = (table.dataset.view === '4') !== (view === 4);
+ selectInventoryView(view);
+ if (changed) {
+  highlightedMasterSku = null;
+  document.getElementById('masterFilterMode').value = 'ALL';
+  window.__zMasterPage = 1;
+  table.parentElement.scrollTop = 0;
+  renderMasterTable();
+ }
 }
 function renderMasterTable() {
  syncSearchClearButtonsVisibility();
@@ -4380,6 +4423,8 @@ function renderMasterTable() {
  const tbody = document.querySelector('#masterTable tbody');
  if (!tbody) return;
  tbody.innerHTML = '';
+ const missingOnly = tbody.closest('table').dataset.view === '4';
+ let missingCount = 0;
  let validSkuItemCount = 0;
  let linkedCount = 0;
  let bundleCount = 0;
@@ -4442,6 +4487,9 @@ function renderMasterTable() {
   if (needsVentaAny) ventaNeedCount++;
   if (isShortage) shortageCount++;
   }
+  const missing = compEval.some(c => !c.slotIgnored && !c.hasInv);
+  if (missing) missingCount++;
+  if (missing !== missingOnly) return;
   if (filterMode === 'SHORTAGE' && !isShortage) return;
   if (filterMode === 'VENTA_PURCHASE' && !needsVentaAny) return;
   if (filterMode === 'ACTIVE' && reqCeilAny <= 0) return;
@@ -4449,7 +4497,6 @@ function renderMasterTable() {
   if (filterMode === 'BLOCKED_RULE' && blockedList.length === 0) return;
   if (filterMode === 'MANAGED' && isIgnored) return;
   if (filterMode === 'IGNORED' && !isIgnored) return;
-  if (filterMode === 'UNLINKED' && (isIgnored || hasInvAny)) return;
   if (filterMode === 'ZERO_STOCK' && (isIgnored || !anyZeroStock)) return;
   if (q) {
   const compHay = compEval.map(c => `${c.itemCode} ${c.internalName} ${c.invItem ? c.invItem.itemName : ''}`).join(' ');
@@ -4469,6 +4516,7 @@ function renderMasterTable() {
   needsVentaAny
   });
  });
+ document.querySelector('.inv-views').children[4].textContent = '미등록 '+missingCount;
  const bannerEl = document.getElementById('masterSummaryBanner');
  if (bannerEl) {
   bannerEl.innerHTML = `<span>전체 <b>${validSkuItemCount}</b></span><span>출고 대상 <b>${activeOrderCount}</b></span><span>벤타 매입 <b>${ventaNeedCount}</b></span><span>재고 부족 <b>${shortageCount}</b></span>`;
@@ -4492,7 +4540,7 @@ function renderMasterTable() {
   tbody.innerHTML = `
   <tr>
    <td colspan="16" style="text-align:center; padding:28px; color:var(--muted);">
-   선택한 검색어 또는 필터 조건에 해당하는 품목이 없습니다.
+   ${missingOnly && !missingCount ? '미등록 품목이 없습니다.' : '조건에 맞는 품목이 없습니다.'}
    <div style="margin-top:8px;">
     <button type="button" class="btn-outline btn-sm" onclick="clearMasterSearchFilter()">검색어·필터 초기화</button>
    </div>
@@ -4647,7 +4695,6 @@ function renderMasterTable() {
   }).join('');
   const ratioCellHtml = `<div class="bundle-stack">${ratioRowsHtml}</div>`;
   const availRowsHtml = compEval.map(c => {
-  const tagCls = getTagClass(c.slotNum);
   const colorStyle = c.slotNum === 1 ? 'var(--primary)' : (c.slotNum === 2 ? 'var(--purple)' : '#b45309');
   const isLocked = isComponentStockLocked(item, c.slotNum, c.itemCode);
   const lockBtnHtml = `
@@ -4663,7 +4710,7 @@ function renderMasterTable() {
    : `<input type="number" class="inline-input" style="width:65px; font-weight:700; color:${colorStyle};" value="${c.hasInv ? c.avail : ''}" placeholder="미등록"
     title="품목코드${c.slotNum} 잘넷 가용재고 직접 수정"
     onchange="updateMasterStock(${idx}, this.value, ${c.slotNum})" />`;
-  return `<div class="bundle-row">${isBundle ? `<span class="bundle-tag ${tagCls}">${c.slotNum}</span>` : ''}${inp}${lockBtnHtml}</div>`;
+  return `<div class="bundle-row">${inp}${lockBtnHtml}</div>`;
   }).join('');
   const ventaRows = compEval.map(c => `<div class="bundle-row inv-venta">${c.hasInv ? formatNum(c.ventaAvail) : '—'}</div>`).join('');
   const availCellHtml = `<div class="bundle-stack" style="align-items:flex-end;">${availRowsHtml}</div>`;
