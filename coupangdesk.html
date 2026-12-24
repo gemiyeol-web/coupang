@@ -119,13 +119,20 @@ html.cp-mini #cp-rail .cp-bottom{padding-top:2px!important}
 #masterTab .inv-views button[aria-pressed=true]{color:var(--cp-blue)!important;z-index:1}
 #masterTab .inv-views button[aria-pressed=true]::before{content:""!important;position:absolute!important;inset:0!important;pointer-events:none;z-index:-1;border-radius:999px;background:var(--cp-glass)!important;border:1px solid var(--cp-edge)!important;box-shadow:var(--cp-shadow)!important;opacity:1!important}
 
-#masterTab #masterTable[data-view="0"]{width:100%!important;min-width:985px!important;max-width:1190px!important;margin-inline:auto!important;table-layout:fixed!important}
-#masterTable[data-view="0"] th.inv-code{width:205px!important;padding-left:35px!important}
-#masterTable[data-view="0"] th:nth-child(3){width:170px!important}
-#masterTable[data-view="0"] th:nth-child(4){width:100px!important}
-#masterTable[data-view="0"] th:nth-child(5){width:238px!important}
+#masterTab #masterTable[data-view="0"]{width:100%!important;min-width:985px!important;max-width:none!important;table-layout:fixed!important}
+#masterTable[data-view="0"] th.inv-code{width:clamp(205px,19cqi,310px)!important;padding-left:35px!important}
+#masterTable[data-view="0"] th:nth-child(3){width:clamp(170px,16cqi,250px)!important}
+#masterTable[data-view="0"] th:nth-child(4){width:clamp(100px,10cqi,165px)!important}
+#masterTable[data-view="0"] th:nth-child(5){width:clamp(238px,21cqi,340px)!important}
 #masterTable .inv-code .bundle-row{display:grid!important;grid-template-columns:22px 118px 26px!important;gap:4px!important;justify-content:start!important}
 #masterTable .inv-code input{grid-column:2}
+#masterTable[data-view="0"] .inv-code .bundle-row {
+  grid-template-columns:22px minmax(118px,1fr) 26px!important;
+}
+#masterTable[data-view="0"] .inv-code input {
+  width:100%!important;
+  min-width:0!important;
+}
 #masterTable .inv-code .bundle-tag{width:20px!important;padding:0!important}
 #masterTable .inv-stock .bundle-row{justify-content:flex-end!important}
 #masterTable .inv-stock:last-child .bundle-row,#masterTable td:nth-child(5) .bundle-row{justify-content:flex-start!important}
@@ -140,7 +147,13 @@ html.cp-mini #cp-rail .cp-bottom{padding-top:2px!important}
 #masterSummaryBanner span:last-child b{color:var(--cp-red)}
 #masterTab .inv-views{border-radius:20px!important;background:var(--cp-faint);gap:2px!important;padding:3px!important;border:1px solid var(--cp-edge)}
 #masterTab .inv-views button{height:31px!important;min-height:31px!important;padding:0 13px!important;background:transparent!important;box-shadow:none!important;border:0!important;color:var(--cp-muted)!important;font-size:12px!important;border-radius:20px!important}
-#masterTab .inv-views button:hover{background:var(--cp-faint)!important}
+html.cp-ready #masterTab .inv-views button:not(:disabled):hover {
+  background:var(--cp-faint)!important;
+  transform:none!important;
+}
+html.cp-ready #masterTab .inv-views button:hover:not(:focus-visible) {
+  outline:none!important;
+}
 #masterTab .search-box-wrap{flex:1 1 240px;min-width:min(230px,100%);max-width:420px}
 #masterTab #masterSearchInput{width:100%!important;min-width:0!important}
 #masterTab .inv-settled{margin-left:auto!important;font-size:12px!important;color:var(--cp-muted);cursor:pointer}
