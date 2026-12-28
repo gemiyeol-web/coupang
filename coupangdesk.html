@@ -38,7 +38,7 @@ html.cp-ready.cp-white-blue:is(.dark,.zalnet-dark,.theme-dark) body{background:l
 html.cp-ready body{padding:calc(var(--gap) + var(--cp-top)) var(--gap) calc(var(--gap) + var(--cp-bottom)) calc(var(--rail) + var(--gap))!important;width:100%!important;box-sizing:border-box!important;margin:0!important;min-height:100dvh!important}
 html.cp-ready body>.container{width:100%!important;min-width:0!important;max-width:none!important;min-height:calc(100dvh - 2 * var(--gap) - var(--cp-top) - var(--cp-bottom))!important;margin:0!important;padding:var(--cp-x)!important;background:var(--cp-faint)!important;border:1px solid var(--cp-edge)!important;border-radius:0 28px 28px 0!important;box-shadow:0 12px 40px #18386110!important}
 html.cp-ready :is(.nav-tabs,#z-v995-row-tabs,#zalnet-fullbleed-header-shell,body>.container>header,.zalnet-theme-switch){display:none!important}
-#cp-rail{position:fixed!important;inset:calc(var(--gap) + var(--cp-top)) auto calc(var(--gap) + var(--cp-bottom)) var(--gap)!important;width:var(--rail)!important;box-sizing:border-box!important;display:flex!important;flex-direction:column!important;gap:4px!important;padding:18px 14px!important;overflow:auto!important;z-index:45!important;border-radius:28px 0 0 28px!important;border:1px solid var(--cp-edge)!important;border-right:0!important;background:linear-gradient(125deg,var(--cp-faint),transparent 78%)!important;backdrop-filter:blur(24px) saturate(130%)!important;color:var(--zs-ink)!important}
+#cp-rail{position:fixed!important;inset:calc(var(--gap) + var(--cp-top)) auto calc(var(--gap) + var(--cp-bottom)) var(--gap)!important;width:var(--rail)!important;box-sizing:border-box!important;display:flex!important;flex-direction:column!important;gap:4px!important;padding:18px 14px!important;overflow:auto!important;z-index:45!important;border-radius:28px 0 0 28px!important;border:1px solid var(--cp-edge)!important;border-right:0!important;background:linear-gradient(125deg,var(--cp-faint),transparent 78%)!important;backdrop-filter:blur(16px) saturate(130%)!important;color:var(--zs-ink)!important}
 #cp-rail *{box-sizing:border-box!important}
 #cp-rail>*{flex:none!important}
 #cp-rail .cp-brand{display:flex!important;align-items:center!important;justify-content:space-between!important;padding:0 4px 4px 9px!important}
@@ -75,7 +75,7 @@ html.cp-ready :is(.nav-tabs,#z-v995-row-tabs,#zalnet-fullbleed-header-shell,body
 #cp-heading .cp-arrows{margin:0!important;flex:none!important}
 #cp-heading .cp-arrows button{width:33px!important}
 #cp-heading .cp-arrows button:disabled{opacity:.32!important;cursor:default!important}
-#cp-settings{margin:auto!important;inset:0!important;width:min(390px,92vw)!important;max-height:85vh!important;overflow:auto!important;box-sizing:border-box!important;background:var(--zs-head)!important;color:var(--zs-ink)!important;border:1px solid var(--cp-edge)!important;border-radius:23px!important;box-shadow:0 18px 70px #0b1b3b38!important;padding:19px!important;backdrop-filter:blur(28px)!important}
+#cp-settings{margin:auto!important;inset:0!important;width:min(390px,92vw)!important;max-height:85vh!important;overflow:auto!important;box-sizing:border-box!important;background:var(--zs-head)!important;color:var(--zs-ink)!important;border:1px solid var(--cp-edge)!important;border-radius:23px!important;box-shadow:0 18px 70px #0b1b3b38!important;padding:19px!important;backdrop-filter:blur(16px)!important}
 #cp-settings::backdrop{background:#112a5138!important;backdrop-filter:blur(8px)!important}
 #cp-settings :is(.cp-option,.cp-setting-head){display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;padding:6px 0!important}
 #cp-settings :is(input,select){padding:7px 10px!important;border-radius:12px!important;background:var(--zs-btn)!important;color:var(--zs-ink)!important;border:1px solid var(--cp-edge)!important;width:155px!important}
@@ -157,7 +157,7 @@ html.cp-ready #masterTab .inv-views button:hover:not(:focus-visible) {
 #masterTab .search-box-wrap{flex:1 1 240px;min-width:min(230px,100%);max-width:420px}
 #masterTab #masterSearchInput{width:100%!important;min-width:0!important}
 #masterTab .inv-settled{margin-left:auto!important;font-size:12px!important;color:var(--cp-muted);cursor:pointer}
-#invOptions{margin:auto;width:min(310px,90vw);border-radius:22px!important;background:var(--zs-head);color:var(--zs-ink);backdrop-filter:blur(32px);border:1px solid var(--cp-edge);padding:18px!important;box-shadow:0 16px 55px #10294c40}
+#invOptions{margin:auto;width:min(310px,90vw);border-radius:22px!important;background:var(--zs-head);color:var(--zs-ink);backdrop-filter:blur(16px);border:1px solid var(--cp-edge);padding:18px!important;box-shadow:0 16px 55px #10294c40}
 #invOptions:popover-open{display:grid;gap:9px!important;grid-template-columns:1fr 1fr}
 #invOptions::backdrop{background:#071c3933}
 #invOptions :is(strong,label){grid-column:1/-1;font-size:12px!important}
@@ -265,7 +265,7 @@ html.cp-ready .tab-content :is(.btn-primary,.date-quick-btn.active,.z-pager-btn.
 html.cp-ready .tab-content :is(.btn-danger,[onclick*="clearAll"]){color:var(--cp-red)!important}
 html.cp-ready .tab-content :is(.btn-success,.btn-popup-excel){color:var(--cp-green)!important}
 html.cp-ready :is(.tab-content,#floatingHoverPopup) button:not(:disabled):hover{background:var(--zs-btn)!important;outline:1px solid var(--cp-edge)!important;transform:translateY(-1px)}
-html.cp-ready :is(#floatingHoverPopup,.version-modal-card,.logistics-modal-card,.modal-card){background:var(--zs-head)!important;border:1px solid var(--cp-edge)!important;border-radius:22px!important;box-shadow:0 20px 60px #0e28472c!important;backdrop-filter:blur(28px)!important}
+html.cp-ready :is(#floatingHoverPopup,.version-modal-card,.logistics-modal-card,.modal-card){background:var(--zs-head)!important;border:1px solid var(--cp-edge)!important;border-radius:22px!important;box-shadow:0 20px 60px #0e28472c!important;backdrop-filter:blur(16px)!important}
 html.cp-ready .pop-trigger-wrap{display:inline-flex!important;align-items:center!important;max-width:min(390px,42vw)!important;gap:8px!important;padding:4px 10px 4px 5px!important;border-radius:16px!important;background:var(--cp-faint)!important;border:1px solid var(--cp-edge)!important;box-shadow:inset 0 1px #ffffff30!important;color:var(--zs-ink)!important;cursor:pointer!important}
 html.cp-ready .pop-preview-text{font-size:12px!important;min-width:0;color:var(--cp-muted)!important}
 html.cp-ready :is(.pop-badge,.clickable-ship-badge,.tag-req,.tag-opt,.note-pill,.vat-pill){display:inline-flex!important;align-items:center!important;gap:5px!important;border:1px solid var(--cp-edge)!important;border-radius:999px!important;background:var(--cp-glass)!important;color:var(--cp-blue)!important;-webkit-text-fill-color:currentColor!important;box-shadow:var(--cp-shadow)!important;font:650 11.5px/1.35 Pretendard,sans-serif!important;padding:5px 10px!important;white-space:nowrap!important}
@@ -322,7 +322,7 @@ html:root{--zs-ink:#16263e;--zs-muted:#455b76;--zs-edge:#ffffffbd;--zs-line:#547
 html:root:is(.dark,.theme-dark,.zalnet-dark,[data-theme="dark"],:has(>body:is(.dark,.zalnet-dark))){--zs-ink:#edf6ff;--zs-muted:#c6d6ec;--zs-edge:#ffffff30;--zs-line:#aac6e634;--zs-fill:linear-gradient(135deg,#394d68bb,#192944b3);--zs-btn:linear-gradient(155deg,#405777ef,#273b59e6);--zs-head:linear-gradient(#314764fa,#21314cf7);--zs-hover:#7eb9ff28;--zs-shadow:inset 0 1px #ffffff28,0 5px 18px #030c2026;--zs-accent:#9fcaff;--zs-wall:linear-gradient(140deg,#273e5c,#101b30)}
 body :is(.table-card,.table-wrap,.overflow-x-auto:has(>table),.overflow-auto:has(>table),#compare-matrix-container,.v37-unified-card,.bg-white.rounded-xl,.bg-white.rounded-2xl,.bg-slate-50.rounded-xl,.bg-white.rounded-lg,.bg-gray-50.rounded-xl,.bg-white.border:has(table),.modal-card,.logistics-modal-card,.version-modal-card,.kpi-card,.upload-card,.mini-upload-card){
 background:var(--zs-fill)!important;border:1px solid var(--zs-edge)!important;box-shadow:var(--zs-shadow)!important;border-radius:16px!important;box-sizing:border-box!important;min-width:0!important}
-body :is(.table-card,.v37-unified-card,.bg-white.rounded-2xl,.modal-card,.logistics-modal-card,.version-modal-card,.upload-card,.kpi-card){backdrop-filter:blur(21px) saturate(150%)!important}
+body :is(.table-card,.v37-unified-card,.bg-white.rounded-2xl,.modal-card,.logistics-modal-card,.version-modal-card,.upload-card,.kpi-card){backdrop-filter:blur(16px) saturate(150%)!important}
 body :is(.table-wrap,.overflow-x-auto:has(>table),#compare-matrix-container){max-width:100%!important;overflow-x:auto!important;scrollbar-width:thin}
 body table{background:transparent!important;font-variant-numeric:tabular-nums}
 body table :is(thead th,thead td,tbody .sticky-col,tbody td.sticky,tbody th.sticky,tfoot th,tfoot td){background:var(--zs-head)!important;color:var(--zs-ink)!important;box-shadow:inset 0 -1px var(--zs-line)!important}
@@ -347,7 +347,7 @@ body :is(button,input,select,textarea,[role=button]):focus-visible{outline:2px s
 html:root body{background:var(--zalnet-desktop-wallpaper,var(--zs-wall)) center/cover fixed!important;color:var(--zs-ink)!important;font-family:Pretendard,"Malgun Gothic",sans-serif!important}
 body>.container{background:transparent!important;box-shadow:none!important;border:none!important;max-width:1840px!important;margin-inline:auto!important;padding:clamp(10px,1.4vw,24px)!important;box-sizing:border-box!important}
 body :is(header,.nav-tabs,.action-bar,.filter-bar,.date-summary-quickbar,.popup-content,.popup-header,.logistics-modal-header,.version-modal-header,.table-header,.btn-header-date-wrap,.search-box-wrap,.alert-box){
-background:var(--zs-fill)!important;border:1px solid var(--zs-edge)!important;box-shadow:var(--zs-shadow)!important;color:var(--zs-ink)!important;border-radius:18px!important;backdrop-filter:blur(20px) saturate(150%)!important;box-sizing:border-box!important}
+background:var(--zs-fill)!important;border:1px solid var(--zs-edge)!important;box-shadow:var(--zs-shadow)!important;color:var(--zs-ink)!important;border-radius:18px!important;backdrop-filter:blur(16px) saturate(150%)!important;box-sizing:border-box!important}
 body :is(header,.action-bar,.filter-bar,.date-summary-quickbar,.table-header){padding:10px 14px!important;display:flex;flex-wrap:wrap!important;gap:8px!important;align-items:center!important;height:auto!important}
 body .header-title-row{min-width:0!important;flex-wrap:wrap!important}
 body :is(.nav-tabs,.kpi-grid){gap:8px!important;margin-block:12px!important}
@@ -433,6 +433,145 @@ scheduleReveal();
 }
 setTimeout(reveal, 700);
 })();
+
+// Render only viewport rows. The caller owns the full filtered model and all edits.
+(() => {
+ const sessions = new WeakMap();
+ function clear(body) {
+  sessions.get(body)?.stop();
+  sessions.delete(body);
+ }
+ function render(body, rows, draw, estimate=56, after=null) {
+  const previous=sessions.get(body);
+  clear(body);
+  const count = rows.length;
+  const staging = document.createElement('tbody');
+  function make(i) {
+   const result = draw(rows[i],i);
+   if (typeof result !== 'string') return [result];
+   staging.innerHTML = result;
+   return Array.from(staging.rows);
+  }
+  if (count <= 100) {
+   const batch=rows.map(draw);
+   if (typeof batch[0]==='string') body.innerHTML=batch.join('');
+   else body.replaceChildren(...batch);
+   after?.();
+   return;
+  }
+  const sizes = previous?.sizes.length===count ? previous.sizes : new Float64Array(count).fill(estimate);
+  const offsets = new Float64Array(count+1);
+  const mounted = new Map();
+  const spacers = [];
+  const table = body.closest('table');
+  const controller = new AbortController();
+  const opts = {passive:true,signal:controller.signal};
+  const parents = [];
+  for(let p=table.parentElement;p && p!==document.body;p=p.parentElement) {
+   if (/auto|scroll/.test(getComputedStyle(p).overflowY)) parents.push(p);
+  }
+  let dirty=0, frame=0, printing=false, forced=-1;
+  let lo=-1,hi=-1;
+  function indexAt(px) {
+   let left=0,right=count;
+   while (left<right) {
+    const mid=(left+right)>>>1;
+    if (offsets[mid+1]<=px) left=mid+1;
+    else right=mid;
+   }
+   return Math.min(left,count-1);
+  }
+  function gap(slot,height) {
+   if (!spacers[slot]) {
+    const tr=document.createElement('tr');
+    tr.setAttribute('aria-hidden','true');
+    tr.style.cssText='pointer-events:none;overflow-anchor:none;background:transparent!important;transition:none!important';
+    const cell=tr.insertCell();
+    cell.style.cssText='display:table-cell!important;position:static!important;height:0!important;padding:0!important;border:0!important;min-height:0!important;line-height:0!important;background:transparent!important';
+    spacers[slot]=tr;
+   }
+   const tr=spacers[slot];
+   const h=height+'px';
+   if (tr.style.height!==h) tr.style.setProperty('height',h,'important');
+   return tr;
+  }
+  function schedule(){
+   if (!frame && !document.hidden && !document.documentElement.hasAttribute('data-desk-paused')) frame=requestAnimationFrame(update);
+  }
+  const observer=new ResizeObserver(schedule);
+  function update(){
+   frame=0;
+   if (!body.isConnected) return clear(body);
+   if (!printing && forced<0 && lo!==-1 && (document.hidden || document.documentElement.hasAttribute("data-desk-paused")))return;
+   const box=body.getBoundingClientRect();
+   if (!printing && !box.width && mounted.size) return;
+   let top=0,bottom=innerHeight;
+   for (const p of parents) {
+    const rect=p.getBoundingClientRect();
+    top=Math.max(top,rect.top);
+    bottom=Math.min(bottom,rect.bottom);
+   }
+   // Expanded groups and wrapped product names can have different heights.
+   for (const [i,nodes] of mounted) {
+    let h=0;
+    for (const n of nodes) h+=n.getBoundingClientRect().height;
+    if(h>0 && Math.abs(h-sizes[i])>.25) { sizes[i]=h;dirty=Math.min(dirty,i); }
+   }
+   const changed=dirty<count;
+   for(;dirty<count;dirty++) offsets[dirty+1]=offsets[dirty]+sizes[dirty];
+   const first=indexAt(top-box.top),last=indexAt(Math.max(top,bottom)-box.top);
+   const start=printing?0:Math.max(0,Math.min(first-8,count-30));
+   const end=printing?count:Math.min(count,last+9);
+   if(!changed && lo===start && hi===end && forced<0 && mounted.size===end-start)return;
+   if(lo===-1)body.replaceChildren();
+   lo=start;hi=end;
+   const wanted=new Set();
+   for(let i=start;i<end;i++)wanted.add(i);
+   if (forced>=0)wanted.add(forced);
+   for(const [i,nodes] of mounted) {
+    if(wanted.has(i))continue;
+    if(nodes.some(n=>n.contains(document.activeElement)||n.matches('.editing-row'))){wanted.add(i);continue;}
+    for(const node of nodes){observer.unobserve(node);node.remove();}
+    mounted.delete(i);
+   }
+   for(const spacer of spacers) spacer.remove();
+   let cursor=body.firstElementChild,prior=0,gaps=0,added=false;
+   for (const i of [...wanted].sort((a,b)=>a-b)) {
+    if(i>prior)body.insertBefore(gap(gaps++,offsets[i]-offsets[prior]),cursor);
+    if (!mounted.has(i)) {
+     const nodes=make(i);
+     mounted.set(i,nodes);
+     for (const n of nodes) {body.insertBefore(n,cursor);observer.observe(n);}
+     added=true;
+    } else cursor=mounted.get(i).at(-1).nextElementSibling;
+    prior=i+1;
+   }
+   if(prior<count)body.append(gap(gaps++,offsets[count]-offsets[prior]));
+   if (added) after?.();
+  }
+  const session={
+   sizes,
+   stop(){controller.abort();observer.disconnect();cancelAnimationFrame(frame);},
+   at(i){
+    if(i<0||i>=count)return;
+    if(!mounted.has(i)){cancelAnimationFrame(frame);forced=i;update();forced=-1;}
+    return mounted.get(i)?.[0];
+   }
+  };
+  sessions.set(body,session);
+  for (const p of [window,...parents]) p.addEventListener('scroll',schedule,opts);
+  for (const p of parents) observer.observe(p);
+  observer.observe(table);
+  window.addEventListener('resize',schedule,opts);
+  document.addEventListener('visibilitychange',()=>{cancelAnimationFrame(frame);frame=0;schedule()},opts);
+  window.addEventListener('desk-resume',schedule,opts);
+  window.addEventListener('beforeprint',()=>{printing=true;update()},opts);
+  window.addEventListener('afterprint',()=>{printing=false;schedule()},opts);
+  update();
+ }
+ window.deskRows={render,clear,at:(body,i)=>sessions.get(body)?.at(i) || body.rows[i]};
+})();
+
 </script>
 
   
@@ -2545,10 +2684,8 @@ html.cp-ready #cp-rail :is(nav,.cp-admin)>button:focus-visible{outline:2px solid
  updateMasterBadge();
  updateInventoryBadge();
  renderInventoryDatalist();
- renderMasterTable();
  updateDateFilterDropdowns();
- renderAllDateTables();
- renderLogisticsInfoTable();
+ updateLogisticsInfoCountBadge();
  }
  function saveMasterItems() {
  safeSetStorage('jalnet_coupang_master_v3', JSON.stringify(masterItems));
@@ -2577,6 +2714,7 @@ function updateLogisticsInfoCountBadge() { const el=document.getElementById('log
 function saveLogisticsInfoRecords() { logisticsInfoRecords=logisticsInfoRecords.map(normalizeLogisticsInfoRecord).filter(x=>x['점포']); safeSetStorage('jalnet_coupang_logistics_info_v1',JSON.stringify(logisticsInfoRecords)); markLocalStateUpdated(); updateLogisticsInfoCountBadge(); }
 function renderLogisticsInfoTable() {
  const tb=document.getElementById('logisticsInfoTableBody'); if(!tb)return; updateLogisticsInfoCountBadge();
+ if (!document.getElementById('logisticsInfoTab')?.classList.contains('active')) return;
  if(!logisticsInfoRecords.length){tb.innerHTML='<tr><td colspan="10" style="text-align:center;color:#64748b;padding:24px">등록된 물류정보가 없습니다. 위에서 직접 추가하거나 엑셀로 업로드하세요.</td></tr>';return;}
  tb.innerHTML=logisticsInfoRecords.map((r,i)=>'<tr>'+LOGISTICS_INFO_FIELDS.slice(0,7).map(f=>'<td><input data-logistics-index="'+i+'" data-logistics-field="'+f+'" value="'+escapeHtml(r[f])+'" aria-label="'+f+'"></td>').join('')+'<td></td><td><input data-logistics-index="'+i+'" data-logistics-field="비고" value="'+escapeHtml(r['비고'])+'" aria-label="비고"></td><td><button class="btn-danger" onclick="deleteLogisticsInfoRecord('+i+')">삭제</button></td></tr>').join('');
 }
@@ -2630,6 +2768,7 @@ function switchTab(tabId, btnEl) {
   const btns = document.querySelectorAll('.tab-btn');
   if (btns[idx]) btns[idx].classList.add('active');
  }
+ if (tabId === 'dateSummaryTab') renderAllDateTables();
  if (tabId === 'masterTab') { renderMasterTable(); }
  if (tabId === 'logisticsInfoTab') { renderLogisticsInfoTable(); }
  }
@@ -4203,8 +4342,10 @@ if(preview){
  }
  function onMasterSearchInput() {
  highlightedMasterSku = null;
+ window.__zMasterPage=1;
  syncSearchClearButtonsVisibility();
- renderMasterTable();
+ clearTimeout(window.__zMasterSearchTimer);
+ window.__zMasterSearchTimer=setTimeout(renderMasterTable,160);
  }
  function clearMasterSearchTextOnly() {
  const searchEl = document.getElementById('masterSearchInput');
@@ -4236,7 +4377,6 @@ if(preview){
  syncSearchClearButtonsVisibility();
  selectInventoryView(0);
  switchTab('masterTab', document.querySelectorAll('.tab-btn')[2]);
- renderMasterTable();
  showToast('🚨 기존 검색 기록을 초기화하고 이번 발주 재고 부족 품목만 표시합니다.');
  }
  function jumpToVentaPurchaseInMaster() {
@@ -4248,7 +4388,6 @@ if(preview){
  syncSearchClearButtonsVisibility();
  selectInventoryView(0);
  switchTab('masterTab', document.querySelectorAll('.tab-btn')[2]);
- renderMasterTable();
  showToast('🟡 벤타코리아 매입이 필요한 품목만 표시합니다.');
  }
  function jumpToMasterProduct(skuId, prodName, fallbackBoxQty, fallbackCost, fallbackPrice) {
@@ -4495,12 +4634,14 @@ function setInventoryView(button, view) {
  }
 }
 function renderMasterTable() {
+ if (!document.getElementById("masterTab")?.classList.contains("active")) return;
  syncSearchClearButtonsVisibility();
  const q = (document.getElementById('masterSearchInput') ? document.getElementById('masterSearchInput').value : "").trim().toLowerCase();
  const filterMode = document.getElementById('masterFilterMode') ? document.getElementById('masterFilterMode').value : 'ALL';
  const tbody = document.querySelector('#masterTable tbody');
  if (!tbody) return;
- tbody.innerHTML = '';
+ clearTimeout(window.__zMasterSearchTimer);
+ deskRows.clear(tbody);
  const missingOnly = tbody.closest('table').dataset.view === '4';
  let missingCount = 0;
  let validSkuItemCount = 0;
@@ -4640,8 +4781,7 @@ function renderMasterTable() {
   const __startIdx = (__curPage - 1) * __ps;
   const __endIdx = Math.min(__totalRows, __startIdx + __ps);
   const __pageRows = rowsToRender.slice(__startIdx, __endIdx);
-  const __frag = document.createDocumentFragment();
-  __pageRows.forEach(row => {
+  deskRows.render(tbody,__pageRows,row => {
 
   const { item, idx, isIgnored, isBundle, blockedStr, blockedList, prodRemark, compEval, isShortage, needsVentaAny } = row;
   const getTagClass = (slotNum) => slotNum === 1 ? 'primary' : (slotNum === 2 ? 'secondary' : 'tertiary');
@@ -4847,9 +4987,12 @@ function renderMasterTable() {
    <button class="btn-danger" onclick="deleteMasterItem(${idx})">삭제</button>
   </td>
   `;
-  __frag.appendChild(tr);
- });
- tbody.appendChild(__frag);
+  return tr;
+ },55);
+ if (highlightedMasterSku) {
+  const i=__pageRows.findIndex(r=>String(r.item.skuId).trim()===String(highlightedMasterSku).trim());
+  if(i>=0)deskRows.at(tbody,i);
+ }
  if (typeof window.renderMasterPagerUI === "function") window.renderMasterPagerUI(__totalRows, __curPage, __totalPages, __startIdx, __endIdx);
  }
  function escapeHtml(str) {
@@ -7812,6 +7955,7 @@ function renderMasterTable() {
  }).sort((a, b) => a.date.localeCompare(b.date));
  }
  function renderAllDateTables() {
+ if (!document.getElementById('dateSummaryTab')?.classList.contains('active')) return;
  renderDateSummaryTable('tabDateSummaryTable', dateLedgerRecords, true);
  }
  function renderDateSummaryDashboard(records, vatMode) {
@@ -8924,16 +9068,8 @@ window.addEventListener('load',unifyVersionBadge,{once:true});
 <script id="zalnet-dark-contrast-fix-js">
 (function() {
 const IS_DARK_DEFAULT = false;
-const ENABLE_CANVAS_FIX = false;
-let isLightExporting = false;
 function isDarkThemeOnPage() {
 return document.documentElement.classList.contains('zalnet-dark');
-}
-function isDarkCanvasActive(canvas) {
-if (window.__ZALNET_FORCE_LIGHT_CANVAS__ || isLightExporting) return false;
-if (!isDarkThemeOnPage()) return false;
-if (canvas && !canvas.isConnected) return false;
-return true;
 }
 function parseCssColor(raw) {
 const s = String(raw || '').trim().toLowerCase();
@@ -8966,34 +9102,6 @@ return { r: Number(m[1]), g: Number(m[2]), b: Number(m[3]), a: m[4] === undefine
 }
 function getLum(c) { return 0.299 * c.r + 0.587 * c.g + 0.114 * c.b; }
 function getSat(c) { return Math.max(c.r, c.g, c.b) - Math.min(c.r, c.g, c.b); }
-function brightenChromaticForDark(c) {
-const r = c.r / 255, g = c.g / 255, b = c.b / 255;
-const max = Math.max(r, g, b), min = Math.min(r, g, b);
-let h = 0, s = 0, l = (max + min) / 2;
-const d = max - min;
-if (d !== 0) {
-s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
-if (max === r) h = ((g - b) / d + (g < b ? 6 : 0)) / 6;
-else if (max === g) h = ((b - r) / d + 2) / 6;
-else h = ((r - g) / d + 4) / 6;
-}
-const nl = Math.min(0.80, Math.max(0.71, l + 0.32));
-const ns = Math.min(0.95, Math.max(s, 0.70));
-const q = nl < 0.5 ? nl * (1 + ns) : nl + ns - nl * ns;
-const p = 2 * nl - q;
-const hue2rgb = (t) => {
-if (t < 0) t += 1;
-if (t > 1) t -= 1;
-if (t < 1 / 6) return p + (q - p) * 6 * t;
-if (t < 1 / 2) return q;
-if (t < 2 / 3) return p + (q - p) * (2 / 3 - t) * 6;
-return p;
-};
-const nr = Math.round(hue2rgb(h + 1 / 3) * 255);
-const ng = Math.round(hue2rgb(h) * 255);
-const nb = Math.round(hue2rgb(h - 1 / 3) * 255);
-return c.a < 1 ? ('rgba(' + nr + ',' + ng + ',' + nb + ',' + c.a + ')') : ('rgb(' + nr + ',' + ng + ',' + nb + ')');
-}
 function classifyHueTag(c) {
 const r = c.r / 255, g = c.g / 255, b = c.b / 255;
 const max = Math.max(r, g, b), min = Math.min(r, g, b), d = max - min;
@@ -9008,196 +9116,6 @@ if (h >= 65 && h < 170) return 'green';
 if (h >= 170 && h < 225) return 'blue';
 if (h >= 225 && h < 262) return 'indigo';
 return 'violet';
-}
-function isInjectedDarkColor(col) {
-const s = String(col || '').trim().toLowerCase();
-return s === '#e2e8f0' || s === '#cbd5e1' || s === '#f8fafc' || s === '#f3f4f6' ||
-s === '#9ca0a8' || s === 'rgba(148, 163, 184, 0.16)' || s === 'rgba(148, 163, 184, 0.14)';
-}
-function saveOrigLightColor(obj, prop, fallbackLight) {
-if (!obj) return;
-const key = '__zOrig_' + prop;
-if (obj[key] !== undefined) return;
-const cur = obj[prop];
-if (typeof cur === 'string' && cur.trim() && !isInjectedDarkColor(cur)) {
-obj[key] = cur;
-} else {
-obj[key] = fallbackLight;
-}
-}
-function applyChartThemeMode(ch, isDark) {
-if (!ch || !ch.options) return;
-const darkText = '#e2e8f0';
-const darkGrid = 'rgba(148, 163, 184, 0.16)';
-const lightText = '#334155';
-const lightGrid = 'rgba(148, 163, 184, 0.22)';
-saveOrigLightColor(ch.options, 'color', lightText);
-ch.options.color = isDark ? darkText : ch.options.__zOrig_color;
-if (ch.options.scales) {
-Object.values(ch.options.scales).forEach((sc) => {
-if (!sc) return;
-if (!sc.ticks) sc.ticks = {};
-saveOrigLightColor(sc.ticks, 'color', lightText);
-sc.ticks.color = isDark ? darkText : sc.ticks.__zOrig_color;
-if (sc.grid) { saveOrigLightColor(sc.grid, 'color', lightGrid); sc.grid.color = isDark ? darkGrid : sc.grid.__zOrig_color; }
-if (sc.title) { saveOrigLightColor(sc.title, 'color', lightText); sc.title.color = isDark ? darkText : sc.title.__zOrig_color; }
-if (sc.pointLabels) { saveOrigLightColor(sc.pointLabels, 'color', lightText); sc.pointLabels.color = isDark ? darkText : sc.pointLabels.__zOrig_color; }
-if (sc.angleLines) { saveOrigLightColor(sc.angleLines, 'color', lightGrid); sc.angleLines.color = isDark ? darkGrid : sc.angleLines.__zOrig_color; }
-});
-}
-const pl = ch.options.plugins;
-if (pl) {
-if (pl.legend && pl.legend.labels) { saveOrigLightColor(pl.legend.labels, 'color', lightText); pl.legend.labels.color = isDark ? darkText : pl.legend.labels.__zOrig_color; }
-if (pl.title) { saveOrigLightColor(pl.title, 'color', '#0f172a'); pl.title.color = isDark ? '#f8fafc' : pl.title.__zOrig_color; }
-if (pl.subtitle) { saveOrigLightColor(pl.subtitle, 'color', lightText); pl.subtitle.color = isDark ? darkText : pl.subtitle.__zOrig_color; }
-if (pl.datalabels && typeof pl.datalabels.color === 'string') { saveOrigLightColor(pl.datalabels, 'color', '#0f172a'); pl.datalabels.color = isDark ? '#f8fafc' : pl.datalabels.__zOrig_color; }
-}
-if (ch.data && Array.isArray(ch.data.datasets)) {
-ch.data.datasets.forEach((ds) => {
-if (ds && ds.datalabels && typeof ds.datalabels.color === 'string') {
-saveOrigLightColor(ds.datalabels, 'color', '#0f172a');
-ds.datalabels.color = isDark ? '#f8fafc' : ds.datalabels.__zOrig_color;
-}
-});
-}
-}
-function getChartForCanvas(canvas) {
-if (!canvas || typeof window.Chart === 'undefined') return null;
-try {
-if (typeof window.Chart.getChart === 'function') {
-const found = window.Chart.getChart(canvas);
-if (found) return found;
-}
-const list = window.Chart.instances ? Object.values(window.Chart.instances) : [];
-for (let i = 0; i < list.length; i++) {
-if (list[i] && list[i].canvas === canvas) return list[i];
-}
-} catch (_) {}
-return null;
-}
-function syncAllChartsTheme() {
-if (!ENABLE_CANVAS_FIX || isLightExporting || typeof window.Chart === 'undefined') return;
-const isDark = isDarkThemeOnPage();
-try {
-window.Chart.defaults.color = isDark ? '#e2e8f0' : '#334155';
-window.Chart.defaults.borderColor = isDark ? 'rgba(148, 163, 184, 0.16)' : 'rgba(148, 163, 184, 0.22)';
-const instances = window.Chart.instances ? Object.values(window.Chart.instances) : [];
-instances.forEach((ch) => {
-if (!ch || !ch.canvas || !ch.canvas.isConnected) return;
-applyChartThemeMode(ch, isDark);
-try { ch.update('none'); } catch (_) {}
-});
-} catch (_) {}
-}
-if (ENABLE_CANVAS_FIX && typeof CanvasRenderingContext2D !== 'undefined' && !CanvasRenderingContext2D.prototype.__zalnetDarkTextPatched) {
-CanvasRenderingContext2D.prototype.__zalnetDarkTextPatched = true;
-const origFillText = CanvasRenderingContext2D.prototype.fillText;
-const origStrokeText = CanvasRenderingContext2D.prototype.strokeText;
-const origDrawImage = CanvasRenderingContext2D.prototype.drawImage;
-CanvasRenderingContext2D.prototype.fillText = function() {
-if (isDarkCanvasActive(this.canvas) && typeof this.fillStyle === 'string') {
-const c = parseCssColor(this.fillStyle);
-if (c && c.a >= 0.3) {
-const lum = getLum(c), sat = getSat(c);
-if (lum < 145) {
-const prev = this.fillStyle;
-if (sat <= 38) {
-const alpha = c.a < 1 ? c.a : 1;
-this.fillStyle = lum < 82
-? (alpha < 1 ? 'rgba(248,250,252,' + alpha + ')' : '#f8fafc')
-: (alpha < 1 ? 'rgba(203,213,225,' + alpha + ')' : '#cbd5e1');
-} else {
-this.fillStyle = brightenChromaticForDark(c);
-}
-try { return origFillText.apply(this, arguments); }
-finally { this.fillStyle = prev; }
-}
-}
-}
-return origFillText.apply(this, arguments);
-};
-CanvasRenderingContext2D.prototype.strokeText = function() {
-if (isDarkCanvasActive(this.canvas) && typeof this.strokeStyle === 'string') {
-const c = parseCssColor(this.strokeStyle);
-if (c && c.a >= 0.4 && getLum(c) > 215 && getSat(c) <= 35) {
-const prev = this.strokeStyle;
-this.strokeStyle = 'rgba(20, 21, 24, 0.92)';
-try { return origStrokeText.apply(this, arguments); }
-finally { this.strokeStyle = prev; }
-}
-}
-return origStrokeText.apply(this, arguments);
-};
-function withLightChartSnapshot(canvas, fn) {
-const chart = getChartForCanvas(canvas);
-if (!chart) return fn(canvas, false);
-isLightExporting = true;
-window.__ZALNET_FORCE_LIGHT_CANVAS__ = true;
-const prevDefColor = window.Chart && window.Chart.defaults ? window.Chart.defaults.color : undefined;
-const prevDefBorder = window.Chart && window.Chart.defaults ? window.Chart.defaults.borderColor : undefined;
-try {
-if (window.Chart && window.Chart.defaults) {
-window.Chart.defaults.color = '#334155';
-window.Chart.defaults.borderColor = 'rgba(148, 163, 184, 0.22)';
-}
-applyChartThemeMode(chart, false);
-try { chart.update('none'); } catch (_) {}
-return fn(canvas, true);
-} finally {
-if (window.Chart && window.Chart.defaults) {
-if (prevDefColor !== undefined) window.Chart.defaults.color = prevDefColor;
-if (prevDefBorder !== undefined) window.Chart.defaults.borderColor = prevDefBorder;
-}
-window.__ZALNET_FORCE_LIGHT_CANVAS__ = false;
-if (canvas.isConnected && isDarkThemeOnPage()) {
-applyChartThemeMode(chart, true);
-try { chart.update('none'); } catch (_) {}
-}
-isLightExporting = false;
-}
-}
-function compositeOnWhiteCanvas(srcCanvas) {
-if (!srcCanvas || srcCanvas.width <= 0 || srcCanvas.height <= 0) return srcCanvas;
-const tmp = document.createElement('canvas');
-tmp.width = srcCanvas.width;
-tmp.height = srcCanvas.height;
-const tctx = tmp.getContext('2d');
-if (!tctx) return srcCanvas;
-tctx.fillStyle = '#ffffff';
-tctx.fillRect(0, 0, tmp.width, tmp.height);
-origDrawImage.call(tctx, srcCanvas, 0, 0);
-return tmp;
-}
-CanvasRenderingContext2D.prototype.drawImage = function(source) {
-if (!isLightExporting && isDarkThemeOnPage() && source instanceof HTMLCanvasElement && this.canvas !== source) {
-if (getChartForCanvas(source)) {
-const self = this, args = arguments;
-return withLightChartSnapshot(source, () => origDrawImage.apply(self, args));
-}
-}
-return origDrawImage.apply(this, arguments);
-};
-if (typeof HTMLCanvasElement !== 'undefined' && !HTMLCanvasElement.prototype.__zalnetPptLightPatched) {
-HTMLCanvasElement.prototype.__zalnetPptLightPatched = true;
-const origToDataURL = HTMLCanvasElement.prototype.toDataURL;
-const origToBlob = HTMLCanvasElement.prototype.toBlob;
-HTMLCanvasElement.prototype.toDataURL = function() {
-if (!isLightExporting && isDarkThemeOnPage() && getChartForCanvas(this)) {
-const args = arguments;
-return withLightChartSnapshot(this, (c) => origToDataURL.apply(compositeOnWhiteCanvas(c), args));
-}
-return origToDataURL.apply(this, arguments);
-};
-if (typeof origToBlob === 'function') {
-HTMLCanvasElement.prototype.toBlob = function() {
-if (!isLightExporting && isDarkThemeOnPage() && getChartForCanvas(this)) {
-const whiteBacked = withLightChartSnapshot(this, (c) => compositeOnWhiteCanvas(c));
-return origToBlob.apply(whiteBacked, arguments);
-}
-return origToBlob.apply(this, arguments);
-};
-}
-}
 }
 const SKIP_TAGS = new Set(['SCRIPT','STYLE','LINK','META','SVG','PATH','LINE','CIRCLE','RECT','POLYLINE','POLYGON','IMG','CANVAS','BR','HR','OPTION']);
 const CONTAINER_TAGS = new Set(['DIV','SECTION','ARTICLE','ASIDE','MAIN','FORM','TABLE','THEAD','TBODY','TFOOT','TR','TD','TH','UL','OL','LI','HEADER','FOOTER','NAV','P','DL','DT','DD']);
@@ -9259,33 +9177,28 @@ enforceDarkTextContrast(document.body);
 } else {
 clearDarkContrastAttrs();
 }
-syncAllChartsTheme();
 }, 120);
 }
 function scheduleIncrementalSync() {
 clearTimeout(incTimer);
 incTimer = setTimeout(() => {
 if (!isDarkThemeOnPage()) { pendingRoots.clear(); return; }
-if (pendingRoots.size > 35) {
-pendingRoots.clear();
-enforceDarkTextContrast(document.body);
-} else {
-const list = Array.from(pendingRoots);
+const list = Array.from(pendingRoots).filter(node=>!pendingRoots.has(node.parentElement));
 pendingRoots.clear();
 for (let i = 0; i < list.length; i++) {
 if (list[i] && list[i].isConnected) enforceDarkTextContrast(list[i]);
 }
-}
-if (ENABLE_CANVAS_FIX) syncAllChartsTheme();
 }, 200);
 }
 function initContrastWatcher() {
 scheduleFullSync();
-setTimeout(syncAllChartsTheme, 450);
 if (typeof MutationObserver !== 'undefined') {
+let dark=isDarkThemeOnPage();
 new MutationObserver(() => {
+if(dark===isDarkThemeOnPage()) return;
+dark=!dark;
 scheduleFullSync();
-}).observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'data-zalnet-theme'] });
+}).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
 if (document.body) {
 new MutationObserver((mutations) => {
 if (!isDarkThemeOnPage()) return;
@@ -10234,18 +10147,6 @@ else initV93();
         <button type="button" class="z-pager-btn" ${curPage>=totalPages?"disabled":""} onclick="setMasterPage(${totalPages})">»</button>
       </div>`;
   };
-  const origSearch = window.onMasterSearchInput;
-  if (typeof origSearch === "function") {
-    window.onMasterSearchInput = function() {
-      highlightedMasterSku = null;
-      window.__zMasterPage = 1;
-      if (typeof syncSearchClearButtonsVisibility === "function") syncSearchClearButtonsVisibility();
-      clearTimeout(window.__zMasterSearchTimer);
-      window.__zMasterSearchTimer = setTimeout(() => {
-        if (typeof renderMasterTable === "function") renderMasterTable();
-      }, 160);
-    };
-  }
   const filterEl = document.getElementById("masterFilterMode");
   if (filterEl) {
     filterEl.addEventListener("change", () => { window.__zMasterPage = 1; }, true);
@@ -10774,7 +10675,7 @@ html.cp-ready :is(#cp-rail,body>.container,.table-wrap,.overflow-x-auto,#compare
 })();
 </script><style>
 @layer sheetPaste{
-#sheetPaste{--sp-ink:#142942;--sp-edge:#ffffffcd;--sp-fill:#ffffff86;--sp-btn:#225bd5;--sp-error:#af173e;color:var(--sp-ink)!important;position:fixed!important;inset:0!important;margin:auto!important;width:min(610px,94vw)!important;max-height:calc(100dvh - 124px)!important;overflow:auto!important;background:linear-gradient(130deg,#f7fcfff7,#dcecffed 60%,#ddfcfbf2)!important;border:1px solid var(--sp-edge)!important;box-shadow:0 20px 80px #13294849,inset 0 1px white!important;backdrop-filter:blur(26px);border-radius:24px!important;padding:22px!important;text-align:left;box-sizing:border-box;font:500 13px/1.6 Pretendard,system-ui,sans-serif!important}
+#sheetPaste{--sp-ink:#142942;--sp-edge:#ffffffcd;--sp-fill:#ffffff86;--sp-btn:#225bd5;--sp-error:#af173e;color:var(--sp-ink)!important;position:fixed!important;inset:0!important;margin:auto!important;width:min(610px,94vw)!important;max-height:calc(100dvh - 124px)!important;overflow:auto!important;background:linear-gradient(130deg,#f7fcfff7,#dcecffed 60%,#ddfcfbf2)!important;border:1px solid var(--sp-edge)!important;box-shadow:0 20px 80px #13294849,inset 0 1px white!important;backdrop-filter:blur(16px);border-radius:24px!important;padding:22px!important;text-align:left;box-sizing:border-box;font:500 13px/1.6 Pretendard,system-ui,sans-serif!important}
 #sheetPaste:not([open]){display:none!important}
 :is(.dark,.zalnet-dark) #sheetPaste{--sp-ink:#eff6ff;--sp-fill:#ffffff12;--sp-edge:#ffffff33;--sp-error:#ffa6ac;background:linear-gradient(135deg,#19243bf7,#19334df7)!important;color-scheme:dark}
 #sheetPaste::backdrop{background:#0b1e3b55;backdrop-filter:blur(6px)}
