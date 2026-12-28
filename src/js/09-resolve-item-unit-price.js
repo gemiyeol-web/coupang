@@ -136,44 +136,6 @@ function resolveItemUnitPrice(skuId, prodName, fallbackUnitPrice = 0, fallbackQt
  XLSX.utils.book_append_sheet(wb, ws, '벤타매입발주서');
  await saveWorkbookFile(wb, `쿠팡_벤타코리아_매입발주서_${sheetNameInputVal}.xlsx`, `🟡 벤타코리아 매입 발주서 (${latestVentaPurchaseList.length}종 · 총 ${formatNum(sumBuy)}개) 저장 완료!`);
  }
- async function exportShipmentWaybillExcel() {
- const shipCenters = Object.entries(latestCenterTotals || {}).filter(([cname, stat]) => {
-  if (!stat || stat.qtySum <= 0) return false;
-  const info = classifyCenterShipping(cname, stat.boxesCeilSum, stat.boxesExactSum, Boolean(stat.hasManualBoxOverride));
-  return info.type === '쉽먼트(택배)';
- });
- if (shipCenters.length === 0) {
-  showToast('ℹ️ 현재 쉽먼트(택배, 9박스 이하)로 판정된 물류센터가 없습니다.');
-  return;
- }
- const sheetNameInputVal = (document.getElementById('sheetNameInput') ? document.getElementById('sheetNameInput').value.trim() : '') || formatLocalTodayYmd();
- const rows = shipCenters.map(([cname, stat], idx) => {
-  const logi = findLogisticsInfoByCenter(cname) || {};
-  const poStr = getCenterOrderNumbers(stat);
-  const itemSummary = (stat.items || []).map(it => `${it.name}(${it.qty}개/${it.boxesCeil}박스)`).join(' / ');
-  const remarkSummary = (stat.items || []).map(it => getCenterItemRemark(cname, it.name)).filter(Boolean).join(' / ');
-  return {
-   'No': idx + 1,
-   '물류센터(점포)': cname,
-   '받는분(점포명)': logi['점포명(고객명)'] || cname,
-   '전화번호1': logi['전화번호1'] || '',
-   '전화번호2': logi['전화번호2'] || '',
-   '우편번호': logi['우편번호'] || '',
-   '배송주소': logi['주소'] || '',
-   '출고박스수': stat.boxesCeilSum,
-   '총납품수량(개)': stat.qtySum,
-   '발주번호': poStr || '-',
-   '품목내역': itemSummary,
-   '물류비고': logi['비고'] || '',
-   '특이건메모': remarkSummary
-  };
- });
- const ws = XLSX.utils.json_to_sheet(rows);
- ws['!cols'] = [{ wch: 6 }, { wch: 14 }, { wch: 24 }, { wch: 16 }, { wch: 16 }, { wch: 10 }, { wch: 42 }, { wch: 12 }, { wch: 14 }, { wch: 20 }, { wch: 46 }, { wch: 22 }, { wch: 24 }];
- const wb = XLSX.utils.book_new();
- XLSX.utils.book_append_sheet(wb, ws, '쉽먼트_송장양식');
- await saveWorkbookFile(wb, `쿠팡_쉽먼트_택배송장양식_${sheetNameInputVal}.xlsx`, `📦 쉽먼트(택배) ${shipCenters.length}개 센터 송장용 엑셀 저장 완료!`);
- }
  function getCenterRemarkKey(centerName, prodName) {
  return `${String(centerName || '').trim()}__${String(prodName || '').trim()}`;
  }

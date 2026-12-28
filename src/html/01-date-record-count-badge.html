@@ -138,7 +138,7 @@
             </div>
             <div class="btn-group" style="align-items:center;">
               <button type="button" class="btn-success btn-sm" onclick="exportAllCenterItemsToExcel()" title="모든 물류센터의 품목별 납품수량 및 출고박스 상세 내역을 엑셀로 다운로드합니다.">전체 센터 품목·출고박스 엑셀 다운로드</button>
-              <button type="button" class="btn-outline btn-sm" style="border-color:#d97706; color:#92400e;" onclick="exportShipmentWaybillExcel()" title="쉽먼트(택배, 9박스 이하) 센터만 모아 쿠팡물류정보 배송지를 결합한 송장용 엑셀을 다운로드합니다.">쉽먼트(택배) 송장용 엑셀</button>
+              <button type="button" class="btn-outline btn-sm" onclick="exportMilkRunExcel()" title="밀크런 센터의 확정 품목을 납품일별로 저장합니다. 파렛트 수는 엑셀에서 직접 입력해 주세요.">밀크런 납품 엑셀 다운로드</button>
               <div class="header-search-wrap">
                 <input type="text" id="centerSummarySearchInput" class="header-search-input" placeholder="센터, 상품명, 발주번호 검색" oninput="filterCenterSummaryTable()" />
                 <button type="button" id="btnClearCenterSummarySearch" class="search-clear-x" onclick="clearCenterSummarySearch()" title="검색어 지우기">✕</button>
