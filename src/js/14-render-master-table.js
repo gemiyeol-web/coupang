@@ -30,12 +30,14 @@ function setInventoryView(button, view) {
  }
 }
 function renderMasterTable() {
+ if (!document.getElementById("masterTab")?.classList.contains("active")) return;
  syncSearchClearButtonsVisibility();
  const q = (document.getElementById('masterSearchInput') ? document.getElementById('masterSearchInput').value : "").trim().toLowerCase();
  const filterMode = document.getElementById('masterFilterMode') ? document.getElementById('masterFilterMode').value : 'ALL';
  const tbody = document.querySelector('#masterTable tbody');
  if (!tbody) return;
- tbody.innerHTML = '';
+ clearTimeout(window.__zMasterSearchTimer);
+ deskRows.clear(tbody);
  const missingOnly = tbody.closest('table').dataset.view === '4';
  let missingCount = 0;
  let validSkuItemCount = 0;
@@ -175,8 +177,7 @@ function renderMasterTable() {
   const __startIdx = (__curPage - 1) * __ps;
   const __endIdx = Math.min(__totalRows, __startIdx + __ps);
   const __pageRows = rowsToRender.slice(__startIdx, __endIdx);
-  const __frag = document.createDocumentFragment();
-  __pageRows.forEach(row => {
+  deskRows.render(tbody,__pageRows,row => {
 
   const { item, idx, isIgnored, isBundle, blockedStr, blockedList, prodRemark, compEval, isShortage, needsVentaAny } = row;
   const getTagClass = (slotNum) => slotNum === 1 ? 'primary' : (slotNum === 2 ? 'secondary' : 'tertiary');
@@ -382,9 +383,12 @@ function renderMasterTable() {
    <button class="btn-danger" onclick="deleteMasterItem(${idx})">삭제</button>
   </td>
   `;
-  __frag.appendChild(tr);
- });
- tbody.appendChild(__frag);
+  return tr;
+ },55);
+ if (highlightedMasterSku) {
+  const i=__pageRows.findIndex(r=>String(r.item.skuId).trim()===String(highlightedMasterSku).trim());
+  if(i>=0)deskRows.at(tbody,i);
+ }
  if (typeof window.renderMasterPagerUI === "function") window.renderMasterPagerUI(__totalRows, __curPage, __totalPages, __startIdx, __endIdx);
  }
  

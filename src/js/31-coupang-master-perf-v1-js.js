@@ -52,18 +52,6 @@
         <button type="button" class="z-pager-btn" ${curPage>=totalPages?"disabled":""} onclick="setMasterPage(${totalPages})">»</button>
       </div>`;
   };
-  const origSearch = window.onMasterSearchInput;
-  if (typeof origSearch === "function") {
-    window.onMasterSearchInput = function() {
-      highlightedMasterSku = null;
-      window.__zMasterPage = 1;
-      if (typeof syncSearchClearButtonsVisibility === "function") syncSearchClearButtonsVisibility();
-      clearTimeout(window.__zMasterSearchTimer);
-      window.__zMasterSearchTimer = setTimeout(() => {
-        if (typeof renderMasterTable === "function") renderMasterTable();
-      }, 160);
-    };
-  }
   const filterEl = document.getElementById("masterFilterMode");
   if (filterEl) {
     filterEl.addEventListener("change", () => { window.__zMasterPage = 1; }, true);

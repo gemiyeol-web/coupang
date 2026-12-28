@@ -148,10 +148,8 @@ function importFullBackup(e) {
  updateMasterBadge();
  updateInventoryBadge();
  renderInventoryDatalist();
- renderMasterTable();
  updateDateFilterDropdowns();
- renderAllDateTables();
- renderLogisticsInfoTable();
+ updateLogisticsInfoCountBadge();
  }
  function saveMasterItems() {
  safeSetStorage('jalnet_coupang_master_v3', JSON.stringify(masterItems));
@@ -180,6 +178,7 @@ function updateLogisticsInfoCountBadge() { const el=document.getElementById('log
 function saveLogisticsInfoRecords() { logisticsInfoRecords=logisticsInfoRecords.map(normalizeLogisticsInfoRecord).filter(x=>x['점포']); safeSetStorage('jalnet_coupang_logistics_info_v1',JSON.stringify(logisticsInfoRecords)); markLocalStateUpdated(); updateLogisticsInfoCountBadge(); }
 function renderLogisticsInfoTable() {
  const tb=document.getElementById('logisticsInfoTableBody'); if(!tb)return; updateLogisticsInfoCountBadge();
+ if (!document.getElementById('logisticsInfoTab')?.classList.contains('active')) return;
  if(!logisticsInfoRecords.length){tb.innerHTML='<tr><td colspan="10" style="text-align:center;color:#64748b;padding:24px">등록된 물류정보가 없습니다. 위에서 직접 추가하거나 엑셀로 업로드하세요.</td></tr>';return;}
  tb.innerHTML=logisticsInfoRecords.map((r,i)=>'<tr>'+LOGISTICS_INFO_FIELDS.slice(0,7).map(f=>'<td><input data-logistics-index="'+i+'" data-logistics-field="'+f+'" value="'+escapeHtml(r[f])+'" aria-label="'+f+'"></td>').join('')+'<td></td><td><input data-logistics-index="'+i+'" data-logistics-field="비고" value="'+escapeHtml(r['비고'])+'" aria-label="비고"></td><td><button class="btn-danger" onclick="deleteLogisticsInfoRecord('+i+')">삭제</button></td></tr>').join('');
 }

@@ -3,7 +3,7 @@
 html:root body{background:var(--zalnet-desktop-wallpaper,var(--zs-wall)) center/cover fixed!important;color:var(--zs-ink)!important;font-family:Pretendard,"Malgun Gothic",sans-serif!important}
 body>.container{background:transparent!important;box-shadow:none!important;border:none!important;max-width:1840px!important;margin-inline:auto!important;padding:clamp(10px,1.4vw,24px)!important;box-sizing:border-box!important}
 body :is(header,.nav-tabs,.action-bar,.filter-bar,.date-summary-quickbar,.popup-content,.popup-header,.logistics-modal-header,.version-modal-header,.table-header,.btn-header-date-wrap,.search-box-wrap,.alert-box){
-background:var(--zs-fill)!important;border:1px solid var(--zs-edge)!important;box-shadow:var(--zs-shadow)!important;color:var(--zs-ink)!important;border-radius:18px!important;backdrop-filter:blur(20px) saturate(150%)!important;box-sizing:border-box!important}
+background:var(--zs-fill)!important;border:1px solid var(--zs-edge)!important;box-shadow:var(--zs-shadow)!important;color:var(--zs-ink)!important;border-radius:18px!important;backdrop-filter:blur(16px) saturate(150%)!important;box-sizing:border-box!important}
 body :is(header,.action-bar,.filter-bar,.date-summary-quickbar,.table-header){padding:10px 14px!important;display:flex;flex-wrap:wrap!important;gap:8px!important;align-items:center!important;height:auto!important}
 body .header-title-row{min-width:0!important;flex-wrap:wrap!important}
 body :is(.nav-tabs,.kpi-grid){gap:8px!important;margin-block:12px!important}

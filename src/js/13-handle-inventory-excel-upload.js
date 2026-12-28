@@ -46,8 +46,10 @@ function handleInventoryExcelUpload(e) {
  }
  function onMasterSearchInput() {
  highlightedMasterSku = null;
+ window.__zMasterPage=1;
  syncSearchClearButtonsVisibility();
- renderMasterTable();
+ clearTimeout(window.__zMasterSearchTimer);
+ window.__zMasterSearchTimer=setTimeout(renderMasterTable,160);
  }
  function clearMasterSearchTextOnly() {
  const searchEl = document.getElementById('masterSearchInput');
@@ -79,7 +81,6 @@ function handleInventoryExcelUpload(e) {
  syncSearchClearButtonsVisibility();
  selectInventoryView(0);
  switchTab('masterTab', document.querySelectorAll('.tab-btn')[2]);
- renderMasterTable();
  showToast('🚨 기존 검색 기록을 초기화하고 이번 발주 재고 부족 품목만 표시합니다.');
  }
  function jumpToVentaPurchaseInMaster() {
@@ -91,7 +92,6 @@ function handleInventoryExcelUpload(e) {
  syncSearchClearButtonsVisibility();
  selectInventoryView(0);
  switchTab('masterTab', document.querySelectorAll('.tab-btn')[2]);
- renderMasterTable();
  showToast('🟡 벤타코리아 매입이 필요한 품목만 표시합니다.');
  }
  function jumpToMasterProduct(skuId, prodName, fallbackBoxQty, fallbackCost, fallbackPrice) {

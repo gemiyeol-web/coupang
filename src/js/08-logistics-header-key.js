@@ -33,6 +33,7 @@ function switchTab(tabId, btnEl) {
   const btns = document.querySelectorAll('.tab-btn');
   if (btns[idx]) btns[idx].classList.add('active');
  }
+ if (tabId === 'dateSummaryTab') renderAllDateTables();
  if (tabId === 'masterTab') { renderMasterTable(); }
  if (tabId === 'logisticsInfoTab') { renderLogisticsInfoTable(); }
  }
