@@ -576,7 +576,7 @@ setTimeout(reveal, 700);
 
   
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CoupangDesk · 쿠팡 관리 V6.4</title>
+  <title>CoupangDesk · 쿠팡 관리 V6.5</title>
   <link id="zalnet-font-pretendard" rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
   <link id="zalnet-font-jbmono" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700;800&display=swap" />
   <!-- SheetJS (xlsx-js-style) for Excel processing -->
@@ -1132,7 +1132,7 @@ html.cp-ready #cp-rail :is(nav,.cp-admin)>button:focus-visible{outline:2px solid
     <header>
       <div class="header-title-row">
         <h1>📦 잘넷 쿠팡 로켓배송 납품자료 자동 변환기</h1>
-        <span class="z-desk-meta-btn">V6.4</span>
+        <span class="z-desk-meta-btn">V6.5</span>
       </div>
       <div class="header-actions">
         <div class="btn-header-date-wrap" onclick="if(event.target.tagName!=='INPUT'){ const inp=document.getElementById('headerRefDateInput'); if(inp){ inp.focus(); if(inp.showPicker) try{inp.showPicker();}catch(e){} } }" title="최종수정일을 확인하고 직접 수정할 수 있습니다.">
@@ -1188,11 +1188,11 @@ html.cp-ready #cp-rail :is(nav,.cp-admin)>button:focus-visible{outline:2px solid
       <div class="action-bar">
         <div class="options">
           <label>
-            시트명:
+            시트명
             <input type="text" id="sheetNameInput" placeholder="예: 1016" value="납품자료" />
           </label>
           <label title="발주 LIST 내에 입고예정일/발주일이 없을 때 사용할 기본 납품일자입니다.">
-            기본 납품일:
+            기본 납품일
             <input type="date" id="defaultDateInput" />
           </label>
           <div id="cp-convert-prefs" hidden>          <label>
@@ -1278,8 +1278,8 @@ html.cp-ready #cp-rail :is(nav,.cp-admin)>button:focus-visible{outline:2px solid
               <div style="font-size:12px; color:var(--accent); font-weight:600; margin-top:2px;">출고 구분이나 박스 수를 선택해 실제 출고량을 수정할 수 있습니다.</div>
             </div>
             <div class="btn-group" style="align-items:center;">
-              <button type="button" class="btn-success btn-sm" onclick="exportAllCenterItemsToExcel()" title="모든 물류센터의 품목별 납품수량 및 출고박스 상세 내역을 엑셀로 다운로드합니다.">전체 센터 품목·출고박스 엑셀 다운로드</button>
-              <button type="button" class="btn-outline btn-sm" onclick="exportMilkRunExcel()" title="밀크런 센터의 확정 품목을 납품일별로 저장합니다. 파렛트 수는 엑셀에서 직접 입력해 주세요.">밀크런 납품 엑셀 다운로드</button>
+              <button type="button" class="btn-success btn-sm" onclick="exportAllCenterItemsToExcel()" title="모든 물류센터의 품목별 납품수량 및 출고박스 상세 내역을 엑셀로 다운로드합니다.">센터별 출고 엑셀</button>
+              <button type="button" class="btn-outline btn-sm" onclick="exportMilkRunExcel()" title="밀크런 센터의 확정 품목을 납품일별로 저장합니다. 파렛트 수는 엑셀에서 직접 입력해 주세요.">밀크런 납품 엑셀</button>
               <div class="header-search-wrap">
                 <input type="text" id="centerSummarySearchInput" class="header-search-input" placeholder="센터, 상품명, 발주번호 검색" oninput="filterCenterSummaryTable()" />
                 <button type="button" id="btnClearCenterSummarySearch" class="search-clear-x" onclick="clearCenterSummarySearch()" title="검색어 지우기">✕</button>
@@ -1291,14 +1291,14 @@ html.cp-ready #cp-rail :is(nav,.cp-admin)>button:focus-visible{outline:2px solid
               <thead>
                 <tr>
                   <th>물류센터</th>
-                  <th>출고 구분 (밀크런 / 쉽먼트)</th>
-                  <th class="num">납품 SKU 수</th>
-                  <th class="num">납품 총수량</th>
-                  <th class="num">실제 출고 박스수</th>
+                  <th>출고 구분</th>
+                  <th class="num">SKU</th>
+                  <th class="num">납품 수량</th>
+                  <th class="num">출고 박스</th>
                   <th class="num">센터 매출(VAT별도)</th>
                   <th class="num">센터 매출(VAT포함)</th>
                   <th class="num" id="thCenterProfit">센터 예상수익(VAT별도)</th>
-                  <th>품목별 박스 내역 (발주번호·비고·수량 수정/삭제)</th>
+                  <th>품목별 박스 내역 · 수정</th>
                 </tr>
               </thead>
               <tbody></tbody>
@@ -1346,21 +1346,52 @@ html.cp-ready #cp-rail :is(nav,.cp-admin)>button:focus-visible{outline:2px solid
     </div>
     <div id="dateSummaryTab" class="tab-content">
       <div class="table-card date-summary-card">
-        <div class="table-header">
-          <div>
-            <span>기간별 납품 실적</span>
-            <div style="font-size:12px; color:var(--accent); font-weight:600; margin-top:3px;">
-              납품일을 선택하면 <b>발주서 변환</b>에서 해당 일자의 자료가 열립니다.
+        <div class="cp-period">
+          <div class="cp-toolbar">
+            <div class="date-summary-quickbar" role="group" aria-label="빠른 실적 기간 선택">
+          <button type="button" class="date-quick-btn" data-range="thisMonth" aria-pressed="false" onclick="setDateQuickRange('thisMonth')">이번 달</button>
+          <button type="button" class="date-quick-btn" data-range="lastMonth" aria-pressed="false" onclick="setDateQuickRange('lastMonth')">지난 달</button>
+          <button type="button" class="date-quick-btn" data-range="thisYear" aria-pressed="false" onclick="setDateQuickRange('thisYear')">올해</button>
+          <button type="button" class="date-quick-btn active" data-range="all" aria-pressed="true" onclick="setDateQuickRange('all')">전체</button>
+            </div>
+            <div class="cp-modes">
+              <div role="group" aria-label="실적 정산 기준" data-choice="dailyVat"></div>
+              <select hidden id="dailyVat"><option value="supply">VAT 별도</option><option value="vat">VAT 포함</option></select>
             </div>
           </div>
-          <div class="btn-group">
-            <button class="btn-outline btn-sm" onclick="toggleCollapsibleForm('manualDateFormWrap', this, '수동 실적 입력 열기', '수동 실적 입력 닫기')">수동 실적 입력 열기</button>
-            <button class="btn-primary btn-sm" onclick="document.getElementById('batchListInput').click()">발주 LIST 여러 파일 일괄 등록</button>
-            <input type="file" id="batchListInput" accept=".xlsx,.xls,.csv" multiple onchange="handleBatchListUpload(event)" />
-            <button class="btn-success btn-sm" onclick="exportDateSummaryToExcel()">연/월/일 소계 엑셀 다운로드</button>
-            <button class="btn-outline btn-sm" onclick="clearAllDateRecords()">전체 초기화</button>
+          <div class="cp-toolbar">
+            <label>납품일
+              <select id="tabYearFilter" onchange="onManualDateFilterChange()">
+                <option value="ALL">전체 연도</option>
+              </select>
+            </label>
+            <label>
+              <select id="tabMonthFilter" aria-label="납품 월" onchange="onManualDateFilterChange()">
+                <option value="ALL">전체 월</option>
+                <option value="01">1월</option><option value="02">2월</option><option value="03">3월</option>
+                <option value="04">4월</option><option value="05">5월</option><option value="06">6월</option>
+                <option value="07">7월</option><option value="08">8월</option><option value="09">9월</option>
+                <option value="10">10월</option><option value="11">11월</option><option value="12">12월</option>
+              </select>
+            </label>
+            <label>
+              <input type="date" id="tabStartDate" aria-label="납품 시작일" onchange="onManualDateFilterChange()" /> ~
+              <input type="date" id="tabEndDate" aria-label="납품 종료일" onchange="onManualDateFilterChange()" />
+            </label>
+            <button class="btn-outline btn-sm" onclick="resetDateFilters()">초기화</button>
           </div>
         </div>
+        <div class="cs-stats" id="dateSummaryDashboard" aria-live="polite"></div>
+        <section class="cp-ledger">
+          <div class="cp-toolbar">
+            <div><strong>기간별 납품 실적</strong><div id="cp-date-info"></div></div>
+            <div class="btn-group">
+              <button class="btn-outline btn-sm" onclick="toggleCollapsibleForm('manualDateFormWrap', this, '수동 입력', '입력 닫기')">수동 입력</button>
+              <button class="btn-primary btn-sm" onclick="document.getElementById('batchListInput').click()">실적 일괄 등록</button>
+              <input type="file" id="batchListInput" accept=".xlsx,.xls,.csv" multiple onchange="handleBatchListUpload(event)" />
+              <button class="btn-outline btn-sm" onclick="clearAllDateRecords()">전체 초기화</button>
+            </div>
+          </div>
         <div class="collapsible-form" id="manualDateFormWrap">
           <div class="form-group">
             <label>납품일자 (연-월-일)</label>
@@ -1398,62 +1429,29 @@ html.cp-ready #cp-rail :is(nav,.cp-admin)>button:focus-visible{outline:2px solid
             <button class="btn-primary" style="width:100%; padding:7px 12px;" onclick="addManualDateRecord()">저장/반영</button>
           </div>
         </div>
-        <div class="date-summary-quickbar" role="group" aria-label="빠른 실적 기간 선택">
-          <strong>빠른 기간</strong>
-          <button type="button" class="date-quick-btn" data-range="thisMonth" aria-pressed="false" onclick="setDateQuickRange('thisMonth')">이번 달</button>
-          <button type="button" class="date-quick-btn" data-range="lastMonth" aria-pressed="false" onclick="setDateQuickRange('lastMonth')">지난 달</button>
-          <button type="button" class="date-quick-btn" data-range="thisYear" aria-pressed="false" onclick="setDateQuickRange('thisYear')">올해</button>
-          <button type="button" class="date-quick-btn active" data-range="all" aria-pressed="true" onclick="setDateQuickRange('all')">전체</button>
-          <span class="date-quickbar-hint">아래 날짜·연도·월 필터와 함께 사용할 수 있습니다.</span>
-        </div>
-        <div class="date-summary-dashboard" id="dateSummaryDashboard" aria-live="polite"></div>
-        <div class="filter-bar date-summary-filter-bar">
-          <div class="filter-group">
-            <span><b>보기 모드:</b></span>
-            <select id="tabGroupMode" onchange="renderAllDateTables()">
-              <option value="detail_with_subtotals" selected>연/월/일 상세 + 소계 함께 보기</option>
+
+          <div class="cp-toolbar cp-view">
+            <select id="tabGroupMode" aria-label="보기 모드" onchange="renderAllDateTables()">
+              <option value="detail_with_subtotals" selected>일자별 상세 + 소계</option>
               <option value="daily_only">일별 요약만 보기</option>
               <option value="monthly_only">월별 소계 요약만 보기</option>
               <option value="yearly_only">연도별 소계 요약만 보기</option>
             </select>
-            <span style="margin-left:6px;"><b>소계 표시:</b></span>
             <label><input type="checkbox" id="tabChkMonthSub" checked onchange="renderAllDateTables()" /> 월별 소계</label>
             <label><input type="checkbox" id="tabChkYearSub" checked onchange="renderAllDateTables()" /> 연도별 소계</label>
+
+            <div id="z-v73-quick-bar"></div>
           </div>
-          <div class="filter-group">
-            <label>연도:
-              <select id="tabYearFilter" onchange="onManualDateFilterChange()">
-                <option value="ALL">전체 연도</option>
-              </select>
-            </label>
-            <label>월:
-              <select id="tabMonthFilter" onchange="onManualDateFilterChange()">
-                <option value="ALL">전체 월</option>
-                <option value="01">1월</option><option value="02">2월</option><option value="03">3월</option>
-                <option value="04">4월</option><option value="05">5월</option><option value="06">6월</option>
-                <option value="07">7월</option><option value="08">8월</option><option value="09">9월</option>
-                <option value="10">10월</option><option value="11">11월</option><option value="12">12월</option>
-              </select>
-            </label>
-            <label>기간:
-              <input type="date" id="tabStartDate" onchange="onManualDateFilterChange()" /> ~
-              <input type="date" id="tabEndDate" onchange="onManualDateFilterChange()" />
-            </label>
-            <button class="btn-outline btn-sm" onclick="resetDateFilters()">필터 초기화</button>
-          </div>
-        </div>
         <div class="table-wrap date-summary-table-wrap" style="max-height: 600px;">
           <table id="tabDateSummaryTable" aria-label="일별·월별·연도별 납품 실적과 소계">
             <thead>
               <tr>
-                <th>연도</th>
-                <th>월</th>
-                <th>일자(상세보기)</th>
-                <th>발주건수 · 품목/센터 내역</th>
+                <th>납품일 · 발주서 보기</th>
+                <th>발주건수 · 품목/센터</th>
                 <th class="num">확정수량</th>
-                <th class="num">납품자료 반영 수량</th>
-                <th class="num">예상 매출 합계 (VAT별도)</th>
-                <th class="num">예상 매출 (VAT포함)</th>
+                <th class="num">납품 수량</th>
+                <th class="num">매출 (VAT별도)</th>
+                <th class="num">매출 (VAT포함)</th>
                 <th class="num" id="thDateProfit">예상 수익 (VAT별도)</th>
                 <th>관리</th>
               </tr>
@@ -1461,6 +1459,7 @@ html.cp-ready #cp-rail :is(nav,.cp-admin)>button:focus-visible{outline:2px solid
             <tbody></tbody>
           </table>
         </div>
+        </section>
       </div>
     </div>
     <div id="logisticsInfoTab" class="tab-content">
@@ -2181,6 +2180,7 @@ html.cp-ready #cp-rail :is(nav,.cp-admin)>button:focus-visible{outline:2px solid
  markLocalStateUpdated();
  }
  function saveCenterActualBoxOverrides() {
+ if(deliveryDialog.active)return;
  safeSetStorage('jalnet_coupang_center_box_overrides_v52', JSON.stringify(centerActualBoxOverrides || {}));
  markLocalStateUpdated();
  }
@@ -2755,6 +2755,7 @@ html.cp-ready #cp-rail :is(nav,.cp-admin)>button:focus-visible{outline:2px solid
  updateMasterBadge();
  }
  function saveDateLedger() {
+ deliveryDialog.markChanged();
  safeSetStorage('jalnet_coupang_date_records_v1', JSON.stringify(dateLedgerRecords));
  markLocalStateUpdated();
  updateDateFilterDropdowns();
@@ -2820,6 +2821,7 @@ async function exportLogisticsInfoToExcel(){if(!logisticsInfoRecords.length){sho
 function getCenterOrderNumbers(stat){const seen=new Set(),out=[];(stat.items||[]).forEach(it=>String(it.poNumber||'').split(/[,/]+/).map(x=>x.trim()).filter(x=>x&&x!=='-').forEach(x=>{if(!seen.has(x)){seen.add(x);out.push(x);}}));return out.join('/');}
 
 function switchTab(tabId, btnEl) {
+ deliveryDialog.close();
  document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
  document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
  const targetEl = document.getElementById(tabId);
@@ -5859,7 +5861,8 @@ function renderMasterTable() {
          if(select.value===b.value)return;
          select.value=b.value;
          syncConversionModes();
-         if(select.id==='selVatDisplayMode')onVatDisplayModeChange();
+         if(select.id==='dailyVat')renderAllDateTables();
+         else if(select.id==='selVatDisplayMode')onVatDisplayModeChange();
          else refreshConversion();
        };
        group.append(b);
@@ -6120,8 +6123,8 @@ function renderMasterTable() {
   const listPrice = isNaN(Number(listPriceRaw)) ? 0 : Number(listPriceRaw);
   const canonicalName = mItem ? mItem.name : skuName;
   const resolvedSkuId = (mItem && mItem.skuId) ? mItem.skuId : skuId;
-  const cost = (mItem && mItem.cost > 0) ? Number(mItem.cost) : Number(row.__unitCost || 0);
-  const price = (mItem && mItem.price > 0) ? Number(mItem.price) : (listPrice > 0 ? listPrice : Number(row.__unitPrice || 0));
+  const cost = deliveryDialog.active && row.__unitCost!=null ? Number(row.__unitCost) : (mItem && mItem.cost > 0) ? Number(mItem.cost) : Number(row.__unitCost || 0);
+  const price = deliveryDialog.active && row.__unitPrice!=null ? Number(row.__unitPrice) : (mItem && mItem.price > 0) ? Number(mItem.price) : (listPrice > 0 ? listPrice : Number(row.__unitPrice || 0));
   const boxQty = (mItem && mItem.boxQty) ? Math.max(1, Number(mItem.boxQty)) : Math.max(1, Number(row.__boxQty || 1));
   const isMapped = !mappedProductSet || mappedProductSet.has(canonicalName) || mappedProductSet.has(skuName);
   const appliedQty = isMapped ? confirmedQty : 0;
@@ -6161,7 +6164,7 @@ function renderMasterTable() {
   }
   bucket.centerMap[center].qty += appliedQty;
  });
- recordRowsIntoPoHistory(listRows, fallbackDate);
+ if(!deliveryDialog.active)recordRowsIntoPoHistory(listRows, fallbackDate);
  const records = Object.values(byDate).map(b => {
   let revenueSupply = 0;
   let revenueVat = 0;
@@ -6297,9 +6300,9 @@ function renderMasterTable() {
  }
  return '';
  }
- function loadDateRecordToConverter(dateStr) {
+ function loadDateRecordToConverter(dateStr, inDialog=false) {
  if (!dateStr) return;
- backfillDateLedgerPoFromHistory();
+ if(!inDialog)backfillDateLedgerPoFromHistory();
  const found = dateLedgerRecords.find(r => r.date === dateStr) ||
        currentRunDateRecords.find(r => r.date === dateStr);
  if (!found) {
@@ -6449,22 +6452,22 @@ function renderMasterTable() {
  uploadedListFileNames = [`${rec.date}_실적장부복원`];
  activeLoadedLedgerDate = rec.date;
  centerActualBoxOverrides = {};
- saveCenterActualBoxOverrides();
  isCurrentOrderStockSettled = true;
- markOrderRowsSettled(syntheticRows, true);
+ if(!inDialog){saveCenterActualBoxOverrides();markOrderRowsSettled(syntheticRows,true)}
  document.getElementById('defaultDateInput').value = rec.date;
  const m = rec.date.match(/(\d{4})-(\d{2})-(\d{2})/);
  if (m) { document.getElementById('sheetNameInput').value = m[2] + m[3]; }
  const dropEl = document.getElementById('dropList');
  const statusEl = document.getElementById('statusList');
- if (dropEl && statusEl) {
+ if (!inDialog && dropEl && statusEl) {
   dropEl.classList.add('loaded');
   statusEl.style.color = 'var(--success)';
   statusEl.textContent = `✅ [${rec.date}] 연/월/일 실적에서 불러옴 (확정수량 ${formatNum(rec.confirmedQty)}개 · ${rec.skuCount || 1}종)`;
  }
 
- switchTab('converterTab', document.querySelectorAll('.tab-btn')[0]);
+ if(!inDialog)switchTab('converterTab', document.querySelectorAll('.tab-btn')[0]);
  processFiles({ skipLedgerUpsert: true, sourceRecord: rec });
+ if(inDialog)return;
  window.scrollTo({ top: 0, behavior: 'smooth' });
  showToast(`📂 [${rec.date}] 일자 납품자료를 자동 변환기 실행 탭에 불러왔습니다.`);
  }
@@ -6785,13 +6788,15 @@ function renderMasterTable() {
     if (!rowMeta[rIdx].skuId) rowMeta[rIdx].skuId = skuId;
     if (!rowMeta[rIdx].boxQty || rowMeta[rIdx].boxQty === 1) rowMeta[rIdx].boxQty = rowFallbackBoxQty;
    }
-   const bestPrice = (mItem && mItem.price > 0) ? mItem.price : rowFallbackPrice;
-   if (rowMeta[rIdx].price === 0 && bestPrice > 0) {
+   const restorePrice=deliveryDialog.active && row.__unitPrice!==undefined;
+   const bestPrice = restorePrice ? rowFallbackPrice : (mItem && mItem.price > 0) ? mItem.price : rowFallbackPrice;
+   if (restorePrice || (rowMeta[rIdx].price === 0 && bestPrice > 0)) {
     rowMeta[rIdx].price = bestPrice;
     ws[XLSX.utils.encode_cell({ r: rIdx, c: 1 })] = { t: 'n', v: bestPrice };
    }
-   const bestCost = (mItem && mItem.cost > 0) ? mItem.cost : rowFallbackCost;
-   if (rowMeta[rIdx].cost === 0 && bestCost > 0) {
+   const restoreCost=deliveryDialog.active && row.__unitCost!==undefined;
+   const bestCost = restoreCost ? rowFallbackCost : (mItem && mItem.cost > 0) ? mItem.cost : rowFallbackCost;
+   if (restoreCost || (rowMeta[rIdx].cost === 0 && bestCost > 0)) {
     rowMeta[rIdx].cost = bestCost;
     ws[XLSX.utils.encode_cell({ r: rIdx, c: 0 })] = { t: 'n', v: bestCost };
    }
@@ -6990,7 +6995,7 @@ function renderMasterTable() {
  ws['!ref'] = XLSX.utils.encode_range({ s: { r: 0, c: 0 }, e: { r: shipRow + 2, c: lastColIdx } });
  styleDeliveryWorksheet(ws, centerTotals, rowMode, maxProdRow, sumQtyRow, sumFinRow, sumVatRow, shipRow, centerEndCol);
  currentRunDateRecords = computeDateRecordsFromRows(listRows, mappedProductNamesSet);
- if (!opts.skipLedgerUpsert && document.getElementById('chkAutoSaveDateLedger').checked) { upsertLedgerRecords(currentRunDateRecords); } else {
+ if (!opts.skipLedgerUpsert && document.getElementById('chkAutoSaveDateLedger').checked) { upsertLedgerRecords(currentRunDateRecords); } else if(!deliveryDialog.active) {
   renderAllDateTables();
  }
  const centerProfitLabel = vatMode === 'vat' ? '센터 예상수익(VAT포함)' : '센터 예상수익(VAT별도)';
@@ -7326,20 +7331,22 @@ function renderMasterTable() {
   kpiStockSubEl.textContent = `마스터 탭에서 품목코드를 연결하세요`;
   }
  }
- const totalMargin = totalRevSupply > 0 ? ((totalProfitSupply / totalRevSupply) * 100).toFixed(1) : "0.0";
+ const shownRevenue = vatMode==='vat'?totalRevVat:totalRevSupply;
+ const shownProfit = vatMode==='vat'?totalProfitVat:totalProfitSupply;
+ const totalMargin = shownRevenue>0 ? (shownProfit*100/shownRevenue).toFixed(1) : "0.0";
+ const vatTag=vatMode==='vat'?'VAT 포함':'VAT 별도';
+ document.getElementById('kpiRevLabel').innerHTML='예상 매출 <em>'+vatTag+'</em>';
+ document.getElementById('kpiProfitLabel').innerHTML='예상 수익 <em>'+vatTag+'</em>';
+ document.getElementById('converterTab').dataset.tax=vatMode;
  if (vatMode === 'vat') {
-  document.getElementById('kpiRevLabel').textContent = '예상 매출 합계 (VAT포함)';
   document.getElementById('kpiRevenue').textContent = formatNum(totalRevVat) + "원";
   document.getElementById('kpiRevenueVat').textContent = `VAT별도(공급가): ${formatNum(totalRevSupply)}원`;
-  document.getElementById('kpiProfitLabel').textContent = '예상 수익 (VAT포함)';
   document.getElementById('kpiProfit').textContent = formatNum(totalProfitVat) + "원";
   document.getElementById('kpiMargin').textContent = `수익률 ${totalMargin}% · VAT별도 ${formatNum(totalProfitSupply)}원`;
   document.getElementById('thProdProfit').textContent = '수익(VAT포함 기준)';
  } else {
-  document.getElementById('kpiRevLabel').textContent = '예상 매출 합계 (VAT별도)';
   document.getElementById('kpiRevenue').textContent = formatNum(totalRevSupply) + "원";
   document.getElementById('kpiRevenueVat').textContent = `VAT포함: ${formatNum(totalRevVat)}원`;
-  document.getElementById('kpiProfitLabel').textContent = '예상 수익 (VAT별도)';
   document.getElementById('kpiProfit').textContent = formatNum(totalProfitSupply) + "원";
   document.getElementById('kpiMargin').textContent = `수익률 ${totalMargin}% · VAT포함 ${formatNum(totalProfitVat)}원`;
   document.getElementById('thProdProfit').textContent = '예상 수익(VAT별도)';
@@ -7691,7 +7698,8 @@ function renderMasterTable() {
   ? `${firstDet.center}: ${firstDet.qty}개(${firstDet.boxesCeil}박스)`
   : `${firstDet.center}: ${firstDet.qty}개(${firstDet.boxesCeil}박스) 외 ${item.details.length - 1}곳`;
   const displayProfit = vatMode === 'vat' ? item.profitVat : item.profitSupply;
-  const itemMargin = item.revSupply > 0 ? ((item.profitSupply / item.revSupply) * 100).toFixed(1) : '0.0';
+  const itemRevenue = vatMode==='vat'?item.revVat:item.revSupply;
+  const itemMargin = itemRevenue > 0 ? ((displayProfit / itemRevenue) * 100).toFixed(1) : '0.0';
   const compDetails = (item.bundleComponents || []).map(comp => {
   const slotIgnored = Boolean(item.noStockManage || comp.noStockManage);
   const grp = (!slotIgnored && comp.codeUpper) ? currentOrderDeductionByCode[comp.codeUpper] : null;
@@ -8017,6 +8025,7 @@ function renderMasterTable() {
  }).sort((a, b) => a.date.localeCompare(b.date));
  }
  function renderAllDateTables() {
+ if(deliveryDialog.active)return;
  if (document.getElementById('centerSalesTab')?.classList.contains('active')) return centerSales.refresh();
  if (!document.getElementById('dateSummaryTab')?.classList.contains('active')) return;
  renderDateSummaryTable('tabDateSummaryTable', dateLedgerRecords, true);
@@ -8033,20 +8042,16 @@ function renderMasterTable() {
  const dates = [...dateSet].sort();
  const rangeLabel = dates.length ? (dates[0] === dates[dates.length - 1] ? dates[0] : dates[0] + ' ~ ' + dates[dates.length - 1]) : '선택 기간 데이터 없음';
  const profit = vatMode === 'vat' ? totals.profitVat : totals.profit;
- const profitLabel = vatMode === 'vat' ? '예상 수익 · VAT포함 기준' : '예상 수익 · VAT별도';
  const revenue = vatMode === 'vat' ? totals.revenueVat : totals.revenue;
- const revenueLabel = vatMode === 'vat' ? '예상 매출 · VAT포함' : '예상 매출 · VAT별도';
- const cards = [
-  ['기간 / 납품일', rangeLabel, 'period'],
-  ['발주 건수', formatNum(totals.orderCount) + '건', ''],
-  ['확정 수량', formatNum(totals.confirmedQty) + '개', ''],
-  ['납품자료 반영', formatNum(totals.mappedQty) + '개', ''],
-  [revenueLabel, formatNum(revenue) + '원', 'sales'],
-  [profitLabel, formatNum(profit) + '원', 'profit']
+ const basis=vatMode==='vat'?'VAT 포함':'VAT 별도';
+ const cards=[
+  ['예상 매출',formatNum(revenue)+'원','sales'],
+  ['예상 수익',formatNum(profit)+'원','profit'],
+  ['수익률',revenue?(profit*100/revenue).toFixed(1)+'%':'—',''],
+  ['납품 수량',formatNum(totals.mappedQty)+'개','']
  ];
- host.innerHTML = `
-  ${cards.map(([label, value, cls]) => `<div class="date-summary-kpi ${cls}"><span class="date-summary-kpi-label">${escapeHtml(label)}</span><strong class="date-summary-kpi-value" title="${escapeHtml(value)}">${escapeHtml(value)}</strong></div>`).join('')}
- `;
+ host.innerHTML=cards.map(([name,value,cls])=>'<div class="cs-glass '+cls+'"><span>'+name+(cls?' <em>'+basis+'</em>':'')+'</span><strong>'+value+'</strong></div>').join('');
+ document.getElementById('cp-date-info').textContent=rangeLabel+' · 납품 '+dates.length+'일 · 발주 '+formatNum(totals.orderCount)+'건 · 확정 '+formatNum(totals.confirmedQty)+'개';
  }
  function createEmptyAccum() {
  return {
@@ -8287,21 +8292,22 @@ function renderMasterTable() {
  if (!tbody) return;
  tbody.innerHTML = '';
  clearPopupRegistryByScope('date');
- const vatMode = getVatDisplayMode();
+ const vatMode = document.getElementById('dailyVat').value;
+ document.getElementById('dateSummaryTab').dataset.tax=vatMode;
  const thProfitEl = document.getElementById('thDateProfit');
  if (thProfitEl) {
   thProfitEl.textContent = vatMode === 'vat'
-  ? '예상 수익 (VAT포함 기준 · 수익률)'
-  : '예상 수익 (VAT별도/수익률)';
+  ? '예상 수익 (VAT포함)'
+  : '예상 수익 (VAT별도)';
  }
  const filtered = filterDateRecords(rawRecords);
  renderDateSummaryDashboard(filtered, vatMode);
- const colSpan = showManageCol ? 10 : 9;
+ const colSpan = showManageCol ? 8 : 7;
  if (filtered.length === 0) {
   tbody.innerHTML = `
   <tr>
    <td colspan="${colSpan}" style="text-align:center; padding:26px; color:var(--muted);">
-   표시할 연/월/일별 납품 실적 데이터가 없습니다. [자동 변환기 실행] 또는 [📂 발주 LIST 여러 파일 일괄 등록]을 통해 집계해 주세요.
+   해당 기간에 납품 실적이 없습니다. 기간을 변경하거나 실적 일괄 등록으로 발주 파일을 추가하세요.
    </td>
   </tr>
   `;
@@ -8471,22 +8477,16 @@ function renderMasterTable() {
     }
     const tr = document.createElement('tr');
     tr.innerHTML = `
-    <td><b>${y}년</b></td>
-    <td><b>${Number(m)}월</b></td>
-    <td>
-     <span class="clickable-date-link" onclick="loadDateRecordToConverter('${rec.date}')" title="클릭하면 [${rec.date}] 납품자료를 자동 변환기 실행 탭에 다시 표시합니다">
-     📅 ${rec.date} ↗
-     </span>
-    </td>
+    <td><button type="button" class="clickable-date-link" aria-haspopup="dialog" onclick="deliveryDialog.open('${rec.date}')" title="이 날짜의 발주서 변환 창 열기">${rec.date} ↗</button></td>
     <td class="hover-pop-cell">${popCellHtml}</td>
     <td class="num"><b>${formatNum(rec.confirmedQty)}개</b></td>
     <td class="num"><b>${formatNum(rec.mappedQty)}개</b> <span style="font-size:11.5px; color:var(--accent);">(${formatNum(rec.totalBoxes)}박스)</span></td>
     <td class="num"><b>${formatNum(revSupply)}원</b></td>
     <td class="num" style="color:var(--muted);">${formatNum(revVat)}원</td>
-    <td class="num"><b style="color:var(--success);">${formatNum(shownProfit)}원</b> <span style="font-size:11.5px; color:var(--muted);">(${formatMargin(profitSupply, revSupply)})</span></td>
+    <td class="num"><b style="color:var(--success);">${formatNum(shownProfit)}원</b> <span style="font-size:11.5px; color:var(--muted);">(${formatMargin(shownProfit, vatMode==='vat'?revVat:revSupply)})</span></td>
     ${showManageCol ? `<td>
      <div style="display:flex; gap:5px;">
-     <button class="btn-outline btn-sm" style="padding:4px 8px; font-size:11.5px;" onclick="loadDateRecordToConverter('${rec.date}')" title="자동 변환기 실행 탭에 이 날짜 자료를 불러옵니다">불러오기</button>
+     <button class="btn-outline btn-sm" style="padding:4px 8px; font-size:11.5px;" onclick="loadDateRecordToConverter('${rec.date}')" title="발주서 변환 탭에서 계속 작업합니다">불러오기</button>
      <button class="btn-danger" onclick="deleteDateRecord('${rec.date}')">삭제</button>
      </div>
     </td>` : ''}
@@ -8514,15 +8514,13 @@ function renderMasterTable() {
    const trMonth = document.createElement('tr');
    trMonth.className = 'subtotal-month';
    trMonth.innerHTML = `
-   <td>${y}년</td>
-   <td>${Number(m)}월</td>
-   <td>📆 [월별 소계] ${y}년 ${Number(m)}월</td>
+   <td>월별 소계 · ${y}년 ${Number(m)}월</td>
    <td class="hover-pop-cell">${monthPopHtml}</td>
    <td class="num">${formatNum(ma.confirmedQty)}개</td>
    <td class="num">${formatNum(ma.mappedQty)}개 (${formatNum(ma.totalBoxes)}박스)</td>
    <td class="num">${formatNum(ma.revenue)}원</td>
    <td class="num">${formatNum(ma.revenueVat)}원</td>
-   <td class="num">${formatNum(maProfit)}원 (${formatMargin(ma.profit, ma.revenue)})</td>
+   <td class="num">${formatNum(maProfit)}원 (${formatMargin(maProfit, vatMode==='vat'?ma.revenueVat:ma.revenue)})</td>
    ${showManageCol ? `<td>-</td>` : ''}
    `;
    tbody.appendChild(trMonth);
@@ -8547,15 +8545,13 @@ function renderMasterTable() {
   const trYear = document.createElement('tr');
   trYear.className = 'subtotal-year';
   trYear.innerHTML = `
-   <td>${y}년</td>
-   <td>전체</td>
-   <td>📊 [연도별 소계] ${y}년 연간 합계</td>
+   <td>${y}년 연간 합계</td>
    <td class="hover-pop-cell">${yearPopHtml}</td>
    <td class="num">${formatNum(ya.confirmedQty)}개</td>
    <td class="num">${formatNum(ya.mappedQty)}개 (${formatNum(ya.totalBoxes)}박스)</td>
    <td class="num">${formatNum(ya.revenue)}원</td>
    <td class="num">${formatNum(ya.revenueVat)}원</td>
-   <td class="num">${formatNum(yaProfit)}원 (${formatMargin(ya.profit, ya.revenue)})</td>
+   <td class="num">${formatNum(yaProfit)}원 (${formatMargin(yaProfit, vatMode==='vat'?ya.revenueVat:ya.revenue)})</td>
    ${showManageCol ? `<td>-</td>` : ''}
   `;
   tbody.appendChild(trYear);
@@ -8578,15 +8574,13 @@ function renderMasterTable() {
  const trGrand = document.createElement('tr');
  trGrand.className = 'grand-total-row';
  trGrand.innerHTML = `
-  <td>총계</td>
-  <td>전체</td>
-  <td>🏆 [전체 총계 (Grand Total)]</td>
+  <td>전체 총계</td>
   <td class="hover-pop-cell">${grandPopHtml}</td>
   <td class="num">${formatNum(grandTotal.confirmedQty)}개</td>
   <td class="num">${formatNum(grandTotal.mappedQty)}개 (${formatNum(grandTotal.totalBoxes)}박스)</td>
   <td class="num">${formatNum(grandTotal.revenue)}원</td>
   <td class="num">${formatNum(grandTotal.revenueVat)}원</td>
-  <td class="num">${formatNum(grandProfit)}원 (${formatMargin(grandTotal.profit, grandTotal.revenue)})</td>
+  <td class="num">${formatNum(grandProfit)}원 (${formatMargin(grandProfit, vatMode==='vat'?grandTotal.revenueVat:grandTotal.revenue)})</td>
   ${showManageCol ? `<td>-</td>` : ''}
  `;
  tbody.appendChild(trGrand);
@@ -9295,23 +9289,6 @@ return String(str || '')
 .replace(/\s+/g, ' ')
 .trim();
 }
-function hideRowLoadButtons() {
-const tables = document.querySelectorAll('table');
-for (let t = 0; t < tables.length; t++) {
-const tbl = tables[t];
-const headerTxt = tbl.tHead ? (tbl.tHead.textContent || '') : (tbl.textContent || '').slice(0, 300);
-if (!(/일자/.test(headerTxt) && /(?:발주건수|확정수량|예상\s*매출)/.test(headerTxt))) continue;
-const btns = tbl.querySelectorAll('tbody td button, tbody td a');
-for (let i = 0; i < btns.length; i++) {
-const b = btns[i];
-if (cleanLabel(b.textContent) === '불러오기') {
-b.setAttribute('data-z-v71-hide-load', '1');
-const td = b.closest('td');
-if (td) td.setAttribute('data-z-v71-manage-cell', '1');
-}
-}
-}
-}
 function alignMenuTabs() {
 const candidates = document.querySelectorAll('button[onclick*="switchTab"], [role="tab"], nav button, header button, button');
 for (let i = 0; i < candidates.length; i++) {
@@ -9380,20 +9357,7 @@ sp.setAttribute('data-z-v71-num', '1');
 }
 }
 function runAll() {
-hideRowLoadButtons();
 alignMenuTabs();
-}
-function wrapSummaryRender() {
-if (typeof window.renderDateSummaryTable === 'function' && !window.renderDateSummaryTable.__zalnetV71Wrapped) {
-const orig = window.renderDateSummaryTable;
-const wrapped = function() {
-const res = orig.apply(this, arguments);
-hideRowLoadButtons();
-return res;
-};
-wrapped.__zalnetV71Wrapped = true;
-window.renderDateSummaryTable = wrapped;
-}
 }
 let timer = null;
 function scheduleRun(delay) {
@@ -9401,9 +9365,8 @@ clearTimeout(timer);
 timer = setTimeout(runAll, delay || 60);
 }
 function initV71() {
-wrapSummaryRender();
 runAll();
-setTimeout(() => { wrapSummaryRender(); runAll(); }, 220);
+setTimeout(runAll,220);
 setTimeout(runAll, 650);
 if (typeof MutationObserver !== 'undefined' && document.body) {
 new MutationObserver((mutations) => {
@@ -9446,25 +9409,7 @@ HTMLAnchorElement.prototype.click = guardedClick;
 const expandedMonths = new Set();
 let userTouchedAccordion = false;
 let isEnhancing = false;
-function findSummaryTable() {
-const tables = document.querySelectorAll('table');
-for (let i = 0; i < tables.length; i++) {
-const tbl = tables[i];
-const head = tbl.tHead ? (tbl.tHead.textContent || '') : (tbl.textContent || '').slice(0, 300);
-if (/일자/.test(head) && /(?:발주건수|확정수량|예상\s*매출)/.test(head)) return tbl;
-}
-return null;
-}
-function findYearSelect(table) {
-const scope = table.closest('.tab-content, section, main') || document;
-const selects = scope.querySelectorAll('select');
-for (let i = 0; i < selects.length; i++) {
-const sel = selects[i];
-const optText = Array.from(sel.options).map((o) => o.textContent || '').join(' ');
-if (/20\d{2}년/.test(optText) && !/1월.*12월/.test(optText)) return sel;
-}
-return null;
-}
+function findSummaryTable() { return document.getElementById('tabDateSummaryTable'); }
 function pad2(n) { return String(n).padStart(2, '0'); }
 function classifyRow(tr) {
 const txt = (tr.textContent || '').replace(/\s+/g, ' ').trim();
@@ -9486,7 +9431,7 @@ return { type: 'other', tr };
 function updateChevron(tr, isOpen) {
 let chev = tr.querySelector('.z-v73-chev');
 if (!chev) {
-const cell = tr.cells && tr.cells.length >= 3 ? tr.cells[2] : (tr.cells && tr.cells[0]);
+const cell = tr.cells[0];
 if (cell) {
 chev = document.createElement('span');
 chev.className = 'z-v73-chev';
@@ -9516,6 +9461,7 @@ tbody.addEventListener('click', function(e) {
 const monthRow = e.target && e.target.closest ? e.target.closest('tr.z-v73-month-row') : null;
 if (!monthRow || !tbody.contains(monthRow)) return;
 const hitBtn = e.target.closest('button, a, input');
+if(e.target.closest('.pop-trigger-wrap'))return;
 if (hitBtn) {
 const bTxt = (hitBtn.textContent || '').trim();
 if (/팝업|삭제|불러오기|상세/.test(bTxt)) return;
@@ -9532,43 +9478,15 @@ function renderQuickBar(table, tbody) {
 const scrollWrap = table.closest('.overflow-x-auto, .overflow-auto') || table.parentElement;
 if (!scrollWrap || !scrollWrap.parentElement) return;
 scrollWrap.classList.add('z-v73-table-scroll');
-const oldBar = document.getElementById('z-v72-quick-bar');
-if (oldBar) oldBar.remove();
-let bar = document.getElementById('z-v73-quick-bar');
-if (!bar) {
-bar = document.createElement('div');
-bar.id = 'z-v73-quick-bar';
-scrollWrap.parentElement.insertBefore(bar, scrollWrap);
-}
-const yearSelect = findYearSelect(table);
-bar.innerHTML = '';
-const leftGroup = document.createElement('div');
-leftGroup.className = 'z-v73-btn-group';
-if (yearSelect) {
-const opts = Array.from(yearSelect.options);
-const allOpts = opts.filter((o) => !/20\d{2}/.test(o.textContent || ''));
-const yearOpts = opts
-.filter((o) => /20\d{2}/.test(o.textContent || ''))
-.sort((a, b) => (b.textContent || '').localeCompare(a.textContent || ''));
-[...allOpts, ...yearOpts].forEach((opt) => {
-const btn = document.createElement('button');
-btn.type = 'button';
-btn.className = 'z-v73-qbtn' + (yearSelect.value === opt.value ? ' is-active' : '');
-btn.textContent = (opt.textContent || '').trim() || '전체';
-btn.addEventListener('click', () => {
-yearSelect.value = opt.value;
-userTouchedAccordion = false;
-yearSelect.dispatchEvent(new Event('change', { bubbles: true }));
-});
-leftGroup.appendChild(btn);
-});
-}
+const bar = document.getElementById('z-v73-quick-bar');
+bar.replaceChildren();
+bar.hidden=!tbody.querySelector('tr.z-v73-month-row')||!tbody.querySelector('tr.z-v73-day-row');
 const rightGroup = document.createElement('div');
 rightGroup.className = 'z-v73-btn-group';
 const btnExpandAll = document.createElement('button');
 btnExpandAll.type = 'button';
 btnExpandAll.className = 'z-v73-qbtn';
-btnExpandAll.textContent = '▾ 모두 펼치기';
+btnExpandAll.textContent = '모두 펼치기';
 btnExpandAll.addEventListener('click', () => {
 userTouchedAccordion = true;
 tbody.querySelectorAll('tr.z-v73-month-row').forEach((tr) => {
@@ -9580,7 +9498,7 @@ syncMonthVisibility(tbody);
 const btnCollapseAll = document.createElement('button');
 btnCollapseAll.type = 'button';
 btnCollapseAll.className = 'z-v73-qbtn';
-btnCollapseAll.textContent = '▸ 모두 접기';
+btnCollapseAll.textContent = '모두 접기';
 btnCollapseAll.addEventListener('click', () => {
 userTouchedAccordion = true;
 expandedMonths.clear();
@@ -9588,7 +9506,6 @@ syncMonthVisibility(tbody);
 });
 rightGroup.appendChild(btnExpandAll);
 rightGroup.appendChild(btnCollapseAll);
-bar.appendChild(leftGroup);
 bar.appendChild(rightGroup);
 }
 function enhanceSummaryTable() {
@@ -10502,7 +10419,7 @@ else initV93();
 </script>
 <script id="cp-selection-motion">
 (()=>{
- const groups='[data-choice],[data-sales-vat]';
+ const groups='[data-choice],[data-sales-vat],[data-sales-view],.date-summary-quickbar';
  const selected='button:is([aria-current="page"],[aria-pressed="true"])';
  const running=new WeakMap();
  document.addEventListener('click',event=>{
@@ -10521,7 +10438,7 @@ else initV93();
      drop.setAttribute('aria-hidden','true');
      drop.style.cssText='position:fixed;pointer-events:none;z-index:60;border-radius:999px;box-sizing:border-box;background:linear-gradient(140deg,#ffffff88,#96ceff55);border:1px solid #ffffffbb;box-shadow:inset 0 1px 3px white,0 3px 12px #2563eb26;';
      Object.assign(drop.style,{left:end.left+'px',top:end.top+'px',width:end.width+'px',height:end.height+'px'});
-     document.body.append(drop);
+     (group.closest('dialog')||document.body).append(drop);
      const x=start.left+start.width/2-end.left-end.width/2,y=start.top+start.height/2-end.top-end.height/2;
      const anim=drop.animate([
        {transform:'translate('+x+'px,'+y+'px) scaleX('+start.width/end.width+')',opacity:.7},
@@ -10537,47 +10454,43 @@ else initV93();
 </script>
 <style>#centerSalesTab {container-type:inline-size;color:var(--zs-ink);font-size:13px;font-variant-numeric:tabular-nums}
 #centerSalesTab * {box-sizing:border-box}
-#centerSalesTab .cs-glass {overflow:hidden}
-#centerSalesTab .cs-glass {border-radius:18px;border:1px solid var(--cp-edge);background:var(--cp-glass);box-shadow:var(--cp-shadow);min-width:0}
+:is(#centerSalesTab,#dateSummaryTab) .cs-glass {overflow:hidden;border-radius:18px;border:1px solid var(--cp-edge);background:var(--cp-glass);box-shadow:var(--cp-shadow);min-width:0}
 #centerSalesTab .cs-tools {display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:11px 15px}
 #centerSalesTab .cs-tools :is(input,select,button) {height:34px!important;min-width:0;width:auto!important;padding:0 12px!important;border-radius:14px!important;font-size:12px!important}
 #centerSalesTab .cs-tools input {flex:0 1 clamp(136px,22cqi,240px)}
-#centerSalesTab [data-sales-vat] {display:flex;margin-left:auto;padding:3px;border-radius:22px;background:var(--cp-faint);border:1px solid var(--cp-edge)}
-#centerSalesTab [data-sales-vat] button {border-radius:18px!important;border:0!important;background:transparent!important;color:var(--cp-muted)!important;box-shadow:none!important}
-#centerSalesTab [data-sales-vat] button[aria-pressed=true] {background:var(--cp-glass)!important;box-shadow:var(--cp-shadow)!important;color:var(--cp-blue)!important}
+#centerSalesTab :is([data-sales-vat],[data-sales-view]) {display:flex;margin-left:auto;padding:3px;border-radius:22px;background:var(--cp-faint);border:1px solid var(--cp-edge)}
+#centerSalesTab :is([data-sales-vat],[data-sales-view]) button {border-radius:18px!important;border:0!important;background:transparent!important;color:var(--cp-muted)!important;box-shadow:none!important}
+#centerSalesTab :is([data-sales-vat],[data-sales-view]) button[aria-pressed=true] {background:var(--cp-glass)!important;box-shadow:var(--cp-shadow)!important;color:var(--cp-blue)!important}
 .cs-stats,.cs-layout {display:grid;gap:12px;margin-top:14px;grid-template-columns:repeat(4,minmax(0,1fr))}
 .cs-stats>div {padding:16px 18px}
 .cs-stats strong {display:block;font-size:clamp(17px,1.8cqi,24px);margin-top:8px;letter-spacing:-.5px;overflow-wrap:anywhere}
-.cs-stats>div:first-child strong,.cs-focus,#cs-report .cs-line b {color:var(--cp-blue)!important}
-.cs-stats span,.cs-heading span,.cs-note,.cs-focus span,.cs-entry span:nth-child(2),.cs-head {color:var(--cp-muted);font-size:12px;font-weight:600}
-.cs-layout {grid-template-columns:minmax(640px,2fr) minmax(340px,1fr);align-items:start}
+.cs-stats>div:first-child strong,#cs-report .cs-line b {color:var(--cp-blue)!important}
+.cs-stats span,.cs-heading span,.cs-note,.cs-entry span:nth-child(2),.cs-head {color:var(--cp-muted);font-size:12px;font-weight:600}
+.cs-layout {grid-template-columns:minmax(704px,2fr) minmax(340px,1fr);align-items:start}
 .cs-layout section {padding:17px 14px}
-.cs-heading,.cs-focus {display:flex;justify-content:space-between;align-items:center;gap:8px;padding:0 5px 14px;font-size:15px}
+.cs-heading {display:flex;justify-content:space-between;align-items:center;gap:8px;padding:0 5px 14px;font-size:15px}
 .cs-heading strong,.cs-entry span:first-child {overflow-wrap:anywhere}
-.cs-scroll,.cs-items {max-height:max(330px,calc(100dvh - 410px));overflow:auto;scrollbar-width:thin}
-#cs-report .cs-line {display:grid!important;grid-template-columns:minmax(96px,1fr) minmax(108px,1.25fr) minmax(76px,.72fr) minmax(115px,1.1fr) minmax(109px,1fr);gap:10px!important;align-items:center;width:100%!important;min-width:630px;min-height:44px!important;height:auto!important;padding:10px!important;border:1px solid transparent!important;border-radius:11px!important;box-shadow:none!important;font:600 12px/1.4 Pretendard,sans-serif!important;text-align:right!important;white-space:normal!important;background:transparent!important}
+.cs-scroll,.cs-items {max-height:max(340px,calc(100dvh - 414px));overflow:auto;scrollbar-width:thin}
+#cs-report .cs-line {display:grid!important;grid-template-columns:minmax(96px,1fr) minmax(112px,1.25fr) minmax(76px,.72fr) minmax(106px,1fr) minmax(100px,1fr) minmax(55px,.55fr);gap:10px!important;align-items:center;width:100%!important;min-width:634px;min-height:44px!important;height:auto!important;padding:10px!important;border:1px solid transparent!important;border-radius:11px!important;box-shadow:none!important;font:600 12px/1.4 Pretendard,sans-serif!important;text-align:right!important;white-space:normal!important;background:transparent!important}
 #cs-report button.cs-line {color:var(--zs-ink)!important;cursor:pointer}
-#cs-report .cs-head {min-height:34px!important;position:sticky;top:0;z-index:1;background:var(--cp-glass)!important;backdrop-filter:blur(12px)}
+#cs-report .cs-head {min-height:34px!important;top:0}
 #cs-report .cs-line>span:first-child {text-align:left;overflow-wrap:anywhere}
 #cs-report .cs-line small {display:inline-block;min-width:23px;color:var(--cp-muted)}
 #cs-report button.cs-line>span:nth-child(2) {display:grid;grid-template-columns:1fr 46px;align-items:center}
 .cs-line i {display:block;height:7px;border-radius:8px;background:#6488be29}
 .cs-line i i {background:linear-gradient(90deg,#66baff,#2663e9)}
-#cs-report button.cs-line:hover {background:var(--cp-faint)!important}
-#cs-report button.cs-line[aria-pressed=true] {background:var(--cp-glass)!important;border-color:var(--cp-edge)!important;box-shadow:inset 3px 0 var(--cp-blue)!important}
 #cs-report .cs-loss {color:var(--cp-red)!important}
 #cs-report #cs-detail {padding:18px}
-#cs-detail .cs-heading {padding:0}
-.cs-focus {font-size:21px;font-weight:750;padding:8px 0 18px;flex-wrap:wrap}
-.cs-items {max-height:max(150px,calc(50dvh - 258px));margin-top:6px}
+#cs-detail .cs-heading {padding:0 0 18px}
+.cs-items {max-height:max(140px,calc(50dvh - 243px));margin-top:6px}
 .cs-items:not(:last-child) {margin-bottom:16px}
 .cs-entry {display:grid;grid-template-columns:1fr auto auto;gap:12px;align-items:center;padding:10px 4px 10px 0;border-top:1px solid var(--cp-edge);font-size:12px;line-height:1.45}
 .cs-note {margin:12px 6px}
 .cs-empty {margin-top:14px;text-align:center;padding:64px 18px}
 .cs-empty strong {display:block;margin-bottom:10px;font-size:18px}
-@container (max-width:1020px) {
+@container (max-width:1060px) {
  .cs-layout {grid-template-columns:minmax(0,1fr)}
- .cs-scroll {max-height:40vh}
+ .cs-scroll {max-height:max(270px,44vh)}
 }
 @container (max-width:690px) {
  .cs-stats {grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -10585,7 +10498,116 @@ else initV93();
 @layer cpWorkspace {
  #centerSalesTab button.cs-line:not(:disabled):hover {transform:none!important;outline:none!important;background:var(--cp-faint)!important}
 }
-</style>
+
+.cs-stats em, #converterTab .kpi-card .label em {display:inline-block;font:650 10px/1.6 Pretendard,sans-serif;color:var(--cp-blue);background:var(--cp-faint);padding:0 7px;border-radius:10px;margin-left:3px;white-space:nowrap}
+#cs-report :is(.cs-head,.cs-total).cs-line {position:sticky;z-index:1;background:var(--zs-head)!important;backdrop-filter:blur(14px)}
+#cs-report .cs-total.cs-line {bottom:0;box-shadow:inset 0 1px var(--cp-edge)!important;font-weight:750!important}
+#cs-report button.cs-line:focus-visible {outline:2px solid var(--cp-blue)!important;outline-offset:-2px}
+#cs-report .cs-scroll {scroll-padding-block:42px 46px;overscroll-behavior:contain}
+#cs-report #cs-modal {position:fixed;inset:0;margin:auto!important;padding:clamp(14px,2vw,24px)!important;width:min(940px,94vw);max-width:none;max-height:84dvh;overflow:auto;overscroll-behavior:contain;container-type:inline-size;border-radius:24px;border:1px solid var(--cp-edge);background:var(--zs-head);backdrop-filter:blur(22px) saturate(130%);box-shadow:0 18px 70px #0b1b3b38;color:var(--zs-ink);font-size:13px}
+#cs-modal::backdrop {background:#112a5145;backdrop-filter:blur(6px)}
+#cs-modal .cs-heading {padding:0}
+#cs-title {font-size:19px}
+#cs-modal .cs-meta,#cs-modal .cs-contacts {margin-top:7px;color:var(--cp-muted);font-size:12px;line-height:1.6;overflow-wrap:anywhere}
+#cs-modal .cs-contacts {display:flex;gap:4px 16px;flex-wrap:wrap;padding:9px 12px;border-radius:12px;background:var(--cp-faint)}
+#cs-modal .cs-contacts b {margin-right:4px;color:var(--zs-ink)}
+#cs-modal button {border-radius:20px!important;padding:0 14px!important;height:34px!important;font-size:12px!important}
+#cs-modal #cs-close {flex:none;background:var(--cp-glass)!important;box-shadow:var(--cp-shadow)!important;border:1px solid var(--cp-edge)!important;color:var(--zs-ink)!important}
+#cs-modal .cs-stats strong {font-size:clamp(15px,2.2cqi,20px)}
+#centerSalesTab #cs-modal .cs-switch {width:fit-content;margin:16px 0 12px}
+#cs-modal .cs-scroll {max-height:clamp(180px,calc(84dvh - 325px),460px)}
+#cs-report #cs-breakdown .cs-line {grid-template-columns:minmax(170px,2fr) .65fr 1fr 1fr .6fr;min-width:605px;border-radius:0!important;border-bottom-color:var(--cp-edge)!important}
+#cs-report #cs-breakdown small {display:block;font-size:11px;font-weight:500;margin-top:3px}
+#cs-report #cs-breakdown .cs-line:not(.cs-head):hover {background:var(--cp-faint)!important}
+
+@layer deskRailAlignment {
+html.cp-ready :is(#dateSummaryTab,#converterTab) {container-type:inline-size;font-variant-numeric:tabular-nums}
+html.cp-ready :is(#dateSummaryTab .date-summary-card,#converterTab .cp-summary) {background:none!important;box-shadow:none!important;border:0!important;padding:0!important;margin:0!important;backdrop-filter:none!important;overflow:visible!important}
+html.cp-ready :is(#dateSummaryTab .cp-period,#dateSummaryTab .cp-ledger,#converterTab .table-card,#converterTab .action-bar,#converterTab .kpi-card) {
+ box-sizing:border-box!important;min-width:0!important;background:var(--cp-glass)!important;color:var(--zs-ink)!important;border:1px solid var(--cp-edge)!important;border-radius:18px!important;padding:14px 15px!important;box-shadow:var(--cp-shadow)!important;margin:0 0 14px!important
+}
+html.cp-ready #dateSummaryTab .cp-period {display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px;padding:11px 15px!important}
+#dateSummaryTab .cp-toolbar {display:flex;align-items:center;flex-wrap:wrap;gap:8px;color:var(--zs-ink);font-size:12px}
+#dateSummaryTab .cp-period .cp-toolbar:first-child {display:contents}
+#dateSummaryTab .cp-period .cp-modes {margin-left:auto!important;order:3}
+#dateSummaryTab .cp-period .cp-toolbar:nth-child(2) {order:2}
+#dateSummaryTab .cp-toolbar :is(label,.cp-modes){display:inline-flex;align-items:center;gap:6px;margin:0!important}
+#dateSummaryTab :is(.date-summary-quickbar,[data-choice]) {display:inline-flex!important;flex-wrap:wrap;align-items:center;gap:2px!important;border:1px solid var(--cp-edge)!important;border-radius:22px!important;padding:3px!important;margin:0!important;background:var(--cp-faint)!important;box-shadow:none!important}
+#dateSummaryTab :is(.date-summary-quickbar,[data-choice]) button {width:auto!important;height:34px!important;min-width:0!important;background:transparent!important;box-shadow:none!important;color:var(--cp-muted)!important;border:0!important;border-radius:20px!important;font-size:12px!important;padding:0 12px!important}
+#dateSummaryTab [data-choice] svg {display:none!important}
+#dateSummaryTab .cp-toolbar button[aria-pressed=true] {color:var(--cp-blue)!important;background:var(--cp-glass)!important;box-shadow:var(--cp-shadow)!important}
+#dateSummaryTab .cp-toolbar :is(select,input:not([type=checkbox])) {height:34px!important;border-radius:13px!important;max-width:100%;padding:0 9px!important;font-size:12px!important}
+#dateSummaryTab #dateSummaryDashboard {margin:0 0 14px!important}
+#dateSummaryTab :is(.btn-group,#z-v73-quick-bar){margin-left:auto!important}
+#dateSummaryTab #z-v73-quick-bar {background:none!important;border:0!important;box-shadow:none!important;padding:0!important;margin-block:0!important;width:auto!important;min-height:0!important}
+#dateSummaryTab #z-v73-quick-bar[hidden]{display:none!important}
+#dateSummaryTab #z-v73-quick-bar .z-v73-qbtn,#dateSummaryTab button.clickable-date-link,#cp-delivery-dialog .cp-day-heading button {height:32px!important;border-radius:18px!important;padding:0 12px!important;color:var(--zs-ink)!important;background:var(--cp-glass)!important;box-shadow:var(--cp-shadow)!important;border:1px solid var(--cp-edge)!important;cursor:pointer!important;font:650 12px Pretendard,sans-serif!important}
+#dateSummaryTab button.clickable-date-link {color:var(--cp-blue)!important;white-space:nowrap!important}
+#dateSummaryTab .cp-ledger .cp-toolbar strong,#converterTab .table-header>div:first-child>span {font:750 15px Pretendard,sans-serif!important;color:var(--zs-ink)!important}
+#cp-date-info,#converterTab .table-header>div:first-child>div {color:var(--cp-muted)!important;font:550 12px/1.5 Pretendard,sans-serif!important;margin-top:4px!important}
+#dateSummaryTab .cp-view {margin:12px 0!important}
+#dateSummaryTab .cp-view label {font-weight:600}
+#dateSummaryTab .cp-ledger .collapsible-form.open {margin-top:12px!important}
+#converterTab #resultSection {margin:0!important;padding:0!important}
+#converterTab .cp-verification {margin:0 4px 12px!important}
+#converterTab #resultSection .kpi-grid {margin:0 0 14px!important;display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:12px!important}
+html.cp-ready #converterTab .kpi-grid .kpi-card {display:flex!important;flex-direction:column!important;justify-content:flex-start!important;gap:0!important;margin:0!important;min-height:0!important;padding:14px 16px!important}
+#converterTab .kpi-card:has(#kpiRevenue){order:-2}
+#converterTab .kpi-card:has(#kpiProfit){order:-1}
+html.cp-ready #converterTab .kpi-grid .kpi-card .value {color:var(--zs-ink)!important;font:750 clamp(16px,1.65cqi,23px)/1.3 Pretendard,sans-serif!important;letter-spacing:-.5px!important;margin:8px 0 4px!important}
+html.cp-ready #converterTab .kpi-grid .kpi-card #kpiRevenue.value {color:var(--cp-blue)!important}
+#converterTab .kpi-grid .kpi-card .sub {word-break:keep-all!important;overflow-wrap:anywhere;text-wrap:balance;font:500 11px/1.5 Pretendard,sans-serif!important}
+#converterTab .table-card .table-header {padding:0 2px 13px!important}
+#converterTab .table-header .btn-group {padding:0!important}
+html.cp-ready :is(#converterTab,#dateSummaryTab) .table-wrap {border:0!important;box-shadow:none!important;background:none!important;overflow:auto!important;max-height:max(330px,55dvh)!important;scrollbar-width:thin}
+html.cp-ready :is(#converterTab,#dateSummaryTab) :is(#tabDateSummaryTable,#centerSummaryTable,#productDetailTable) {background:none!important;min-width:100%!important;width:100%!important;table-layout:auto!important;border-spacing:0!important}
+html.cp-ready :is(#tabDateSummaryTable,#centerSummaryTable,#productDetailTable) :is(th,td) {border:0!important;border-bottom:1px solid var(--zs-line)!important;padding:7px 9px!important;height:auto!important;font-size:12px!important;text-align:left;vertical-align:middle!important}
+html.cp-ready :is(#tabDateSummaryTable,#centerSummaryTable,#productDetailTable) .num {text-align:right!important;white-space:nowrap!important}
+html.cp-ready :is(#tabDateSummaryTable,#centerSummaryTable,#productDetailTable) th {color:var(--cp-muted)!important;font-size:11.5px!important;background:var(--zs-head)!important;height:37px!important;white-space:nowrap!important}
+html.cp-ready #tabDateSummaryTable tbody tr {height:auto!important;background:transparent!important}
+html.cp-ready #tabDateSummaryTable tbody tr td {background:transparent!important;color:var(--zs-ink)!important;white-space:nowrap!important}
+html.cp-ready #tabDateSummaryTable tbody tr:is(.subtotal-month,.subtotal-year,.grand-total-row) td {background:var(--cp-faint)!important;color:var(--cp-blue)!important;font-weight:700!important}
+html.cp-ready #tabDateSummaryTable tbody .grand-total-row td {background:var(--zs-head)!important}
+html.cp-ready #tabDateSummaryTable tbody tr:hover td {background:var(--cp-glass)!important}
+#tabDateSummaryTable .pop-trigger-wrap {border:0!important;background:none!important;box-shadow:none!important;padding:0!important}
+#tabDateSummaryTable .pop-preview-text {font-size:11px!important}
+#tabDateSummaryTable .z-v73-chev {color:var(--cp-blue)!important;background:none!important}
+#dateSummaryTab[data-tax=supply] #tabDateSummaryTable td:nth-child(5),#dateSummaryTab[data-tax=vat] #tabDateSummaryTable td:nth-child(6),
+#converterTab[data-tax=supply] #centerSummaryTable td:nth-child(6),#converterTab[data-tax=vat] #centerSummaryTable td:nth-child(7),
+#converterTab[data-tax=supply] #productDetailTable td:nth-child(8),#converterTab[data-tax=vat] #productDetailTable td:nth-child(9) {color:var(--cp-blue)!important;font-weight:750!important}
+#cp-delivery-dialog {position:fixed!important;inset:0!important;margin:auto!important;box-sizing:border-box;width:min(1680px,96vw)!important;max-width:none!important;height:88dvh!important;max-height:calc(100dvh - 2 * max(var(--cp-top),var(--cp-bottom)) - 20px)!important;padding:0!important;border-radius:24px!important;border:1px solid var(--cp-edge)!important;box-shadow:0 16px 70px #0b1b3b38!important;background:var(--zs-head)!important;color:var(--zs-ink)!important;overflow:visible!important}
+#cp-delivery-dialog[open] {display:flex!important;flex-direction:column}
+#cp-delivery-dialog::backdrop {background:#112a5155;backdrop-filter:blur(6px)}
+#cp-delivery-dialog .cp-day-heading {display:flex;align-items:center;justify-content:space-between;font:750 18px Pretendard,sans-serif;padding:16px 22px!important;flex:none!important}
+#cp-delivery-dialog .cp-day-body {min-height:0;flex:1;overflow:auto;padding:0 20px 10px!important;overscroll-behavior:contain;border-radius:0 0 24px 24px}
+#cp-delivery-dialog #converterTab {display:block!important}
+#tabDateSummaryTable td:last-child button {white-space:nowrap!important;min-width:max-content!important;height:29px!important;min-height:0!important;padding:0 10px!important;font-size:11.5px!important;flex:none!important}
+#tabDateSummaryTable .btn-danger,#dateSummaryTab .cp-toolbar button[onclick^="clearAll"] {color:var(--cp-red)!important}
+#tabDateSummaryTable td:last-child>div {gap:5px!important;flex-wrap:nowrap!important}
+#tabDateSummaryTable tr.z-v73-grand-row td {position:sticky!important;bottom:0!important;z-index:2;backdrop-filter:blur(12px)}
+html.cp-ready :is(#centerSummaryTable,#productDetailTable,#tabDateSummaryTable) .num b[style*="--success"] {color:var(--cp-green)!important}
+html.cp-ready :is(#centerSummaryTable,#productDetailTable,#tabDateSummaryTable) .num b[style*="--danger"] {color:var(--cp-red)!important}
+#converterTab :is(#centerSummaryTable,#productDetailTable) tbody tr:not(.row-shortage,.row-blocked-violation):hover td:not(.sticky-prod-col) {background:var(--cp-faint)!important}
+html.cp-ready #converterTab .kpi-grid .kpi-card #kpiStockShortage.value[style*="--danger"] {color:var(--cp-red)!important}
+html.cp-ready #dateSummaryTab .table-wrap.date-summary-table-wrap {max-height:max(295px,calc(100dvh - 482px))!important}
+html:has(#cp-delivery-dialog[open]) {overflow:hidden!important}
+@container (max-width:1090px){
+ #dateSummaryTab .cp-period .cp-modes {order:1}
+ #dateSummaryTab .cp-period .cp-toolbar:nth-child(2) {flex-basis:100%}
+}
+@container (min-width:690px) and (max-width:1000px){
+ #converterTab #resultSection .kpi-grid {grid-template-columns:repeat(6,minmax(0,1fr))!important}
+ #converterTab .kpi-grid .kpi-card {grid-column:span 2}
+ #converterTab .kpi-grid .kpi-card:has(:is(#kpiShippingSplit,#kpiStockShortage)) {grid-column:span 3}
+}
+@container (width < 690px){
+ #converterTab #resultSection .kpi-grid {grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr))!important}
+ #converterTab .kpi-grid .kpi-card:last-child {grid-column:1/-1}
+}
+@container (max-width:690px){
+ #dateSummaryTab #dateSummaryDashboard {grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+}</style>
 <script>// Allocate saved item amounts once. Cumulative rounding keeps each item's total exact.
 function aggregateCenterSales(records, vat) {
  const centers = new Map();
@@ -10643,10 +10665,12 @@ const centerSales = (() => {
  const by = id => document.getElementById('cs-'+id);
  const year=by('year'), month=by('month'), search=by('search'), report=by('report');
  const modes=document.querySelectorAll('[data-sales-vat] button');
- let vat=false, selected, rows=[], visible=[], period='', periodSales=0;
+ let vat=false, rows=[], visible=[], period='', periodSales=0;
  const label = r => r.center || '센터 미지정';
  const ratio = (n,total) => total ? n/total : 0;
  const percent = n => (n*100).toFixed(1)+'%';
+ const margin = r => r.sales ? percent(r.profit/r.sales) : '—';
+ const basis = () => vat?'VAT 포함':'VAT 별도';
  const money = n => formatNum(n)+'원';
  const products = r => [...r.products.values()].sort((a,b)=>b.sales-a.sales);
  const days = r => [...r.days.entries()].sort(([a],[b])=>b.localeCompare(a));
@@ -10682,71 +10706,238 @@ const centerSales = (() => {
    }
    const total=totals(visible);
    const missing=visible.some(r=>!r.center);
-   const card=(name,value)=>`<div class="cs-glass"><span>${name}</span><strong>${value}</strong></div>`;
-   report.innerHTML=`<div class="cs-stats">
-     ${card('예상 매출',money(total.sales))}${card('예상 수익',money(total.profit))}
-     ${card('수익률',total.sales ? percent(total.profit/total.sales) : '—')}${card('납품 수량',formatNum(total.qty)+'개')}
-   </div>
+   const scope=term?'검색 결과':'전체';
+   const combined=combine(visible);
+   report.innerHTML=`${cards(total)}
    <div class="cs-layout">
      <section class="cs-glass">
-       <div class="cs-heading"><strong>센터별 매출 순위</strong><span>${visible.length-Number(missing)}개 센터 · 매출순</span></div>
+       <div class="cs-heading"><strong>센터별 매출 순위</strong><span>${visible.length-Number(missing)}개 센터 · 센터 선택 시 상세 보기</span></div>
        <div class="cs-scroll">
-         <div class="cs-line cs-head"><span>물류센터</span><span>기간 매출 비중</span><span>납품 수량</span><span>예상 매출</span><span>예상 수익</span></div>
+         <div class="cs-line cs-head"><span>물류센터</span><span>기간 매출 비중</span><span>납품 수량</span><span>예상 매출</span><span>예상 수익</span><span>수익률</span></div>
          ${visible.map((r,i)=>{
            const share=ratio(r.sales,periodSales);
-           return `<button type="button" class="cs-line" data-rank="${i}">
+           return `<button type="button" class="cs-line" data-rank="${i}" aria-haspopup="dialog">
              <span><small>${i+1}</small>${escapeHtml(label(r))}</span>
              <span><i><i style="width:${Math.max(0,Math.min(100,100*share))}%"></i></i>${percent(share)}</span>
-             <span>${formatNum(r.qty)}개</span><b>${money(r.sales)}</b>
-             <span class="${r.profit<0?'cs-loss':''}">${money(r.profit)}</span></button>`;
+             ${figures(r)}</button>`;
          }).join('')}
+         <div class="cs-line cs-total"><span>${scope} 합계</span><span>${percent(ratio(total.sales,periodSales))}</span>${figures(total)}</div>
        </div>
      </section>
-     <section class="cs-glass" id="cs-detail" aria-live="polite"></section>
+     <section class="cs-glass" id="cs-detail">
+       <div class="cs-heading"><strong>${scope} 집계</strong><span>납품 ${combined.days.size}일 · ${basis()}</span></div>
+       <strong>품목별 매출</strong><div class="cs-items">${products(combined).map(p=>line(p.name,p)).join('')}</div>
+       <strong>납품일별 매출</strong><div class="cs-items">${days(combined).map(([date,r])=>line(date,r)).join('')}</div>
+     </section>
    </div>
    <div class="cs-note">매출 비중은 조회 기간 전체 매출 기준입니다. 저장된 품목별 금액을 센터별 납품 수량에 따라 나눠 계산합니다. ${missing?'센터를 확인할 수 없는 실적은 센터 미지정에 포함됩니다.':''}</div>`;
-   select(visible.find(r=>r.center===selected) || visible[0]);
  }
- function select(row){
-   selected=row.center;
-   for(const b of report.querySelectorAll('[data-rank]')) b.setAttribute('aria-pressed',String(visible[b.dataset.rank]===row));
-   const line=(name,r)=>`<div class="cs-entry"><span>${escapeHtml(name)}</span><span>${formatNum(r.qty)}개</span><b>${money(r.sales)}</b></div>`;
-   by('detail').innerHTML=`<div class="cs-heading"><strong>${escapeHtml(label(row))}</strong><span>납품 ${row.days.size}일</span></div>
-     <div class="cs-focus">${money(row.sales)} <span>수익률 ${row.sales ? percent(row.profit/row.sales) : '—'}</span></div>
-     <strong>품목별 매출</strong><div class="cs-items">${products(row).map(p=>line(p.name,p)).join('')}</div>
-     <strong>납품일별 매출</strong><div class="cs-items">${days(row).map(([date,r])=>line(date,r)).join('')}</div>`;
+ function combine(list){
+   const result={days:new Map(),products:new Map()};
+   for(const row of list){
+     for(const field of ['days','products']){
+       for(const [key,r] of row[field]){
+         const map=result[field];
+         if(!map.has(key)) map.set(key,{...r});
+         else {
+           const sum=map.get(key);
+           sum.qty+=r.qty;
+           sum.sales+=r.sales;
+           sum.profit+=r.profit;
+         }
+       }
+     }
+   }
+   return result;
+ }
+ function line(name,r){
+   return `<div class="cs-entry"><span>${escapeHtml(name)}</span><span>${formatNum(r.qty)}개</span><b>${money(r.sales)}</b></div>`;
+ }
+ function cards(r){
+   const card=(name,value)=>`<div class="cs-glass"><span>${name}</span><strong>${value}</strong></div>`;
+   const badge=`<em>${basis()}</em>`;
+   return `<div class="cs-stats">
+     ${card('예상 매출 '+badge,money(r.sales))}${card('예상 수익 '+badge,money(r.profit))}
+     ${card('수익률',margin(r))}${card('납품 수량',formatNum(r.qty)+'개')}
+   </div>`;
+ }
+ function figures(r){
+   const loss=r.profit<0?'cs-loss':'';
+   return `<span>${formatNum(r.qty)}개</span><b>${money(r.sales)}</b>
+     <span class="${loss}">${money(r.profit)}</span><span class="${loss}">${margin(r)}</span>`;
+ }
+ function showCenter(row){
+   const dialog=document.createElement('dialog');
+   dialog.id='cs-modal';
+   dialog.setAttribute('aria-labelledby','cs-title');
+   const info=row.center && findLogisticsInfoByCenter(row.center);
+   const contacts=info ? ['점포명(고객명)','주소','전화번호1','전화번호2','E-mail','비고']
+     .filter(key=>info[key] && info[key]!==row.center).map(key=>`<span><b>${key}</b> ${escapeHtml(info[key])}</span>`).join('') : '';
+   dialog.innerHTML=`<div class="cs-heading">
+     <div><strong id="cs-title">${escapeHtml(label(row))} · 매출 상세</strong>
+       <div class="cs-meta">${escapeHtml(period)} · 납품 ${row.days.size}일 · 기간 매출 비중 ${percent(ratio(row.sales,periodSales))}</div>
+     </div>
+     <button type="button" id="cs-close" autofocus>닫기</button>
+   </div>
+   ${contacts?`<div class="cs-contacts">${contacts}</div>`:''}
+   ${cards(row)}
+   <div class="cs-switch" data-sales-view role="group" aria-label="센터 매출 상세 기준">
+     <button type="button">품목별 매출</button><button type="button">납품일별 매출</button>
+   </div>
+   <div class="cs-scroll" id="cs-breakdown"></div>`;
+   report.append(dialog);
+   const buttons=dialog.querySelectorAll('[data-sales-view] button');
+   const breakdown=by('breakdown');
+   function showBreakdown(daily){
+     buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(!!i===daily)));
+     const data=daily ? days(row) : products(row).map(p=>[p.name,p]);
+     breakdown.innerHTML=`<div class="cs-line cs-head"><span>${daily?'납품일':'상품명 · SKU'}</span><span>납품 수량</span><span>예상 매출</span><span>예상 수익</span><span>수익률</span></div>
+       ${data.map(([name,r])=>`<div class="cs-line"><span>${escapeHtml(name)}${r.sku?`<small>SKU ${escapeHtml(r.sku)}</small>`:''}</span>${figures(r)}</div>`).join('')}`;
+     breakdown.scrollTop=0;
+   }
+   buttons.forEach((b,i)=>b.onclick=()=>showBreakdown(!!i));
+   showBreakdown(false);
+   by('close').onclick=()=>dialog.close();
+   dialog.onclose=()=>dialog.remove();
+   dialog.onclick=e=>{
+     if(e.target!==dialog) return;
+     const box=dialog.getBoundingClientRect();
+     if(e.clientX<box.left || e.clientX>box.right || e.clientY<box.top || e.clientY>box.bottom) dialog.close();
+   };
+   dialog.showModal();
  }
  year.onchange=month.onchange=update;
  search.oninput=render;
  modes.forEach((b,i)=>b.onclick=()=>{vat=!!i;update()});
- by('reset').onclick=()=>{search.value=year.value=month.value='';vat=false;selected=undefined;update()};
+ by('reset').onclick=()=>{search.value=year.value=month.value='';vat=false;update()};
  report.onclick=e=>{
    const b=e.target.closest('[data-rank]');
-   if(b) select(visible[b.dataset.rank]);
+   if(b) showCenter(visible[b.dataset.rank]);
  };
  async function download(){
    if(!visible.length) return showToast('다운로드할 매출 내역이 없습니다.');
    try {
      const wb=XLSX.utils.book_new(), total=totals(visible);
-     const basis=vat?'VAT 포함':'VAT 별도';
+     const tax=basis();
      function sheet(title,headers,data,widths){
-       const ws=XLSX.utils.aoa_to_sheet([[period,basis,search.value.trim()],headers,...data]);
+       const ws=XLSX.utils.aoa_to_sheet([[period,tax,search.value.trim()],headers,...data]);
        ws['!cols']=widths.map(wch=>({wch}));
        XLSX.utils.book_append_sheet(wb,ws,title);
      }
      const metrics=['납품 수량','예상 매출(원)','예상 수익(원)'];
      const values=r=>[r.qty,r.sales,r.profit];
-     const summary=r=>[...values(r),percent(ratio(r.sales,periodSales)),r.sales?percent(r.profit/r.sales):'—'];
+     const summary=r=>[...values(r),percent(ratio(r.sales,periodSales)),margin(r)];
      sheet('센터별 매출',['물류센터',...metrics,'기간 매출 비중','수익률'],
        [...visible.map(r=>[label(r),...summary(r)]),['합계',...summary(total)]],[24,16,19,19,18,14]);
      sheet('품목별 매출',['물류센터','SKU','상품명',...metrics],
        visible.flatMap(r=>products(r).map(p=>[label(r),p.sku,p.name,...values(p)])),[24,18,50,16,19,19]);
      sheet('납품일별 매출',['물류센터','납품일',...metrics],
        visible.flatMap(r=>days(r).map(([d,v])=>[label(r),d,...values(v)])),[24,16,16,19,19]);
-     await saveWorkbookFile(wb,`쿠팡_센터별매출_${period}_${basis}.xlsx`,'센터별 매출 엑셀 저장 완료');
+     await saveWorkbookFile(wb,`쿠팡_센터별매출_${period}_${tax}.xlsx`,'센터별 매출 엑셀 저장 완료');
    } catch(e){showToast('매출 엑셀 저장 실패 · '+e.message)}
  }
  return {refresh,download};
+})();
+</script>
+<script>// Open a saved day in the existing converter without replacing the working order.
+const deliveryDialog = (() => {
+ const by=id=>document.getElementById(id);
+ const converter=by('converterTab');
+ const blankResults=by('resultSection').cloneNode(true);
+ for(const body of blankResults.querySelectorAll('tbody')) body.replaceChildren();
+ let modal=null;
+ function open(date){
+   if(modal || !dateLedgerRecords.some(r=>r.date===date)) return;
+   unpinAndHidePopup();
+   const old={listWb,uploadedListRows,uploadedListFileNames,outputWb,outputFilename,
+     currentOrderDeductionByCode,isCurrentOrderStockSettled,centerActualBoxOverrides,
+     currentRunDateRecords,activeLoadedLedgerDate,latestCenterTotals,latestVentaPurchaseList};
+   const oldPopups=Object.entries(popupDataRegistry).filter(([,item])=>item.scope==='conv');
+   const values=['sheetNameInput','defaultDateInput','selRowMode','selVatDisplayMode'].map(id=>[id,by(id).value]);
+   const previousTax=converter.dataset.tax;
+   const oldResults=by('resultSection'),drop=by('dropList'),panel=converter.querySelector('.cp-order-panel');
+   const hidden=panel.hidden,disabled=by('btnDownload').disabled,dropHidden=drop.hidden;
+   const trigger=document.activeElement, table=by('tabDateSummaryTable').parentElement;
+   const scroll=[table.scrollLeft,table.scrollTop],page=[window.scrollX,window.scrollY];
+   const dialog=document.createElement('dialog');
+   modal=dialog;
+   dialog.id='cp-delivery-dialog';
+   dialog.setAttribute('aria-labelledby','cp-delivery-title');
+   dialog.innerHTML='<div class="cp-day-heading"><strong id="cp-delivery-title">발주서 변환</strong><button type="button" autofocus>닫기</button></div><div class="cp-day-body"></div>';
+   dialog.querySelector('strong').textContent=date+' · 발주서 변환';
+   document.body.append(dialog);
+   const moved=[];
+   function move(node,parent){
+     const slot=document.createComment('delivery');
+     node.replaceWith(slot);
+     moved.push([node,slot]);
+     parent.append(node);
+   }
+   oldResults.replaceWith(blankResults.cloneNode(true));
+   move(converter,dialog.lastElementChild);
+   for(const id of ['floatingHoverPopup','confirmModal']) move(by(id),dialog);
+   function relayNotices(){
+     const host=by('zd-notices');
+     if(host?.parentElement===document.body) move(host,dialog);
+   }
+   const notices=new MutationObserver(relayNotices);
+   notices.observe(document.body,{childList:true});
+   relayNotices();
+   const nested=()=>by('confirmModal').style.display==='flex'||by('floatingHoverPopup').style.display==='flex';
+   dialog.onkeydown=e=>{
+     if(e.key==='Escape' && (nested() || e.target.matches('.ship-box-override-input')))e.preventDefault();
+   };
+   dialog.querySelector('button').onclick=close;
+   dialog.oncancel=e=>{e.preventDefault();if(!nested())close()};
+   dialog.onclick=e=>{
+     if(e.target!==dialog||nested())return;
+     const b=dialog.getBoundingClientRect();
+     if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)close();
+   };
+   dialog.restore=()=>{
+     notices.disconnect();
+     unpinAndHidePopup();
+     clearPopupRegistryByScope('conv');
+     for(const [key,item] of oldPopups)popupDataRegistry[key]=item;
+     ({listWb,uploadedListRows,uploadedListFileNames,outputWb,outputFilename,
+       currentOrderDeductionByCode,isCurrentOrderStockSettled,centerActualBoxOverrides,
+       currentRunDateRecords,activeLoadedLedgerDate,latestCenterTotals,latestVentaPurchaseList}=old);
+     for(const [id,value] of values)by(id).value=value;
+     syncConversionModes();
+     converter.dataset.tax=previousTax||getVatDisplayMode();
+     by('resultSection').replaceWith(oldResults);
+     panel.hidden=hidden;
+     drop.hidden=dropHidden;
+     by('btnDownload').disabled=disabled;
+     for(const [node,slot] of moved)slot.replaceWith(node);
+     dialog.close();
+     dialog.remove();
+     if(dialog.ledgerChanged){
+       renderAllDateTables();
+       const dateButton=[...table.querySelectorAll('.clickable-date-link')].find(b=>b.textContent.includes(date));
+       dateButton?.focus({preventScroll:true});
+     } else trigger?.focus({preventScroll:true});
+     table.scrollTo(...scroll);
+     window.scrollTo(...page);
+   };
+   try {
+     by('selVatDisplayMode').value=by('dailyVat').value;
+     syncConversionModes();
+     loadDateRecordToConverter(date,true);
+     dialog.showModal();
+     dialog.querySelector(".cp-day-body").scrollTop=0;
+   } catch(error){
+     close();
+     showToast('납품자료를 열 수 없습니다. '+error.message,'error');
+   }
+ }
+ function close(){
+   if(!modal)return;
+   const dialog=modal;
+   modal=null;
+   dialog.restore();
+ }
+ return {open,close,markChanged(){if(modal)modal.ledgerChanged=true},get active(){return !!modal}};
 })();
 </script>
 <script id="cp-navigation">
@@ -10754,7 +10945,7 @@ const centerSales = (() => {
  const root=document.documentElement,by=id=>document.getElementById(id);
  const tabs=['converterTab','dateSummaryTab','masterTab','logisticsInfoTab','centerSalesTab'];
  const labels=['발주서 변환','납품 실적','품목 · 재고','물류센터','센터별 매출'];
- const descriptions=['발주 리스트를 불러와 센터별 납품자료를 만드세요.','연도·월·일별 납품 수량과 소계를 조회합니다.','납품 품목과 창고 재고를 연결해 관리합니다.','센터별 주소와 입고 정보를 관리합니다.','저장된 납품 실적 기준 예상 매출과 수익입니다.'];
+ const descriptions=['발주 리스트를 불러와 센터별 납품자료를 만드세요.','납품일을 클릭하면 해당 날짜의 발주서 변환 창이 열립니다.','납품 품목과 창고 재고를 연결해 관리합니다.','센터별 주소와 입고 정보를 관리합니다.','저장된 납품 실적 기준 예상 매출과 수익입니다.'];
  const icons=['M4 8h16l-4-4m4 12H4l4 4','M4 4v16h16M9 15v-4m5 4V6m5 9V9','M3 7l9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5m-9 5v10M8 4.5l9 5','M20 10q0 5-8 12Q4 15 4 10a8 8 0 1 1 16 0M15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0','M4 15v5h16v-5M12 16V3m-5 5 5-5 5 5','M4 15v5h16v-5M12 3v13m-5-5 5 5 5-5','M3 6h7l2 3h9v11H3z','M4 6h16M4 12h16M4 18h16','M8 6l-6 6 6 6m8-12 6 6-6 6m-2-15-4 18',
  'M5 2h10l4 4v16H5zM14 2v6h5M8 12h8M8 16h6','M3 21V8l9-5 9 5v13H3zM7 21V11h10v10M7 15h10','M6 6l12 12M18 6 6 18',
  'M4 7h16M4 17h16M8 4v6m8 4v6','M3 4h18v13H3zM12 17v4m-4 0h8',
