@@ -8,23 +8,6 @@ return String(str || '')
 .replace(/\s+/g, ' ')
 .trim();
 }
-function hideRowLoadButtons() {
-const tables = document.querySelectorAll('table');
-for (let t = 0; t < tables.length; t++) {
-const tbl = tables[t];
-const headerTxt = tbl.tHead ? (tbl.tHead.textContent || '') : (tbl.textContent || '').slice(0, 300);
-if (!(/일자/.test(headerTxt) && /(?:발주건수|확정수량|예상\s*매출)/.test(headerTxt))) continue;
-const btns = tbl.querySelectorAll('tbody td button, tbody td a');
-for (let i = 0; i < btns.length; i++) {
-const b = btns[i];
-if (cleanLabel(b.textContent) === '불러오기') {
-b.setAttribute('data-z-v71-hide-load', '1');
-const td = b.closest('td');
-if (td) td.setAttribute('data-z-v71-manage-cell', '1');
-}
-}
-}
-}
 function alignMenuTabs() {
 const candidates = document.querySelectorAll('button[onclick*="switchTab"], [role="tab"], nav button, header button, button');
 for (let i = 0; i < candidates.length; i++) {
@@ -93,20 +76,7 @@ sp.setAttribute('data-z-v71-num', '1');
 }
 }
 function runAll() {
-hideRowLoadButtons();
 alignMenuTabs();
-}
-function wrapSummaryRender() {
-if (typeof window.renderDateSummaryTable === 'function' && !window.renderDateSummaryTable.__zalnetV71Wrapped) {
-const orig = window.renderDateSummaryTable;
-const wrapped = function() {
-const res = orig.apply(this, arguments);
-hideRowLoadButtons();
-return res;
-};
-wrapped.__zalnetV71Wrapped = true;
-window.renderDateSummaryTable = wrapped;
-}
 }
 let timer = null;
 function scheduleRun(delay) {
@@ -114,9 +84,8 @@ clearTimeout(timer);
 timer = setTimeout(runAll, delay || 60);
 }
 function initV71() {
-wrapSummaryRender();
 runAll();
-setTimeout(() => { wrapSummaryRender(); runAll(); }, 220);
+setTimeout(runAll,220);
 setTimeout(runAll, 650);
 if (typeof MutationObserver !== 'undefined' && document.body) {
 new MutationObserver((mutations) => {

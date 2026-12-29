@@ -27,21 +27,52 @@
     </div>
     <div id="dateSummaryTab" class="tab-content">
       <div class="table-card date-summary-card">
-        <div class="table-header">
-          <div>
-            <span>기간별 납품 실적</span>
-            <div style="font-size:12px; color:var(--accent); font-weight:600; margin-top:3px;">
-              납품일을 선택하면 <b>발주서 변환</b>에서 해당 일자의 자료가 열립니다.
+        <div class="cp-period">
+          <div class="cp-toolbar">
+            <div class="date-summary-quickbar" role="group" aria-label="빠른 실적 기간 선택">
+          <button type="button" class="date-quick-btn" data-range="thisMonth" aria-pressed="false" onclick="setDateQuickRange('thisMonth')">이번 달</button>
+          <button type="button" class="date-quick-btn" data-range="lastMonth" aria-pressed="false" onclick="setDateQuickRange('lastMonth')">지난 달</button>
+          <button type="button" class="date-quick-btn" data-range="thisYear" aria-pressed="false" onclick="setDateQuickRange('thisYear')">올해</button>
+          <button type="button" class="date-quick-btn active" data-range="all" aria-pressed="true" onclick="setDateQuickRange('all')">전체</button>
+            </div>
+            <div class="cp-modes">
+              <div role="group" aria-label="실적 정산 기준" data-choice="dailyVat"></div>
+              <select hidden id="dailyVat"><option value="supply">VAT 별도</option><option value="vat">VAT 포함</option></select>
             </div>
           </div>
-          <div class="btn-group">
-            <button class="btn-outline btn-sm" onclick="toggleCollapsibleForm('manualDateFormWrap', this, '수동 실적 입력 열기', '수동 실적 입력 닫기')">수동 실적 입력 열기</button>
-            <button class="btn-primary btn-sm" onclick="document.getElementById('batchListInput').click()">발주 LIST 여러 파일 일괄 등록</button>
-            <input type="file" id="batchListInput" accept=".xlsx,.xls,.csv" multiple onchange="handleBatchListUpload(event)" />
-            <button class="btn-success btn-sm" onclick="exportDateSummaryToExcel()">연/월/일 소계 엑셀 다운로드</button>
-            <button class="btn-outline btn-sm" onclick="clearAllDateRecords()">전체 초기화</button>
+          <div class="cp-toolbar">
+            <label>납품일
+              <select id="tabYearFilter" onchange="onManualDateFilterChange()">
+                <option value="ALL">전체 연도</option>
+              </select>
+            </label>
+            <label>
+              <select id="tabMonthFilter" aria-label="납품 월" onchange="onManualDateFilterChange()">
+                <option value="ALL">전체 월</option>
+                <option value="01">1월</option><option value="02">2월</option><option value="03">3월</option>
+                <option value="04">4월</option><option value="05">5월</option><option value="06">6월</option>
+                <option value="07">7월</option><option value="08">8월</option><option value="09">9월</option>
+                <option value="10">10월</option><option value="11">11월</option><option value="12">12월</option>
+              </select>
+            </label>
+            <label>
+              <input type="date" id="tabStartDate" aria-label="납품 시작일" onchange="onManualDateFilterChange()" /> ~
+              <input type="date" id="tabEndDate" aria-label="납품 종료일" onchange="onManualDateFilterChange()" />
+            </label>
+            <button class="btn-outline btn-sm" onclick="resetDateFilters()">초기화</button>
           </div>
         </div>
+        <div class="cs-stats" id="dateSummaryDashboard" aria-live="polite"></div>
+        <section class="cp-ledger">
+          <div class="cp-toolbar">
+            <div><strong>기간별 납품 실적</strong><div id="cp-date-info"></div></div>
+            <div class="btn-group">
+              <button class="btn-outline btn-sm" onclick="toggleCollapsibleForm('manualDateFormWrap', this, '수동 입력', '입력 닫기')">수동 입력</button>
+              <button class="btn-primary btn-sm" onclick="document.getElementById('batchListInput').click()">실적 일괄 등록</button>
+              <input type="file" id="batchListInput" accept=".xlsx,.xls,.csv" multiple onchange="handleBatchListUpload(event)" />
+              <button class="btn-outline btn-sm" onclick="clearAllDateRecords()">전체 초기화</button>
+            </div>
+          </div>
         <div class="collapsible-form" id="manualDateFormWrap">
           <div class="form-group">
             <label>납품일자 (연-월-일)</label>
@@ -79,62 +110,29 @@
             <button class="btn-primary" style="width:100%; padding:7px 12px;" onclick="addManualDateRecord()">저장/반영</button>
           </div>
         </div>
-        <div class="date-summary-quickbar" role="group" aria-label="빠른 실적 기간 선택">
-          <strong>빠른 기간</strong>
-          <button type="button" class="date-quick-btn" data-range="thisMonth" aria-pressed="false" onclick="setDateQuickRange('thisMonth')">이번 달</button>
-          <button type="button" class="date-quick-btn" data-range="lastMonth" aria-pressed="false" onclick="setDateQuickRange('lastMonth')">지난 달</button>
-          <button type="button" class="date-quick-btn" data-range="thisYear" aria-pressed="false" onclick="setDateQuickRange('thisYear')">올해</button>
-          <button type="button" class="date-quick-btn active" data-range="all" aria-pressed="true" onclick="setDateQuickRange('all')">전체</button>
-          <span class="date-quickbar-hint">아래 날짜·연도·월 필터와 함께 사용할 수 있습니다.</span>
-        </div>
-        <div class="date-summary-dashboard" id="dateSummaryDashboard" aria-live="polite"></div>
-        <div class="filter-bar date-summary-filter-bar">
-          <div class="filter-group">
-            <span><b>보기 모드:</b></span>
-            <select id="tabGroupMode" onchange="renderAllDateTables()">
-              <option value="detail_with_subtotals" selected>연/월/일 상세 + 소계 함께 보기</option>
+
+          <div class="cp-toolbar cp-view">
+            <select id="tabGroupMode" aria-label="보기 모드" onchange="renderAllDateTables()">
+              <option value="detail_with_subtotals" selected>일자별 상세 + 소계</option>
               <option value="daily_only">일별 요약만 보기</option>
               <option value="monthly_only">월별 소계 요약만 보기</option>
               <option value="yearly_only">연도별 소계 요약만 보기</option>
             </select>
-            <span style="margin-left:6px;"><b>소계 표시:</b></span>
             <label><input type="checkbox" id="tabChkMonthSub" checked onchange="renderAllDateTables()" /> 월별 소계</label>
             <label><input type="checkbox" id="tabChkYearSub" checked onchange="renderAllDateTables()" /> 연도별 소계</label>
+
+            <div id="z-v73-quick-bar"></div>
           </div>
-          <div class="filter-group">
-            <label>연도:
-              <select id="tabYearFilter" onchange="onManualDateFilterChange()">
-                <option value="ALL">전체 연도</option>
-              </select>
-            </label>
-            <label>월:
-              <select id="tabMonthFilter" onchange="onManualDateFilterChange()">
-                <option value="ALL">전체 월</option>
-                <option value="01">1월</option><option value="02">2월</option><option value="03">3월</option>
-                <option value="04">4월</option><option value="05">5월</option><option value="06">6월</option>
-                <option value="07">7월</option><option value="08">8월</option><option value="09">9월</option>
-                <option value="10">10월</option><option value="11">11월</option><option value="12">12월</option>
-              </select>
-            </label>
-            <label>기간:
-              <input type="date" id="tabStartDate" onchange="onManualDateFilterChange()" /> ~
-              <input type="date" id="tabEndDate" onchange="onManualDateFilterChange()" />
-            </label>
-            <button class="btn-outline btn-sm" onclick="resetDateFilters()">필터 초기화</button>
-          </div>
-        </div>
         <div class="table-wrap date-summary-table-wrap" style="max-height: 600px;">
           <table id="tabDateSummaryTable" aria-label="일별·월별·연도별 납품 실적과 소계">
             <thead>
               <tr>
-                <th>연도</th>
-                <th>월</th>
-                <th>일자(상세보기)</th>
-                <th>발주건수 · 품목/센터 내역</th>
+                <th>납품일 · 발주서 보기</th>
+                <th>발주건수 · 품목/센터</th>
                 <th class="num">확정수량</th>
-                <th class="num">납품자료 반영 수량</th>
-                <th class="num">예상 매출 합계 (VAT별도)</th>
-                <th class="num">예상 매출 (VAT포함)</th>
+                <th class="num">납품 수량</th>
+                <th class="num">매출 (VAT별도)</th>
+                <th class="num">매출 (VAT포함)</th>
                 <th class="num" id="thDateProfit">예상 수익 (VAT별도)</th>
                 <th>관리</th>
               </tr>
@@ -142,6 +140,7 @@
             <tbody></tbody>
           </table>
         </div>
+        </section>
       </div>
     </div>
     <div id="logisticsInfoTab" class="tab-content">

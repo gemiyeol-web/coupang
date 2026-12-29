@@ -26,8 +26,8 @@ function computeDateRecordsFromRows(listRows, mappedProductSet) {
   const listPrice = isNaN(Number(listPriceRaw)) ? 0 : Number(listPriceRaw);
   const canonicalName = mItem ? mItem.name : skuName;
   const resolvedSkuId = (mItem && mItem.skuId) ? mItem.skuId : skuId;
-  const cost = (mItem && mItem.cost > 0) ? Number(mItem.cost) : Number(row.__unitCost || 0);
-  const price = (mItem && mItem.price > 0) ? Number(mItem.price) : (listPrice > 0 ? listPrice : Number(row.__unitPrice || 0));
+  const cost = deliveryDialog.active && row.__unitCost!=null ? Number(row.__unitCost) : (mItem && mItem.cost > 0) ? Number(mItem.cost) : Number(row.__unitCost || 0);
+  const price = deliveryDialog.active && row.__unitPrice!=null ? Number(row.__unitPrice) : (mItem && mItem.price > 0) ? Number(mItem.price) : (listPrice > 0 ? listPrice : Number(row.__unitPrice || 0));
   const boxQty = (mItem && mItem.boxQty) ? Math.max(1, Number(mItem.boxQty)) : Math.max(1, Number(row.__boxQty || 1));
   const isMapped = !mappedProductSet || mappedProductSet.has(canonicalName) || mappedProductSet.has(skuName);
   const appliedQty = isMapped ? confirmedQty : 0;
@@ -67,7 +67,7 @@ function computeDateRecordsFromRows(listRows, mappedProductSet) {
   }
   bucket.centerMap[center].qty += appliedQty;
  });
- recordRowsIntoPoHistory(listRows, fallbackDate);
+ if(!deliveryDialog.active)recordRowsIntoPoHistory(listRows, fallbackDate);
  const records = Object.values(byDate).map(b => {
   let revenueSupply = 0;
   let revenueVat = 0;
@@ -203,9 +203,9 @@ function computeDateRecordsFromRows(listRows, mappedProductSet) {
  }
  return '';
  }
- function loadDateRecordToConverter(dateStr) {
+ function loadDateRecordToConverter(dateStr, inDialog=false) {
  if (!dateStr) return;
- backfillDateLedgerPoFromHistory();
+ if(!inDialog)backfillDateLedgerPoFromHistory();
  const found = dateLedgerRecords.find(r => r.date === dateStr) ||
        currentRunDateRecords.find(r => r.date === dateStr);
  if (!found) {
@@ -355,22 +355,22 @@ function computeDateRecordsFromRows(listRows, mappedProductSet) {
  uploadedListFileNames = [`${rec.date}_실적장부복원`];
  activeLoadedLedgerDate = rec.date;
  centerActualBoxOverrides = {};
- saveCenterActualBoxOverrides();
  isCurrentOrderStockSettled = true;
- markOrderRowsSettled(syntheticRows, true);
+ if(!inDialog){saveCenterActualBoxOverrides();markOrderRowsSettled(syntheticRows,true)}
  document.getElementById('defaultDateInput').value = rec.date;
  const m = rec.date.match(/(\d{4})-(\d{2})-(\d{2})/);
  if (m) { document.getElementById('sheetNameInput').value = m[2] + m[3]; }
  const dropEl = document.getElementById('dropList');
  const statusEl = document.getElementById('statusList');
- if (dropEl && statusEl) {
+ if (!inDialog && dropEl && statusEl) {
   dropEl.classList.add('loaded');
   statusEl.style.color = 'var(--success)';
   statusEl.textContent = `✅ [${rec.date}] 연/월/일 실적에서 불러옴 (확정수량 ${formatNum(rec.confirmedQty)}개 · ${rec.skuCount || 1}종)`;
  }
 
- switchTab('converterTab', document.querySelectorAll('.tab-btn')[0]);
+ if(!inDialog)switchTab('converterTab', document.querySelectorAll('.tab-btn')[0]);
  processFiles({ skipLedgerUpsert: true, sourceRecord: rec });
+ if(inDialog)return;
  window.scrollTo({ top: 0, behavior: 'smooth' });
  showToast(`📂 [${rec.date}] 일자 납품자료를 자동 변환기 실행 탭에 불러왔습니다.`);
  }

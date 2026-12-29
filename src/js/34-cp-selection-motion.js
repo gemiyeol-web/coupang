@@ -1,6 +1,6 @@
 
 (()=>{
- const groups='[data-choice],[data-sales-vat]';
+ const groups='[data-choice],[data-sales-vat],[data-sales-view],.date-summary-quickbar';
  const selected='button:is([aria-current="page"],[aria-pressed="true"])';
  const running=new WeakMap();
  document.addEventListener('click',event=>{
@@ -19,7 +19,7 @@
      drop.setAttribute('aria-hidden','true');
      drop.style.cssText='position:fixed;pointer-events:none;z-index:60;border-radius:999px;box-sizing:border-box;background:linear-gradient(140deg,#ffffff88,#96ceff55);border:1px solid #ffffffbb;box-shadow:inset 0 1px 3px white,0 3px 12px #2563eb26;';
      Object.assign(drop.style,{left:end.left+'px',top:end.top+'px',width:end.width+'px',height:end.height+'px'});
-     document.body.append(drop);
+     (group.closest('dialog')||document.body).append(drop);
      const x=start.left+start.width/2-end.left-end.width/2,y=start.top+start.height/2-end.top-end.height/2;
      const anim=drop.animate([
        {transform:'translate('+x+'px,'+y+'px) scaleX('+start.width/end.width+')',opacity:.7},

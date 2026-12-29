@@ -22,25 +22,7 @@ HTMLAnchorElement.prototype.click = guardedClick;
 const expandedMonths = new Set();
 let userTouchedAccordion = false;
 let isEnhancing = false;
-function findSummaryTable() {
-const tables = document.querySelectorAll('table');
-for (let i = 0; i < tables.length; i++) {
-const tbl = tables[i];
-const head = tbl.tHead ? (tbl.tHead.textContent || '') : (tbl.textContent || '').slice(0, 300);
-if (/일자/.test(head) && /(?:발주건수|확정수량|예상\s*매출)/.test(head)) return tbl;
-}
-return null;
-}
-function findYearSelect(table) {
-const scope = table.closest('.tab-content, section, main') || document;
-const selects = scope.querySelectorAll('select');
-for (let i = 0; i < selects.length; i++) {
-const sel = selects[i];
-const optText = Array.from(sel.options).map((o) => o.textContent || '').join(' ');
-if (/20\d{2}년/.test(optText) && !/1월.*12월/.test(optText)) return sel;
-}
-return null;
-}
+function findSummaryTable() { return document.getElementById('tabDateSummaryTable'); }
 function pad2(n) { return String(n).padStart(2, '0'); }
 function classifyRow(tr) {
 const txt = (tr.textContent || '').replace(/\s+/g, ' ').trim();
@@ -62,7 +44,7 @@ return { type: 'other', tr };
 function updateChevron(tr, isOpen) {
 let chev = tr.querySelector('.z-v73-chev');
 if (!chev) {
-const cell = tr.cells && tr.cells.length >= 3 ? tr.cells[2] : (tr.cells && tr.cells[0]);
+const cell = tr.cells[0];
 if (cell) {
 chev = document.createElement('span');
 chev.className = 'z-v73-chev';
@@ -92,6 +74,7 @@ tbody.addEventListener('click', function(e) {
 const monthRow = e.target && e.target.closest ? e.target.closest('tr.z-v73-month-row') : null;
 if (!monthRow || !tbody.contains(monthRow)) return;
 const hitBtn = e.target.closest('button, a, input');
+if(e.target.closest('.pop-trigger-wrap'))return;
 if (hitBtn) {
 const bTxt = (hitBtn.textContent || '').trim();
 if (/팝업|삭제|불러오기|상세/.test(bTxt)) return;
@@ -108,43 +91,15 @@ function renderQuickBar(table, tbody) {
 const scrollWrap = table.closest('.overflow-x-auto, .overflow-auto') || table.parentElement;
 if (!scrollWrap || !scrollWrap.parentElement) return;
 scrollWrap.classList.add('z-v73-table-scroll');
-const oldBar = document.getElementById('z-v72-quick-bar');
-if (oldBar) oldBar.remove();
-let bar = document.getElementById('z-v73-quick-bar');
-if (!bar) {
-bar = document.createElement('div');
-bar.id = 'z-v73-quick-bar';
-scrollWrap.parentElement.insertBefore(bar, scrollWrap);
-}
-const yearSelect = findYearSelect(table);
-bar.innerHTML = '';
-const leftGroup = document.createElement('div');
-leftGroup.className = 'z-v73-btn-group';
-if (yearSelect) {
-const opts = Array.from(yearSelect.options);
-const allOpts = opts.filter((o) => !/20\d{2}/.test(o.textContent || ''));
-const yearOpts = opts
-.filter((o) => /20\d{2}/.test(o.textContent || ''))
-.sort((a, b) => (b.textContent || '').localeCompare(a.textContent || ''));
-[...allOpts, ...yearOpts].forEach((opt) => {
-const btn = document.createElement('button');
-btn.type = 'button';
-btn.className = 'z-v73-qbtn' + (yearSelect.value === opt.value ? ' is-active' : '');
-btn.textContent = (opt.textContent || '').trim() || '전체';
-btn.addEventListener('click', () => {
-yearSelect.value = opt.value;
-userTouchedAccordion = false;
-yearSelect.dispatchEvent(new Event('change', { bubbles: true }));
-});
-leftGroup.appendChild(btn);
-});
-}
+const bar = document.getElementById('z-v73-quick-bar');
+bar.replaceChildren();
+bar.hidden=!tbody.querySelector('tr.z-v73-month-row')||!tbody.querySelector('tr.z-v73-day-row');
 const rightGroup = document.createElement('div');
 rightGroup.className = 'z-v73-btn-group';
 const btnExpandAll = document.createElement('button');
 btnExpandAll.type = 'button';
 btnExpandAll.className = 'z-v73-qbtn';
-btnExpandAll.textContent = '▾ 모두 펼치기';
+btnExpandAll.textContent = '모두 펼치기';
 btnExpandAll.addEventListener('click', () => {
 userTouchedAccordion = true;
 tbody.querySelectorAll('tr.z-v73-month-row').forEach((tr) => {
@@ -156,7 +111,7 @@ syncMonthVisibility(tbody);
 const btnCollapseAll = document.createElement('button');
 btnCollapseAll.type = 'button';
 btnCollapseAll.className = 'z-v73-qbtn';
-btnCollapseAll.textContent = '▸ 모두 접기';
+btnCollapseAll.textContent = '모두 접기';
 btnCollapseAll.addEventListener('click', () => {
 userTouchedAccordion = true;
 expandedMonths.clear();
@@ -164,7 +119,6 @@ syncMonthVisibility(tbody);
 });
 rightGroup.appendChild(btnExpandAll);
 rightGroup.appendChild(btnCollapseAll);
-bar.appendChild(leftGroup);
 bar.appendChild(rightGroup);
 }
 function enhanceSummaryTable() {

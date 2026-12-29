@@ -1,0 +1,88 @@
+@layer deskRailAlignment {
+html.cp-ready :is(#dateSummaryTab,#converterTab) {container-type:inline-size;font-variant-numeric:tabular-nums}
+html.cp-ready :is(#dateSummaryTab .date-summary-card,#converterTab .cp-summary) {background:none!important;box-shadow:none!important;border:0!important;padding:0!important;margin:0!important;backdrop-filter:none!important;overflow:visible!important}
+html.cp-ready :is(#dateSummaryTab .cp-period,#dateSummaryTab .cp-ledger,#converterTab .table-card,#converterTab .action-bar,#converterTab .kpi-card) {
+ box-sizing:border-box!important;min-width:0!important;background:var(--cp-glass)!important;color:var(--zs-ink)!important;border:1px solid var(--cp-edge)!important;border-radius:18px!important;padding:14px 15px!important;box-shadow:var(--cp-shadow)!important;margin:0 0 14px!important
+}
+html.cp-ready #dateSummaryTab .cp-period {display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px;padding:11px 15px!important}
+#dateSummaryTab .cp-toolbar {display:flex;align-items:center;flex-wrap:wrap;gap:8px;color:var(--zs-ink);font-size:12px}
+#dateSummaryTab .cp-period .cp-toolbar:first-child {display:contents}
+#dateSummaryTab .cp-period .cp-modes {margin-left:auto!important;order:3}
+#dateSummaryTab .cp-period .cp-toolbar:nth-child(2) {order:2}
+#dateSummaryTab .cp-toolbar :is(label,.cp-modes){display:inline-flex;align-items:center;gap:6px;margin:0!important}
+#dateSummaryTab :is(.date-summary-quickbar,[data-choice]) {display:inline-flex!important;flex-wrap:wrap;align-items:center;gap:2px!important;border:1px solid var(--cp-edge)!important;border-radius:22px!important;padding:3px!important;margin:0!important;background:var(--cp-faint)!important;box-shadow:none!important}
+#dateSummaryTab :is(.date-summary-quickbar,[data-choice]) button {width:auto!important;height:34px!important;min-width:0!important;background:transparent!important;box-shadow:none!important;color:var(--cp-muted)!important;border:0!important;border-radius:20px!important;font-size:12px!important;padding:0 12px!important}
+#dateSummaryTab [data-choice] svg {display:none!important}
+#dateSummaryTab .cp-toolbar button[aria-pressed=true] {color:var(--cp-blue)!important;background:var(--cp-glass)!important;box-shadow:var(--cp-shadow)!important}
+#dateSummaryTab .cp-toolbar :is(select,input:not([type=checkbox])) {height:34px!important;border-radius:13px!important;max-width:100%;padding:0 9px!important;font-size:12px!important}
+#dateSummaryTab #dateSummaryDashboard {margin:0 0 14px!important}
+#dateSummaryTab :is(.btn-group,#z-v73-quick-bar){margin-left:auto!important}
+#dateSummaryTab #z-v73-quick-bar {background:none!important;border:0!important;box-shadow:none!important;padding:0!important;margin-block:0!important;width:auto!important;min-height:0!important}
+#dateSummaryTab #z-v73-quick-bar[hidden]{display:none!important}
+#dateSummaryTab #z-v73-quick-bar .z-v73-qbtn,#dateSummaryTab button.clickable-date-link,#cp-delivery-dialog .cp-day-heading button {height:32px!important;border-radius:18px!important;padding:0 12px!important;color:var(--zs-ink)!important;background:var(--cp-glass)!important;box-shadow:var(--cp-shadow)!important;border:1px solid var(--cp-edge)!important;cursor:pointer!important;font:650 12px Pretendard,sans-serif!important}
+#dateSummaryTab button.clickable-date-link {color:var(--cp-blue)!important;white-space:nowrap!important}
+#dateSummaryTab .cp-ledger .cp-toolbar strong,#converterTab .table-header>div:first-child>span {font:750 15px Pretendard,sans-serif!important;color:var(--zs-ink)!important}
+#cp-date-info,#converterTab .table-header>div:first-child>div {color:var(--cp-muted)!important;font:550 12px/1.5 Pretendard,sans-serif!important;margin-top:4px!important}
+#dateSummaryTab .cp-view {margin:12px 0!important}
+#dateSummaryTab .cp-view label {font-weight:600}
+#dateSummaryTab .cp-ledger .collapsible-form.open {margin-top:12px!important}
+#converterTab #resultSection {margin:0!important;padding:0!important}
+#converterTab .cp-verification {margin:0 4px 12px!important}
+#converterTab #resultSection .kpi-grid {margin:0 0 14px!important;display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:12px!important}
+html.cp-ready #converterTab .kpi-grid .kpi-card {display:flex!important;flex-direction:column!important;justify-content:flex-start!important;gap:0!important;margin:0!important;min-height:0!important;padding:14px 16px!important}
+#converterTab .kpi-card:has(#kpiRevenue){order:-2}
+#converterTab .kpi-card:has(#kpiProfit){order:-1}
+html.cp-ready #converterTab .kpi-grid .kpi-card .value {color:var(--zs-ink)!important;font:750 clamp(16px,1.65cqi,23px)/1.3 Pretendard,sans-serif!important;letter-spacing:-.5px!important;margin:8px 0 4px!important}
+html.cp-ready #converterTab .kpi-grid .kpi-card #kpiRevenue.value {color:var(--cp-blue)!important}
+#converterTab .kpi-grid .kpi-card .sub {word-break:keep-all!important;overflow-wrap:anywhere;text-wrap:balance;font:500 11px/1.5 Pretendard,sans-serif!important}
+#converterTab .table-card .table-header {padding:0 2px 13px!important}
+#converterTab .table-header .btn-group {padding:0!important}
+html.cp-ready :is(#converterTab,#dateSummaryTab) .table-wrap {border:0!important;box-shadow:none!important;background:none!important;overflow:auto!important;max-height:max(330px,55dvh)!important;scrollbar-width:thin}
+html.cp-ready :is(#converterTab,#dateSummaryTab) :is(#tabDateSummaryTable,#centerSummaryTable,#productDetailTable) {background:none!important;min-width:100%!important;width:100%!important;table-layout:auto!important;border-spacing:0!important}
+html.cp-ready :is(#tabDateSummaryTable,#centerSummaryTable,#productDetailTable) :is(th,td) {border:0!important;border-bottom:1px solid var(--zs-line)!important;padding:7px 9px!important;height:auto!important;font-size:12px!important;text-align:left;vertical-align:middle!important}
+html.cp-ready :is(#tabDateSummaryTable,#centerSummaryTable,#productDetailTable) .num {text-align:right!important;white-space:nowrap!important}
+html.cp-ready :is(#tabDateSummaryTable,#centerSummaryTable,#productDetailTable) th {color:var(--cp-muted)!important;font-size:11.5px!important;background:var(--zs-head)!important;height:37px!important;white-space:nowrap!important}
+html.cp-ready #tabDateSummaryTable tbody tr {height:auto!important;background:transparent!important}
+html.cp-ready #tabDateSummaryTable tbody tr td {background:transparent!important;color:var(--zs-ink)!important;white-space:nowrap!important}
+html.cp-ready #tabDateSummaryTable tbody tr:is(.subtotal-month,.subtotal-year,.grand-total-row) td {background:var(--cp-faint)!important;color:var(--cp-blue)!important;font-weight:700!important}
+html.cp-ready #tabDateSummaryTable tbody .grand-total-row td {background:var(--zs-head)!important}
+html.cp-ready #tabDateSummaryTable tbody tr:hover td {background:var(--cp-glass)!important}
+#tabDateSummaryTable .pop-trigger-wrap {border:0!important;background:none!important;box-shadow:none!important;padding:0!important}
+#tabDateSummaryTable .pop-preview-text {font-size:11px!important}
+#tabDateSummaryTable .z-v73-chev {color:var(--cp-blue)!important;background:none!important}
+#dateSummaryTab[data-tax=supply] #tabDateSummaryTable td:nth-child(5),#dateSummaryTab[data-tax=vat] #tabDateSummaryTable td:nth-child(6),
+#converterTab[data-tax=supply] #centerSummaryTable td:nth-child(6),#converterTab[data-tax=vat] #centerSummaryTable td:nth-child(7),
+#converterTab[data-tax=supply] #productDetailTable td:nth-child(8),#converterTab[data-tax=vat] #productDetailTable td:nth-child(9) {color:var(--cp-blue)!important;font-weight:750!important}
+#cp-delivery-dialog {position:fixed!important;inset:0!important;margin:auto!important;box-sizing:border-box;width:min(1680px,96vw)!important;max-width:none!important;height:88dvh!important;max-height:calc(100dvh - 2 * max(var(--cp-top),var(--cp-bottom)) - 20px)!important;padding:0!important;border-radius:24px!important;border:1px solid var(--cp-edge)!important;box-shadow:0 16px 70px #0b1b3b38!important;background:var(--zs-head)!important;color:var(--zs-ink)!important;overflow:visible!important}
+#cp-delivery-dialog[open] {display:flex!important;flex-direction:column}
+#cp-delivery-dialog::backdrop {background:#112a5155;backdrop-filter:blur(6px)}
+#cp-delivery-dialog .cp-day-heading {display:flex;align-items:center;justify-content:space-between;font:750 18px Pretendard,sans-serif;padding:16px 22px!important;flex:none!important}
+#cp-delivery-dialog .cp-day-body {min-height:0;flex:1;overflow:auto;padding:0 20px 10px!important;overscroll-behavior:contain;border-radius:0 0 24px 24px}
+#cp-delivery-dialog #converterTab {display:block!important}
+#tabDateSummaryTable td:last-child button {white-space:nowrap!important;min-width:max-content!important;height:29px!important;min-height:0!important;padding:0 10px!important;font-size:11.5px!important;flex:none!important}
+#tabDateSummaryTable .btn-danger,#dateSummaryTab .cp-toolbar button[onclick^="clearAll"] {color:var(--cp-red)!important}
+#tabDateSummaryTable td:last-child>div {gap:5px!important;flex-wrap:nowrap!important}
+#tabDateSummaryTable tr.z-v73-grand-row td {position:sticky!important;bottom:0!important;z-index:2;backdrop-filter:blur(12px)}
+html.cp-ready :is(#centerSummaryTable,#productDetailTable,#tabDateSummaryTable) .num b[style*="--success"] {color:var(--cp-green)!important}
+html.cp-ready :is(#centerSummaryTable,#productDetailTable,#tabDateSummaryTable) .num b[style*="--danger"] {color:var(--cp-red)!important}
+#converterTab :is(#centerSummaryTable,#productDetailTable) tbody tr:not(.row-shortage,.row-blocked-violation):hover td:not(.sticky-prod-col) {background:var(--cp-faint)!important}
+html.cp-ready #converterTab .kpi-grid .kpi-card #kpiStockShortage.value[style*="--danger"] {color:var(--cp-red)!important}
+html.cp-ready #dateSummaryTab .table-wrap.date-summary-table-wrap {max-height:max(295px,calc(100dvh - 482px))!important}
+html:has(#cp-delivery-dialog[open]) {overflow:hidden!important}
+@container (max-width:1090px){
+ #dateSummaryTab .cp-period .cp-modes {order:1}
+ #dateSummaryTab .cp-period .cp-toolbar:nth-child(2) {flex-basis:100%}
+}
+@container (min-width:690px) and (max-width:1000px){
+ #converterTab #resultSection .kpi-grid {grid-template-columns:repeat(6,minmax(0,1fr))!important}
+ #converterTab .kpi-grid .kpi-card {grid-column:span 2}
+ #converterTab .kpi-grid .kpi-card:has(:is(#kpiShippingSplit,#kpiStockShortage)) {grid-column:span 3}
+}
+@container (width < 690px){
+ #converterTab #resultSection .kpi-grid {grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr))!important}
+ #converterTab .kpi-grid .kpi-card:last-child {grid-column:1/-1}
+}
+@container (max-width:690px){
+ #dateSummaryTab #dateSummaryDashboard {grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+}

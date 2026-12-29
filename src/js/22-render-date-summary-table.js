@@ -3,21 +3,22 @@ function renderDateSummaryTable(tableId, rawRecords, showManageCol) {
  if (!tbody) return;
  tbody.innerHTML = '';
  clearPopupRegistryByScope('date');
- const vatMode = getVatDisplayMode();
+ const vatMode = document.getElementById('dailyVat').value;
+ document.getElementById('dateSummaryTab').dataset.tax=vatMode;
  const thProfitEl = document.getElementById('thDateProfit');
  if (thProfitEl) {
   thProfitEl.textContent = vatMode === 'vat'
-  ? '예상 수익 (VAT포함 기준 · 수익률)'
-  : '예상 수익 (VAT별도/수익률)';
+  ? '예상 수익 (VAT포함)'
+  : '예상 수익 (VAT별도)';
  }
  const filtered = filterDateRecords(rawRecords);
  renderDateSummaryDashboard(filtered, vatMode);
- const colSpan = showManageCol ? 10 : 9;
+ const colSpan = showManageCol ? 8 : 7;
  if (filtered.length === 0) {
   tbody.innerHTML = `
   <tr>
    <td colspan="${colSpan}" style="text-align:center; padding:26px; color:var(--muted);">
-   표시할 연/월/일별 납품 실적 데이터가 없습니다. [자동 변환기 실행] 또는 [📂 발주 LIST 여러 파일 일괄 등록]을 통해 집계해 주세요.
+   해당 기간에 납품 실적이 없습니다. 기간을 변경하거나 실적 일괄 등록으로 발주 파일을 추가하세요.
    </td>
   </tr>
   `;
@@ -187,22 +188,16 @@ function renderDateSummaryTable(tableId, rawRecords, showManageCol) {
     }
     const tr = document.createElement('tr');
     tr.innerHTML = `
-    <td><b>${y}년</b></td>
-    <td><b>${Number(m)}월</b></td>
-    <td>
-     <span class="clickable-date-link" onclick="loadDateRecordToConverter('${rec.date}')" title="클릭하면 [${rec.date}] 납품자료를 자동 변환기 실행 탭에 다시 표시합니다">
-     📅 ${rec.date} ↗
-     </span>
-    </td>
+    <td><button type="button" class="clickable-date-link" aria-haspopup="dialog" onclick="deliveryDialog.open('${rec.date}')" title="이 날짜의 발주서 변환 창 열기">${rec.date} ↗</button></td>
     <td class="hover-pop-cell">${popCellHtml}</td>
     <td class="num"><b>${formatNum(rec.confirmedQty)}개</b></td>
     <td class="num"><b>${formatNum(rec.mappedQty)}개</b> <span style="font-size:11.5px; color:var(--accent);">(${formatNum(rec.totalBoxes)}박스)</span></td>
     <td class="num"><b>${formatNum(revSupply)}원</b></td>
     <td class="num" style="color:var(--muted);">${formatNum(revVat)}원</td>
-    <td class="num"><b style="color:var(--success);">${formatNum(shownProfit)}원</b> <span style="font-size:11.5px; color:var(--muted);">(${formatMargin(profitSupply, revSupply)})</span></td>
+    <td class="num"><b style="color:var(--success);">${formatNum(shownProfit)}원</b> <span style="font-size:11.5px; color:var(--muted);">(${formatMargin(shownProfit, vatMode==='vat'?revVat:revSupply)})</span></td>
     ${showManageCol ? `<td>
      <div style="display:flex; gap:5px;">
-     <button class="btn-outline btn-sm" style="padding:4px 8px; font-size:11.5px;" onclick="loadDateRecordToConverter('${rec.date}')" title="자동 변환기 실행 탭에 이 날짜 자료를 불러옵니다">불러오기</button>
+     <button class="btn-outline btn-sm" style="padding:4px 8px; font-size:11.5px;" onclick="loadDateRecordToConverter('${rec.date}')" title="발주서 변환 탭에서 계속 작업합니다">불러오기</button>
      <button class="btn-danger" onclick="deleteDateRecord('${rec.date}')">삭제</button>
      </div>
     </td>` : ''}
@@ -230,15 +225,13 @@ function renderDateSummaryTable(tableId, rawRecords, showManageCol) {
    const trMonth = document.createElement('tr');
    trMonth.className = 'subtotal-month';
    trMonth.innerHTML = `
-   <td>${y}년</td>
-   <td>${Number(m)}월</td>
-   <td>📆 [월별 소계] ${y}년 ${Number(m)}월</td>
+   <td>월별 소계 · ${y}년 ${Number(m)}월</td>
    <td class="hover-pop-cell">${monthPopHtml}</td>
    <td class="num">${formatNum(ma.confirmedQty)}개</td>
    <td class="num">${formatNum(ma.mappedQty)}개 (${formatNum(ma.totalBoxes)}박스)</td>
    <td class="num">${formatNum(ma.revenue)}원</td>
    <td class="num">${formatNum(ma.revenueVat)}원</td>
-   <td class="num">${formatNum(maProfit)}원 (${formatMargin(ma.profit, ma.revenue)})</td>
+   <td class="num">${formatNum(maProfit)}원 (${formatMargin(maProfit, vatMode==='vat'?ma.revenueVat:ma.revenue)})</td>
    ${showManageCol ? `<td>-</td>` : ''}
    `;
    tbody.appendChild(trMonth);
@@ -263,15 +256,13 @@ function renderDateSummaryTable(tableId, rawRecords, showManageCol) {
   const trYear = document.createElement('tr');
   trYear.className = 'subtotal-year';
   trYear.innerHTML = `
-   <td>${y}년</td>
-   <td>전체</td>
-   <td>📊 [연도별 소계] ${y}년 연간 합계</td>
+   <td>${y}년 연간 합계</td>
    <td class="hover-pop-cell">${yearPopHtml}</td>
    <td class="num">${formatNum(ya.confirmedQty)}개</td>
    <td class="num">${formatNum(ya.mappedQty)}개 (${formatNum(ya.totalBoxes)}박스)</td>
    <td class="num">${formatNum(ya.revenue)}원</td>
    <td class="num">${formatNum(ya.revenueVat)}원</td>
-   <td class="num">${formatNum(yaProfit)}원 (${formatMargin(ya.profit, ya.revenue)})</td>
+   <td class="num">${formatNum(yaProfit)}원 (${formatMargin(yaProfit, vatMode==='vat'?ya.revenueVat:ya.revenue)})</td>
    ${showManageCol ? `<td>-</td>` : ''}
   `;
   tbody.appendChild(trYear);
@@ -294,15 +285,13 @@ function renderDateSummaryTable(tableId, rawRecords, showManageCol) {
  const trGrand = document.createElement('tr');
  trGrand.className = 'grand-total-row';
  trGrand.innerHTML = `
-  <td>총계</td>
-  <td>전체</td>
-  <td>🏆 [전체 총계 (Grand Total)]</td>
+  <td>전체 총계</td>
   <td class="hover-pop-cell">${grandPopHtml}</td>
   <td class="num">${formatNum(grandTotal.confirmedQty)}개</td>
   <td class="num">${formatNum(grandTotal.mappedQty)}개 (${formatNum(grandTotal.totalBoxes)}박스)</td>
   <td class="num">${formatNum(grandTotal.revenue)}원</td>
   <td class="num">${formatNum(grandTotal.revenueVat)}원</td>
-  <td class="num">${formatNum(grandProfit)}원 (${formatMargin(grandTotal.profit, grandTotal.revenue)})</td>
+  <td class="num">${formatNum(grandProfit)}원 (${formatMargin(grandProfit, vatMode==='vat'?grandTotal.revenueVat:grandTotal.revenue)})</td>
   ${showManageCol ? `<td>-</td>` : ''}
  `;
  tbody.appendChild(trGrand);

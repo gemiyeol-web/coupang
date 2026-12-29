@@ -2,10 +2,12 @@ const centerSales = (() => {
  const by = id => document.getElementById('cs-'+id);
  const year=by('year'), month=by('month'), search=by('search'), report=by('report');
  const modes=document.querySelectorAll('[data-sales-vat] button');
- let vat=false, selected, rows=[], visible=[], period='', periodSales=0;
+ let vat=false, rows=[], visible=[], period='', periodSales=0;
  const label = r => r.center || '센터 미지정';
  const ratio = (n,total) => total ? n/total : 0;
  const percent = n => (n*100).toFixed(1)+'%';
+ const margin = r => r.sales ? percent(r.profit/r.sales) : '—';
+ const basis = () => vat?'VAT 포함':'VAT 별도';
  const money = n => formatNum(n)+'원';
  const products = r => [...r.products.values()].sort((a,b)=>b.sales-a.sales);
  const days = r => [...r.days.entries()].sort(([a],[b])=>b.localeCompare(a));
@@ -41,68 +43,134 @@ const centerSales = (() => {
    }
    const total=totals(visible);
    const missing=visible.some(r=>!r.center);
-   const card=(name,value)=>`<div class="cs-glass"><span>${name}</span><strong>${value}</strong></div>`;
-   report.innerHTML=`<div class="cs-stats">
-     ${card('예상 매출',money(total.sales))}${card('예상 수익',money(total.profit))}
-     ${card('수익률',total.sales ? percent(total.profit/total.sales) : '—')}${card('납품 수량',formatNum(total.qty)+'개')}
-   </div>
+   const scope=term?'검색 결과':'전체';
+   const combined=combine(visible);
+   report.innerHTML=`${cards(total)}
    <div class="cs-layout">
      <section class="cs-glass">
-       <div class="cs-heading"><strong>센터별 매출 순위</strong><span>${visible.length-Number(missing)}개 센터 · 매출순</span></div>
+       <div class="cs-heading"><strong>센터별 매출 순위</strong><span>${visible.length-Number(missing)}개 센터 · 센터 선택 시 상세 보기</span></div>
        <div class="cs-scroll">
-         <div class="cs-line cs-head"><span>물류센터</span><span>기간 매출 비중</span><span>납품 수량</span><span>예상 매출</span><span>예상 수익</span></div>
+         <div class="cs-line cs-head"><span>물류센터</span><span>기간 매출 비중</span><span>납품 수량</span><span>예상 매출</span><span>예상 수익</span><span>수익률</span></div>
          ${visible.map((r,i)=>{
            const share=ratio(r.sales,periodSales);
-           return `<button type="button" class="cs-line" data-rank="${i}">
+           return `<button type="button" class="cs-line" data-rank="${i}" aria-haspopup="dialog">
              <span><small>${i+1}</small>${escapeHtml(label(r))}</span>
              <span><i><i style="width:${Math.max(0,Math.min(100,100*share))}%"></i></i>${percent(share)}</span>
-             <span>${formatNum(r.qty)}개</span><b>${money(r.sales)}</b>
-             <span class="${r.profit<0?'cs-loss':''}">${money(r.profit)}</span></button>`;
+             ${figures(r)}</button>`;
          }).join('')}
+         <div class="cs-line cs-total"><span>${scope} 합계</span><span>${percent(ratio(total.sales,periodSales))}</span>${figures(total)}</div>
        </div>
      </section>
-     <section class="cs-glass" id="cs-detail" aria-live="polite"></section>
+     <section class="cs-glass" id="cs-detail">
+       <div class="cs-heading"><strong>${scope} 집계</strong><span>납품 ${combined.days.size}일 · ${basis()}</span></div>
+       <strong>품목별 매출</strong><div class="cs-items">${products(combined).map(p=>line(p.name,p)).join('')}</div>
+       <strong>납품일별 매출</strong><div class="cs-items">${days(combined).map(([date,r])=>line(date,r)).join('')}</div>
+     </section>
    </div>
    <div class="cs-note">매출 비중은 조회 기간 전체 매출 기준입니다. 저장된 품목별 금액을 센터별 납품 수량에 따라 나눠 계산합니다. ${missing?'센터를 확인할 수 없는 실적은 센터 미지정에 포함됩니다.':''}</div>`;
-   select(visible.find(r=>r.center===selected) || visible[0]);
  }
- function select(row){
-   selected=row.center;
-   for(const b of report.querySelectorAll('[data-rank]')) b.setAttribute('aria-pressed',String(visible[b.dataset.rank]===row));
-   const line=(name,r)=>`<div class="cs-entry"><span>${escapeHtml(name)}</span><span>${formatNum(r.qty)}개</span><b>${money(r.sales)}</b></div>`;
-   by('detail').innerHTML=`<div class="cs-heading"><strong>${escapeHtml(label(row))}</strong><span>납품 ${row.days.size}일</span></div>
-     <div class="cs-focus">${money(row.sales)} <span>수익률 ${row.sales ? percent(row.profit/row.sales) : '—'}</span></div>
-     <strong>품목별 매출</strong><div class="cs-items">${products(row).map(p=>line(p.name,p)).join('')}</div>
-     <strong>납품일별 매출</strong><div class="cs-items">${days(row).map(([date,r])=>line(date,r)).join('')}</div>`;
+ function combine(list){
+   const result={days:new Map(),products:new Map()};
+   for(const row of list){
+     for(const field of ['days','products']){
+       for(const [key,r] of row[field]){
+         const map=result[field];
+         if(!map.has(key)) map.set(key,{...r});
+         else {
+           const sum=map.get(key);
+           sum.qty+=r.qty;
+           sum.sales+=r.sales;
+           sum.profit+=r.profit;
+         }
+       }
+     }
+   }
+   return result;
+ }
+ function line(name,r){
+   return `<div class="cs-entry"><span>${escapeHtml(name)}</span><span>${formatNum(r.qty)}개</span><b>${money(r.sales)}</b></div>`;
+ }
+ function cards(r){
+   const card=(name,value)=>`<div class="cs-glass"><span>${name}</span><strong>${value}</strong></div>`;
+   const badge=`<em>${basis()}</em>`;
+   return `<div class="cs-stats">
+     ${card('예상 매출 '+badge,money(r.sales))}${card('예상 수익 '+badge,money(r.profit))}
+     ${card('수익률',margin(r))}${card('납품 수량',formatNum(r.qty)+'개')}
+   </div>`;
+ }
+ function figures(r){
+   const loss=r.profit<0?'cs-loss':'';
+   return `<span>${formatNum(r.qty)}개</span><b>${money(r.sales)}</b>
+     <span class="${loss}">${money(r.profit)}</span><span class="${loss}">${margin(r)}</span>`;
+ }
+ function showCenter(row){
+   const dialog=document.createElement('dialog');
+   dialog.id='cs-modal';
+   dialog.setAttribute('aria-labelledby','cs-title');
+   const info=row.center && findLogisticsInfoByCenter(row.center);
+   const contacts=info ? ['점포명(고객명)','주소','전화번호1','전화번호2','E-mail','비고']
+     .filter(key=>info[key] && info[key]!==row.center).map(key=>`<span><b>${key}</b> ${escapeHtml(info[key])}</span>`).join('') : '';
+   dialog.innerHTML=`<div class="cs-heading">
+     <div><strong id="cs-title">${escapeHtml(label(row))} · 매출 상세</strong>
+       <div class="cs-meta">${escapeHtml(period)} · 납품 ${row.days.size}일 · 기간 매출 비중 ${percent(ratio(row.sales,periodSales))}</div>
+     </div>
+     <button type="button" id="cs-close" autofocus>닫기</button>
+   </div>
+   ${contacts?`<div class="cs-contacts">${contacts}</div>`:''}
+   ${cards(row)}
+   <div class="cs-switch" data-sales-view role="group" aria-label="센터 매출 상세 기준">
+     <button type="button">품목별 매출</button><button type="button">납품일별 매출</button>
+   </div>
+   <div class="cs-scroll" id="cs-breakdown"></div>`;
+   report.append(dialog);
+   const buttons=dialog.querySelectorAll('[data-sales-view] button');
+   const breakdown=by('breakdown');
+   function showBreakdown(daily){
+     buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(!!i===daily)));
+     const data=daily ? days(row) : products(row).map(p=>[p.name,p]);
+     breakdown.innerHTML=`<div class="cs-line cs-head"><span>${daily?'납품일':'상품명 · SKU'}</span><span>납품 수량</span><span>예상 매출</span><span>예상 수익</span><span>수익률</span></div>
+       ${data.map(([name,r])=>`<div class="cs-line"><span>${escapeHtml(name)}${r.sku?`<small>SKU ${escapeHtml(r.sku)}</small>`:''}</span>${figures(r)}</div>`).join('')}`;
+     breakdown.scrollTop=0;
+   }
+   buttons.forEach((b,i)=>b.onclick=()=>showBreakdown(!!i));
+   showBreakdown(false);
+   by('close').onclick=()=>dialog.close();
+   dialog.onclose=()=>dialog.remove();
+   dialog.onclick=e=>{
+     if(e.target!==dialog) return;
+     const box=dialog.getBoundingClientRect();
+     if(e.clientX<box.left || e.clientX>box.right || e.clientY<box.top || e.clientY>box.bottom) dialog.close();
+   };
+   dialog.showModal();
  }
  year.onchange=month.onchange=update;
  search.oninput=render;
  modes.forEach((b,i)=>b.onclick=()=>{vat=!!i;update()});
- by('reset').onclick=()=>{search.value=year.value=month.value='';vat=false;selected=undefined;update()};
+ by('reset').onclick=()=>{search.value=year.value=month.value='';vat=false;update()};
  report.onclick=e=>{
    const b=e.target.closest('[data-rank]');
-   if(b) select(visible[b.dataset.rank]);
+   if(b) showCenter(visible[b.dataset.rank]);
  };
  async function download(){
    if(!visible.length) return showToast('다운로드할 매출 내역이 없습니다.');
    try {
      const wb=XLSX.utils.book_new(), total=totals(visible);
-     const basis=vat?'VAT 포함':'VAT 별도';
+     const tax=basis();
      function sheet(title,headers,data,widths){
-       const ws=XLSX.utils.aoa_to_sheet([[period,basis,search.value.trim()],headers,...data]);
+       const ws=XLSX.utils.aoa_to_sheet([[period,tax,search.value.trim()],headers,...data]);
        ws['!cols']=widths.map(wch=>({wch}));
        XLSX.utils.book_append_sheet(wb,ws,title);
      }
      const metrics=['납품 수량','예상 매출(원)','예상 수익(원)'];
      const values=r=>[r.qty,r.sales,r.profit];
-     const summary=r=>[...values(r),percent(ratio(r.sales,periodSales)),r.sales?percent(r.profit/r.sales):'—'];
+     const summary=r=>[...values(r),percent(ratio(r.sales,periodSales)),margin(r)];
      sheet('센터별 매출',['물류센터',...metrics,'기간 매출 비중','수익률'],
        [...visible.map(r=>[label(r),...summary(r)]),['합계',...summary(total)]],[24,16,19,19,18,14]);
      sheet('품목별 매출',['물류센터','SKU','상품명',...metrics],
        visible.flatMap(r=>products(r).map(p=>[label(r),p.sku,p.name,...values(p)])),[24,18,50,16,19,19]);
      sheet('납품일별 매출',['물류센터','납품일',...metrics],
        visible.flatMap(r=>days(r).map(([d,v])=>[label(r),d,...values(v)])),[24,16,16,19,19]);
-     await saveWorkbookFile(wb,`쿠팡_센터별매출_${period}_${basis}.xlsx`,'센터별 매출 엑셀 저장 완료');
+     await saveWorkbookFile(wb,`쿠팡_센터별매출_${period}_${tax}.xlsx`,'센터별 매출 엑셀 저장 완료');
    } catch(e){showToast('매출 엑셀 저장 실패 · '+e.message)}
  }
  return {refresh,download};

@@ -315,13 +315,15 @@ function setWorksheetCellStyle(ws, r, c, style, numberFormat) {
     if (!rowMeta[rIdx].skuId) rowMeta[rIdx].skuId = skuId;
     if (!rowMeta[rIdx].boxQty || rowMeta[rIdx].boxQty === 1) rowMeta[rIdx].boxQty = rowFallbackBoxQty;
    }
-   const bestPrice = (mItem && mItem.price > 0) ? mItem.price : rowFallbackPrice;
-   if (rowMeta[rIdx].price === 0 && bestPrice > 0) {
+   const restorePrice=deliveryDialog.active && row.__unitPrice!==undefined;
+   const bestPrice = restorePrice ? rowFallbackPrice : (mItem && mItem.price > 0) ? mItem.price : rowFallbackPrice;
+   if (restorePrice || (rowMeta[rIdx].price === 0 && bestPrice > 0)) {
     rowMeta[rIdx].price = bestPrice;
     ws[XLSX.utils.encode_cell({ r: rIdx, c: 1 })] = { t: 'n', v: bestPrice };
    }
-   const bestCost = (mItem && mItem.cost > 0) ? mItem.cost : rowFallbackCost;
-   if (rowMeta[rIdx].cost === 0 && bestCost > 0) {
+   const restoreCost=deliveryDialog.active && row.__unitCost!==undefined;
+   const bestCost = restoreCost ? rowFallbackCost : (mItem && mItem.cost > 0) ? mItem.cost : rowFallbackCost;
+   if (restoreCost || (rowMeta[rIdx].cost === 0 && bestCost > 0)) {
     rowMeta[rIdx].cost = bestCost;
     ws[XLSX.utils.encode_cell({ r: rIdx, c: 0 })] = { t: 'n', v: bestCost };
    }
@@ -520,7 +522,7 @@ function setWorksheetCellStyle(ws, r, c, style, numberFormat) {
  ws['!ref'] = XLSX.utils.encode_range({ s: { r: 0, c: 0 }, e: { r: shipRow + 2, c: lastColIdx } });
  styleDeliveryWorksheet(ws, centerTotals, rowMode, maxProdRow, sumQtyRow, sumFinRow, sumVatRow, shipRow, centerEndCol);
  currentRunDateRecords = computeDateRecordsFromRows(listRows, mappedProductNamesSet);
- if (!opts.skipLedgerUpsert && document.getElementById('chkAutoSaveDateLedger').checked) { upsertLedgerRecords(currentRunDateRecords); } else {
+ if (!opts.skipLedgerUpsert && document.getElementById('chkAutoSaveDateLedger').checked) { upsertLedgerRecords(currentRunDateRecords); } else if(!deliveryDialog.active) {
   renderAllDateTables();
  }
  const centerProfitLabel = vatMode === 'vat' ? '센터 예상수익(VAT포함)' : '센터 예상수익(VAT별도)';
@@ -856,20 +858,22 @@ function setWorksheetCellStyle(ws, r, c, style, numberFormat) {
   kpiStockSubEl.textContent = `마스터 탭에서 품목코드를 연결하세요`;
   }
  }
- const totalMargin = totalRevSupply > 0 ? ((totalProfitSupply / totalRevSupply) * 100).toFixed(1) : "0.0";
+ const shownRevenue = vatMode==='vat'?totalRevVat:totalRevSupply;
+ const shownProfit = vatMode==='vat'?totalProfitVat:totalProfitSupply;
+ const totalMargin = shownRevenue>0 ? (shownProfit*100/shownRevenue).toFixed(1) : "0.0";
+ const vatTag=vatMode==='vat'?'VAT 포함':'VAT 별도';
+ document.getElementById('kpiRevLabel').innerHTML='예상 매출 <em>'+vatTag+'</em>';
+ document.getElementById('kpiProfitLabel').innerHTML='예상 수익 <em>'+vatTag+'</em>';
+ document.getElementById('converterTab').dataset.tax=vatMode;
  if (vatMode === 'vat') {
-  document.getElementById('kpiRevLabel').textContent = '예상 매출 합계 (VAT포함)';
   document.getElementById('kpiRevenue').textContent = formatNum(totalRevVat) + "원";
   document.getElementById('kpiRevenueVat').textContent = `VAT별도(공급가): ${formatNum(totalRevSupply)}원`;
-  document.getElementById('kpiProfitLabel').textContent = '예상 수익 (VAT포함)';
   document.getElementById('kpiProfit').textContent = formatNum(totalProfitVat) + "원";
   document.getElementById('kpiMargin').textContent = `수익률 ${totalMargin}% · VAT별도 ${formatNum(totalProfitSupply)}원`;
   document.getElementById('thProdProfit').textContent = '수익(VAT포함 기준)';
  } else {
-  document.getElementById('kpiRevLabel').textContent = '예상 매출 합계 (VAT별도)';
   document.getElementById('kpiRevenue').textContent = formatNum(totalRevSupply) + "원";
   document.getElementById('kpiRevenueVat').textContent = `VAT포함: ${formatNum(totalRevVat)}원`;
-  document.getElementById('kpiProfitLabel').textContent = '예상 수익 (VAT별도)';
   document.getElementById('kpiProfit').textContent = formatNum(totalProfitSupply) + "원";
   document.getElementById('kpiMargin').textContent = `수익률 ${totalMargin}% · VAT포함 ${formatNum(totalProfitVat)}원`;
   document.getElementById('thProdProfit').textContent = '예상 수익(VAT별도)';
@@ -1221,7 +1225,8 @@ function setWorksheetCellStyle(ws, r, c, style, numberFormat) {
   ? `${firstDet.center}: ${firstDet.qty}개(${firstDet.boxesCeil}박스)`
   : `${firstDet.center}: ${firstDet.qty}개(${firstDet.boxesCeil}박스) 외 ${item.details.length - 1}곳`;
   const displayProfit = vatMode === 'vat' ? item.profitVat : item.profitSupply;
-  const itemMargin = item.revSupply > 0 ? ((item.profitSupply / item.revSupply) * 100).toFixed(1) : '0.0';
+  const itemRevenue = vatMode==='vat'?item.revVat:item.revSupply;
+  const itemMargin = itemRevenue > 0 ? ((displayProfit / itemRevenue) * 100).toFixed(1) : '0.0';
   const compDetails = (item.bundleComponents || []).map(comp => {
   const slotIgnored = Boolean(item.noStockManage || comp.noStockManage);
   const grp = (!slotIgnored && comp.codeUpper) ? currentOrderDeductionByCode[comp.codeUpper] : null;

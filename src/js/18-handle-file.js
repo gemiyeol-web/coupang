@@ -81,7 +81,8 @@ function handleFile(file, statusEl, dropEl, type) {
          if(select.value===b.value)return;
          select.value=b.value;
          syncConversionModes();
-         if(select.id==='selVatDisplayMode')onVatDisplayModeChange();
+         if(select.id==='dailyVat')renderAllDateTables();
+         else if(select.id==='selVatDisplayMode')onVatDisplayModeChange();
          else refreshConversion();
        };
        group.append(b);

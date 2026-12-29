@@ -80,6 +80,7 @@ function updateDateFilterDropdowns() {
  }).sort((a, b) => a.date.localeCompare(b.date));
  }
  function renderAllDateTables() {
+ if(deliveryDialog.active)return;
  if (document.getElementById('centerSalesTab')?.classList.contains('active')) return centerSales.refresh();
  if (!document.getElementById('dateSummaryTab')?.classList.contains('active')) return;
  renderDateSummaryTable('tabDateSummaryTable', dateLedgerRecords, true);
@@ -96,20 +97,16 @@ function updateDateFilterDropdowns() {
  const dates = [...dateSet].sort();
  const rangeLabel = dates.length ? (dates[0] === dates[dates.length - 1] ? dates[0] : dates[0] + ' ~ ' + dates[dates.length - 1]) : '선택 기간 데이터 없음';
  const profit = vatMode === 'vat' ? totals.profitVat : totals.profit;
- const profitLabel = vatMode === 'vat' ? '예상 수익 · VAT포함 기준' : '예상 수익 · VAT별도';
  const revenue = vatMode === 'vat' ? totals.revenueVat : totals.revenue;
- const revenueLabel = vatMode === 'vat' ? '예상 매출 · VAT포함' : '예상 매출 · VAT별도';
- const cards = [
-  ['기간 / 납품일', rangeLabel, 'period'],
-  ['발주 건수', formatNum(totals.orderCount) + '건', ''],
-  ['확정 수량', formatNum(totals.confirmedQty) + '개', ''],
-  ['납품자료 반영', formatNum(totals.mappedQty) + '개', ''],
-  [revenueLabel, formatNum(revenue) + '원', 'sales'],
-  [profitLabel, formatNum(profit) + '원', 'profit']
+ const basis=vatMode==='vat'?'VAT 포함':'VAT 별도';
+ const cards=[
+  ['예상 매출',formatNum(revenue)+'원','sales'],
+  ['예상 수익',formatNum(profit)+'원','profit'],
+  ['수익률',revenue?(profit*100/revenue).toFixed(1)+'%':'—',''],
+  ['납품 수량',formatNum(totals.mappedQty)+'개','']
  ];
- host.innerHTML = `
-  ${cards.map(([label, value, cls]) => `<div class="date-summary-kpi ${cls}"><span class="date-summary-kpi-label">${escapeHtml(label)}</span><strong class="date-summary-kpi-value" title="${escapeHtml(value)}">${escapeHtml(value)}</strong></div>`).join('')}
- `;
+ host.innerHTML=cards.map(([name,value,cls])=>'<div class="cs-glass '+cls+'"><span>'+name+(cls?' <em>'+basis+'</em>':'')+'</span><strong>'+value+'</strong></div>').join('');
+ document.getElementById('cp-date-info').textContent=rangeLabel+' · 납품 '+dates.length+'일 · 발주 '+formatNum(totals.orderCount)+'건 · 확정 '+formatNum(totals.confirmedQty)+'개';
  }
  function createEmptyAccum() {
  return {
