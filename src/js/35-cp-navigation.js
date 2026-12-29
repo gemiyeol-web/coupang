@@ -3,7 +3,7 @@
  const root=document.documentElement,by=id=>document.getElementById(id);
  const tabs=['converterTab','dateSummaryTab','masterTab','logisticsInfoTab','centerSalesTab'];
  const labels=['발주서 변환','납품 실적','품목 · 재고','물류센터','센터별 매출'];
- const descriptions=['발주 리스트를 불러와 센터별 납품자료를 만드세요.','납품일을 클릭하면 해당 날짜의 발주서 변환 창이 열립니다.','납품 품목과 창고 재고를 연결해 관리합니다.','센터별 주소와 입고 정보를 관리합니다.','저장된 납품 실적 기준 예상 매출과 수익입니다.'];
+ const descriptions=['발주 리스트를 불러와 센터별 납품자료를 만드세요.','납품일을 누르면 해당 자료를 발주서 변환 탭에서 엽니다.','납품 품목과 창고 재고를 연결해 관리합니다.','센터별 주소와 입고 정보를 관리합니다.','저장된 납품 실적 기준 예상 매출과 수익입니다.'];
  const icons=['M4 8h16l-4-4m4 12H4l4 4','M4 4v16h16M9 15v-4m5 4V6m5 9V9','M3 7l9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5m-9 5v10M8 4.5l9 5','M20 10q0 5-8 12Q4 15 4 10a8 8 0 1 1 16 0M15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0','M4 15v5h16v-5M12 16V3m-5 5 5-5 5 5','M4 15v5h16v-5M12 3v13m-5-5 5 5 5-5','M3 6h7l2 3h9v11H3z','M4 6h16M4 12h16M4 18h16','M8 6l-6 6 6 6m8-12 6 6-6 6m-2-15-4 18',
  'M5 2h10l4 4v16H5zM14 2v6h5M8 12h8M8 16h6','M3 21V8l9-5 9 5v13H3zM7 21V11h10v10M7 15h10','M6 6l12 12M18 6 6 18',
  'M4 7h16M4 17h16M8 4v6m8 4v6','M3 4h18v13H3zM12 17v4m-4 0h8',

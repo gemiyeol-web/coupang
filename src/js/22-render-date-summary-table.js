@@ -188,7 +188,7 @@ function renderDateSummaryTable(tableId, rawRecords, showManageCol) {
     }
     const tr = document.createElement('tr');
     tr.innerHTML = `
-    <td><button type="button" class="clickable-date-link" aria-haspopup="dialog" onclick="deliveryDialog.open('${rec.date}')" title="이 날짜의 발주서 변환 창 열기">${rec.date} ↗</button></td>
+    <td><button type="button" class="clickable-date-link" onclick="loadDateRecordToConverter('${rec.date}')" title="해당 납품 자료를 발주서 변환 탭에서 열기">${rec.date} ↗</button></td>
     <td class="hover-pop-cell">${popCellHtml}</td>
     <td class="num"><b>${formatNum(rec.confirmedQty)}개</b></td>
     <td class="num"><b>${formatNum(rec.mappedQty)}개</b> <span style="font-size:11.5px; color:var(--accent);">(${formatNum(rec.totalBoxes)}박스)</span></td>

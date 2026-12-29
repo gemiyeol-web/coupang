@@ -18,7 +18,7 @@ function updateDateFilterDropdowns() {
  if (badge) badge.textContent = dateLedgerRecords.length;
  }
  function onManualDateFilterChange() {
- document.querySelectorAll('.date-quick-btn').forEach(btn => {
+ document.querySelectorAll('#dateSummaryTab .date-quick-btn').forEach(btn => {
   btn.classList.remove('active');
   btn.setAttribute('aria-pressed', 'false');
  });
@@ -29,23 +29,15 @@ function updateDateFilterDropdowns() {
  document.getElementById('tabMonthFilter').value = 'ALL';
  document.getElementById('tabStartDate').value = '';
  document.getElementById('tabEndDate').value = '';
- document.querySelectorAll('.date-quick-btn').forEach(btn => {
+ document.querySelectorAll('#dateSummaryTab .date-quick-btn').forEach(btn => {
   const active = btn.dataset.range === 'all';
   btn.classList.toggle('active', active);
   btn.setAttribute('aria-pressed', String(active));
  });
  renderAllDateTables();
  }
- function setDateQuickRange(range) {
+ function deliveryPeriod(range) {
  const today = new Date();
- const startInput = document.getElementById('tabStartDate');
- const endInput = document.getElementById('tabEndDate');
- document.getElementById('tabYearFilter').value = 'ALL';
- document.getElementById('tabMonthFilter').value = 'ALL';
- if (range === 'all') {
-  resetDateFilters();
-  return;
- }
  let start;
  let end = today;
  if (range === 'thisMonth') start = new Date(today.getFullYear(), today.getMonth(), 1);
@@ -54,9 +46,21 @@ function updateDateFilterDropdowns() {
   end = new Date(today.getFullYear(), today.getMonth(), 0);
  } else if (range === 'thisYear') start = new Date(today.getFullYear(), 0, 1);
  else return;
+ return {start,end};
+ }
+ function setDateQuickRange(range) {
+ const startInput = document.getElementById('tabStartDate');
+ const endInput = document.getElementById('tabEndDate');
+ document.getElementById('tabYearFilter').value = 'ALL';
+ document.getElementById('tabMonthFilter').value = 'ALL';
+ if (range === 'all') {
+  resetDateFilters();
+  return;
+ }
+ const {start,end} = deliveryPeriod(range);
  startInput.value = formatLocalDateYmd(start);
  endInput.value = formatLocalDateYmd(end);
- document.querySelectorAll('.date-quick-btn').forEach(btn => {
+ document.querySelectorAll('#dateSummaryTab .date-quick-btn').forEach(btn => {
   const active = btn.dataset.range === range;
   btn.classList.toggle('active', active);
   btn.setAttribute('aria-pressed', String(active));
@@ -80,7 +84,6 @@ function updateDateFilterDropdowns() {
  }).sort((a, b) => a.date.localeCompare(b.date));
  }
  function renderAllDateTables() {
- if(deliveryDialog.active)return;
  if (document.getElementById('centerSalesTab')?.classList.contains('active')) return centerSales.refresh();
  if (!document.getElementById('dateSummaryTab')?.classList.contains('active')) return;
  renderDateSummaryTable('tabDateSummaryTable', dateLedgerRecords, true);

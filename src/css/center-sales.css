@@ -3,7 +3,13 @@
 :is(#centerSalesTab,#dateSummaryTab) .cs-glass {overflow:hidden;border-radius:18px;border:1px solid var(--cp-edge);background:var(--cp-glass);box-shadow:var(--cp-shadow);min-width:0}
 #centerSalesTab .cs-tools {display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:11px 15px}
 #centerSalesTab .cs-tools :is(input,select,button) {height:34px!important;min-width:0;width:auto!important;padding:0 12px!important;border-radius:14px!important;font-size:12px!important}
-#centerSalesTab .cs-tools input {flex:0 1 clamp(136px,22cqi,240px)}
+#centerSalesTab .cs-tools input {flex:1 1 136px;max-width:260px}
+#centerSalesTab .cs-tools strong {font-size:12px}
+@container (max-width:865px) {
+ #centerSalesTab .cs-tools [data-sales-vat] {order:-1}
+ #centerSalesTab .cs-tools #cs-quick {order:-2}
+ #centerSalesTab .cs-tools::before {content:"";order:0;flex-basis:100%;margin-bottom:-8px}
+}
 #centerSalesTab :is([data-sales-vat],[data-sales-view]) {display:flex;margin-left:auto;padding:3px;border-radius:22px;background:var(--cp-faint);border:1px solid var(--cp-edge)}
 #centerSalesTab :is([data-sales-vat],[data-sales-view]) button {border-radius:18px!important;border:0!important;background:transparent!important;color:var(--cp-muted)!important;box-shadow:none!important}
 #centerSalesTab :is([data-sales-vat],[data-sales-view]) button[aria-pressed=true] {background:var(--cp-glass)!important;box-shadow:var(--cp-shadow)!important;color:var(--cp-blue)!important}
@@ -41,14 +47,10 @@
 @container (max-width:690px) {
  .cs-stats {grid-template-columns:repeat(2,minmax(0,1fr))}
 }
-@layer cpWorkspace {
- #centerSalesTab button.cs-line:not(:disabled):hover {transform:none!important;outline:none!important;background:var(--cp-faint)!important}
-}
 
 .cs-stats em, #converterTab .kpi-card .label em {display:inline-block;font:650 10px/1.6 Pretendard,sans-serif;color:var(--cp-blue);background:var(--cp-faint);padding:0 7px;border-radius:10px;margin-left:3px;white-space:nowrap}
 #cs-report :is(.cs-head,.cs-total).cs-line {position:sticky;z-index:1;background:var(--zs-head)!important;backdrop-filter:blur(14px)}
 #cs-report .cs-total.cs-line {bottom:0;box-shadow:inset 0 1px var(--cp-edge)!important;font-weight:750!important}
-#cs-report button.cs-line:focus-visible {outline:2px solid var(--cp-blue)!important;outline-offset:-2px}
 #cs-report .cs-scroll {scroll-padding-block:42px 46px;overscroll-behavior:contain}
 #cs-report #cs-modal {position:fixed;inset:0;margin:auto!important;padding:clamp(14px,2vw,24px)!important;width:min(940px,94vw);max-width:none;max-height:84dvh;overflow:auto;overscroll-behavior:contain;container-type:inline-size;border-radius:24px;border:1px solid var(--cp-edge);background:var(--zs-head);backdrop-filter:blur(22px) saturate(130%);box-shadow:0 18px 70px #0b1b3b38;color:var(--zs-ink);font-size:13px}
 #cs-modal::backdrop {background:#112a5145;backdrop-filter:blur(6px)}

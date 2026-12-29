@@ -1,6 +1,17 @@
 const centerSales = (() => {
  const by = id => document.getElementById('cs-'+id);
  const year=by('year'), month=by('month'), search=by('search'), report=by('report');
+ const quick=by('quick');
+ let range='all';
+ for(const source of document.querySelectorAll('#dateSummaryTab .date-quick-btn')){
+   const button=document.createElement('button');
+   button.type='button';
+   button.className='date-quick-btn';
+   button.dataset.range=source.dataset.range;
+   button.textContent=source.textContent;
+   button.onclick=()=>{range=button.dataset.range;update()};
+   quick.append(button);
+ }
  const modes=document.querySelectorAll('[data-sales-vat] button');
  let vat=false, rows=[], visible=[], period='', periodSales=0;
  const label = r => r.center || '센터 미지정';
@@ -25,8 +36,21 @@ const centerSales = (() => {
    update();
  }
  function update(){
-   const records=dateLedgerRecords.filter(r=>r?.date && (!year.value||r.date.startsWith(year.value))&&(!month.value||r.date.slice(5,7)===month.value));
-   period=year.selectedOptions[0].text+' '+month.selectedOptions[0].text;
+   const dates=deliveryPeriod(range);
+   if(range){
+     const y=dates ? String(dates.start.getFullYear()) : '';
+     if(y && ![...year.options].some(o=>o.value===y)) year.add(new Option(y+'년',y));
+     year.value=y;
+     month.value=dates && range!=='thisYear' ? String(dates.start.getMonth()+1).padStart(2,'0') : '';
+   }
+   for(const button of quick.children){
+     const selected=button.dataset.range===range;
+     button.classList.toggle('active',selected);
+     button.setAttribute('aria-pressed',String(selected));
+   }
+   const until=dates && formatLocalDateYmd(dates.end);
+   const records=dateLedgerRecords.filter(r=>r?.date && (!until||r.date<=until) && (!year.value||r.date.startsWith(year.value))&&(!month.value||r.date.slice(5,7)===month.value));
+   period=dates ? formatLocalDateYmd(dates.start)+" ~ "+until : year.selectedOptions[0].text+' '+month.selectedOptions[0].text;
    modes.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===Number(vat))));
    rows=aggregateCenterSales(records,vat);
    periodSales=totals(rows).sales;
@@ -143,10 +167,10 @@ const centerSales = (() => {
    };
    dialog.showModal();
  }
- year.onchange=month.onchange=update;
+ year.onchange=month.onchange=()=>{range=year.value||month.value?'':'all';update()};
  search.oninput=render;
  modes.forEach((b,i)=>b.onclick=()=>{vat=!!i;update()});
- by('reset').onclick=()=>{search.value=year.value=month.value='';vat=false;update()};
+ by('reset').onclick=()=>{search.value='';range='all';vat=false;update()};
  report.onclick=e=>{
    const b=e.target.closest('[data-rank]');
    if(b) showCenter(visible[b.dataset.rank]);

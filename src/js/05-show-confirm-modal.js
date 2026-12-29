@@ -89,7 +89,6 @@ function showConfirmModal(title, message, onConfirm) {
  markLocalStateUpdated();
  }
  function saveCenterActualBoxOverrides() {
- if(deliveryDialog.active)return;
  safeSetStorage('jalnet_coupang_center_box_overrides_v52', JSON.stringify(centerActualBoxOverrides || {}));
  markLocalStateUpdated();
  }

@@ -315,13 +315,13 @@ function setWorksheetCellStyle(ws, r, c, style, numberFormat) {
     if (!rowMeta[rIdx].skuId) rowMeta[rIdx].skuId = skuId;
     if (!rowMeta[rIdx].boxQty || rowMeta[rIdx].boxQty === 1) rowMeta[rIdx].boxQty = rowFallbackBoxQty;
    }
-   const restorePrice=deliveryDialog.active && row.__unitPrice!==undefined;
+   const restorePrice=activeLoadedLedgerDate && row.__unitPrice!==undefined;
    const bestPrice = restorePrice ? rowFallbackPrice : (mItem && mItem.price > 0) ? mItem.price : rowFallbackPrice;
    if (restorePrice || (rowMeta[rIdx].price === 0 && bestPrice > 0)) {
     rowMeta[rIdx].price = bestPrice;
     ws[XLSX.utils.encode_cell({ r: rIdx, c: 1 })] = { t: 'n', v: bestPrice };
    }
-   const restoreCost=deliveryDialog.active && row.__unitCost!==undefined;
+   const restoreCost=activeLoadedLedgerDate && row.__unitCost!==undefined;
    const bestCost = restoreCost ? rowFallbackCost : (mItem && mItem.cost > 0) ? mItem.cost : rowFallbackCost;
    if (restoreCost || (rowMeta[rIdx].cost === 0 && bestCost > 0)) {
     rowMeta[rIdx].cost = bestCost;
@@ -522,7 +522,7 @@ function setWorksheetCellStyle(ws, r, c, style, numberFormat) {
  ws['!ref'] = XLSX.utils.encode_range({ s: { r: 0, c: 0 }, e: { r: shipRow + 2, c: lastColIdx } });
  styleDeliveryWorksheet(ws, centerTotals, rowMode, maxProdRow, sumQtyRow, sumFinRow, sumVatRow, shipRow, centerEndCol);
  currentRunDateRecords = computeDateRecordsFromRows(listRows, mappedProductNamesSet);
- if (!opts.skipLedgerUpsert && document.getElementById('chkAutoSaveDateLedger').checked) { upsertLedgerRecords(currentRunDateRecords); } else if(!deliveryDialog.active) {
+ if (!opts.skipLedgerUpsert && document.getElementById('chkAutoSaveDateLedger').checked) { upsertLedgerRecords(currentRunDateRecords); } else {
   renderAllDateTables();
  }
  const centerProfitLabel = vatMode === 'vat' ? '센터 예상수익(VAT포함)' : '센터 예상수익(VAT별도)';

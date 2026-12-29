@@ -157,7 +157,6 @@ function importFullBackup(e) {
  updateMasterBadge();
  }
  function saveDateLedger() {
- deliveryDialog.markChanged();
  safeSetStorage('jalnet_coupang_date_records_v1', JSON.stringify(dateLedgerRecords));
  markLocalStateUpdated();
  updateDateFilterDropdowns();
