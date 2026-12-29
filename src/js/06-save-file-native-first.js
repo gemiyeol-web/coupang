@@ -120,6 +120,7 @@ async function saveFileNativeFirst({
  if (clonePopup) clonePopup.style.display = 'none';
  const cloneAlert = clone.querySelector('#alertContainer');
  if (cloneAlert) cloneAlert.innerHTML = '';
+ clone.querySelector('#cs-report').replaceChildren();
  const cloneDash = clone.querySelector('#dateSummaryDashboard');
  if (cloneDash) cloneDash.innerHTML = '';
  const cloneRes = clone.querySelector('#resultSection');
@@ -136,7 +137,7 @@ async function saveFileNativeFirst({
  const fullHtml = '<!DOCTYPE html>\n' + clone.outerHTML;
  const refDay = referenceLastModifiedDate || formatLocalTodayYmd();
  await saveFileNativeFirst({
-  fileName: `잘넷_쿠팡납품변환기_v6.1_이어하기_${refDay}.html`,
+  fileName: `잘넷_쿠팡납품변환기_v6.4_이어하기_${refDay}.html`,
   data: fullHtml,
   isBinary: false,
   description: 'HTML 파일',

@@ -80,6 +80,7 @@ function updateDateFilterDropdowns() {
  }).sort((a, b) => a.date.localeCompare(b.date));
  }
  function renderAllDateTables() {
+ if (document.getElementById('centerSalesTab')?.classList.contains('active')) return centerSales.refresh();
  if (!document.getElementById('dateSummaryTab')?.classList.contains('active')) return;
  renderDateSummaryTable('tabDateSummaryTable', dateLedgerRecords, true);
  }

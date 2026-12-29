@@ -1,6 +1,6 @@
 
 (()=>{
- const groups='[data-choice]';
+ const groups='[data-choice],[data-sales-vat]';
  const selected='button:is([aria-current="page"],[aria-pressed="true"])';
  const running=new WeakMap();
  document.addEventListener('click',event=>{

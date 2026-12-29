@@ -6,7 +6,7 @@
     <header>
       <div class="header-title-row">
         <h1>📦 잘넷 쿠팡 로켓배송 납품자료 자동 변환기</h1>
-        <span class="z-desk-meta-btn">V6.3</span>
+        <span class="z-desk-meta-btn">V6.4</span>
       </div>
       <div class="header-actions">
         <div class="btn-header-date-wrap" onclick="if(event.target.tagName!=='INPUT'){ const inp=document.getElementById('headerRefDateInput'); if(inp){ inp.focus(); if(inp.showPicker) try{inp.showPicker();}catch(e){} } }" title="최종수정일을 확인하고 직접 수정할 수 있습니다.">
@@ -24,6 +24,21 @@
       <button class="tab-btn" onclick="switchTab('dateSummaryTab', this)">연/월/일별 실적 & 소계 (<span id="dateRecordCountBadge">0</span>일)</button>
       <button class="tab-btn" onclick="switchTab('masterTab', this)">납품 리스트 & 재고 통합 관리 (품목 <span id="masterCountBadge">0</span>종 · 재고 <span id="inventoryCountBadge">0</span>종)</button>
       <button class="tab-btn" onclick="switchTab('logisticsInfoTab', this)">물류센터 목록 (<span id="logisticsInfoCountBadge">0</span>곳)</button>
+      <button class="tab-btn" onclick="switchTab('centerSalesTab', this)">센터별 매출</button>
+    </div>
+    <div id="centerSalesTab" class="tab-content">
+      <div class="cs-tools cs-glass">
+        <strong>납품일</strong>
+        <select aria-label="납품 연도" id="cs-year"></select>
+        <select aria-label="납품 월" id="cs-month"></select>
+        <input type="search" id="cs-search" placeholder="물류센터 검색" aria-label="물류센터 검색">
+        <button type="button" id="cs-reset">초기화</button>
+        <div data-sales-vat role="group" aria-label="매출 기준">
+          <button type="button" aria-pressed="true">VAT 별도</button>
+          <button type="button" aria-pressed="false">VAT 포함</button>
+        </div>
+      </div>
+      <div id="cs-report"></div>
     </div>
     <div id="converterTab" class="tab-content active">
 <div id="dropList">

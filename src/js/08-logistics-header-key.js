@@ -28,12 +28,12 @@ function switchTab(tabId, btnEl) {
  const targetEl = document.getElementById(tabId);
  if (targetEl) targetEl.classList.add('active');
  if (btnEl) { btnEl.classList.add('active'); } else {
-  const tabMap = { converterTab: 0, dateSummaryTab: 1, masterTab: 2, logisticsInfoTab: 3 };
+  const tabMap = { converterTab: 0, dateSummaryTab: 1, masterTab: 2, logisticsInfoTab: 3, centerSalesTab: 4 };
   const idx = tabMap[tabId] !== undefined ? tabMap[tabId] : 0;
   const btns = document.querySelectorAll('.tab-btn');
   if (btns[idx]) btns[idx].classList.add('active');
  }
- if (tabId === 'dateSummaryTab') renderAllDateTables();
+ if (tabId === 'dateSummaryTab' || tabId === 'centerSalesTab') renderAllDateTables();
  if (tabId === 'masterTab') { renderMasterTable(); }
  if (tabId === 'logisticsInfoTab') { renderLogisticsInfoTable(); }
  }

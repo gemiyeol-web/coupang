@@ -1,14 +1,14 @@
 
 (()=>{
  const root=document.documentElement,by=id=>document.getElementById(id);
- const tabs=['converterTab','dateSummaryTab','masterTab','logisticsInfoTab'];
- const labels=['발주서 변환','납품 실적','품목 · 재고','물류센터'];
- const descriptions=['발주 리스트를 불러와 센터별 납품자료를 만드세요.','연도·월·일별 납품 수량과 소계를 조회합니다.','납품 품목과 창고 재고를 연결해 관리합니다.','센터별 주소와 입고 정보를 관리합니다.'];
+ const tabs=['converterTab','dateSummaryTab','masterTab','logisticsInfoTab','centerSalesTab'];
+ const labels=['발주서 변환','납품 실적','품목 · 재고','물류센터','센터별 매출'];
+ const descriptions=['발주 리스트를 불러와 센터별 납품자료를 만드세요.','연도·월·일별 납품 수량과 소계를 조회합니다.','납품 품목과 창고 재고를 연결해 관리합니다.','센터별 주소와 입고 정보를 관리합니다.','저장된 납품 실적 기준 예상 매출과 수익입니다.'];
  const icons=['M4 8h16l-4-4m4 12H4l4 4','M4 4v16h16M9 15v-4m5 4V6m5 9V9','M3 7l9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5m-9 5v10M8 4.5l9 5','M20 10q0 5-8 12Q4 15 4 10a8 8 0 1 1 16 0M15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0','M4 15v5h16v-5M12 16V3m-5 5 5-5 5 5','M4 15v5h16v-5M12 3v13m-5-5 5 5 5-5','M3 6h7l2 3h9v11H3z','M4 6h16M4 12h16M4 18h16','M8 6l-6 6 6 6m8-12 6 6-6 6m-2-15-4 18',
  'M5 2h10l4 4v16H5zM14 2v6h5M8 12h8M8 16h6','M3 21V8l9-5 9 5v13H3zM7 21V11h10v10M7 15h10','M6 6l12 12M18 6 6 18',
  'M4 7h16M4 17h16M8 4v6m8 4v6','M3 4h18v13H3zM12 17v4m-4 0h8',
  'M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.5 1.5m13 13L20 20M4 20l1.5-1.5m13-13L20 4',
- 'M21 14A9 9 0 0 1 10 3a9.5 9.5 0 1 0 11 11Z','M14 6l-6 6 6 6','M10 6l6 6-6 6'];
+ 'M21 14A9 9 0 0 1 10 3a9.5 9.5 0 1 0 11 11Z','M14 6l-6 6 6 6','M10 6l6 6-6 6','M3 4v16h18M6 14l5-5 4 3 6-7m-5 0h5v5'];
  const add=(p,t,x='')=>{const el=document.createElement(t);el.textContent=x;p.append(el);return el};
  function mount(){
  const box=document.querySelector('body>.container')||by('converterTab')?.parentElement;
@@ -90,6 +90,8 @@ pasteStock.dataset.paste='inventory';pasteStock.style.gridColumn='1 / -1';
 pasteStock.querySelector('path').setAttribute('d','M9 5H6a2 2 0 0 0-2 2v13h16V7a2 2 0 0 0-2-2h-3M9 3h6v4H9zM8 12h8M8 16h6');
  const admin=add(bottom,'div');admin.className='cp-admin';
  menu.push(button(admin,'물류센터 관리',3,()=>go(3)));
+ menu[4]=button(pages,labels[4],18,()=>go(4));
+ menu[2].before(menu[4]);
  const dialog=add(document.body,'dialog');dialog.id='cp-settings';dialog.setAttribute('aria-labelledby','cp-settings-title');
  const bar=add(dialog,'div');bar.className='cp-setting-head';add(bar,'h2','설정').id='cp-settings-title';
  button(bar,'닫기',11,()=>dialog.close());
@@ -150,11 +152,12 @@ pasteStock.querySelector('path').setAttribute('d','M9 5H6a2 2 0 0 0-2 2v13h16V7a
  menu.forEach((b,j)=>{if(i===j)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
  title.textContent=labels[i];desc.textContent=descriptions[i];
  primary.hidden=i===0;primary.style.setProperty('display',i===0?'none':'inline-flex','important');
- primary.textContent=['발주 리스트 열기','실적 엑셀 다운로드','품목 엑셀 다운로드','센터 엑셀 다운로드'][i];
- primary.onclick=()=>[()=>by('fileList').click(),()=>exportDateSummaryToExcel(),()=>exportMasterToExcel(),()=>exportLogisticsInfoToExcel()][i]();
+ primary.textContent=['발주 리스트 열기','실적 엑셀 다운로드','품목 엑셀 다운로드','센터 엑셀 다운로드','매출 엑셀 다운로드'][i];
+ primary.onclick=()=>[()=>by('fileList').click(),()=>exportDateSummaryToExcel(),()=>exportMasterToExcel(),()=>exportLogisticsInfoToExcel(),()=>centerSales.download()][i]();
  }
  const observer=new MutationObserver(sync);tabs.forEach(id=>observer.observe(by(id),{attributes:true,attributeFilter:['class']}));
  sync();root.classList.add('cp-ready');
+ if(by('centerSalesTab').classList.contains('active'))centerSales.refresh();
  syncMenuTitles();
  bindDeskTheme(themes);
  installDeskLens(rail,'button[aria-current=page]');
