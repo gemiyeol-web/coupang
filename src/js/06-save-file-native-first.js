@@ -8,6 +8,7 @@ async function saveFileNativeFirst({
   successMsg = '',
   cancelMsg = '파일 저장을 취소했습니다.'
  }) {
+  if (window.zdSaveDownload) return window.zdSaveDownload(fileName,new Blob([data],{type:mimeType}));
   const cleanExt = String(ext || '').replace(/^\./, '').toLowerCase();
   const tauri = window.__TAURI__;
   const tauriDialog = tauri && tauri.dialog;
