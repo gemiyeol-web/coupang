@@ -99,4 +99,7 @@ run('settledOrderSignatures=[computeLegacyOrderRowsSignature([old])]');
 assert.equal(run('hasLegacySettlementMatch([current])'),true);
 assert.equal(run('isOrderRowsSettled([current])'),false);
 assert.equal(run('computeOrderRowsSignature([old,current])'),run('computeOrderRowsSignature([current,old])'));
+run("markOrderRowsSettled([{...current, '발주번호':''}], true)");
+assert.equal(run("isOrderRowsSettled([{...current, '발주번호':''}])"),false);
+assert.equal(run("computeOrderRowsSignature([old,{...current, '발주번호':'-'}])"),'');
 console.log('PASS: historical open/return/navigation/export preserves active workbook, overrides, output and storage; PO-specific settlement and legacy ambiguity tested.');

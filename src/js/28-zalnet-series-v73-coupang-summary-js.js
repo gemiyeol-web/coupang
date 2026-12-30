@@ -66,6 +66,7 @@ const shouldHide = hasMonthHeader && !expandedMonths.has(ym);
 tr.classList.toggle('z-v73-row-hidden', shouldHide);
 tr.style.display = shouldHide ? 'none' : '';
 });
+renderQuickBar(findSummaryTable(), tbody);
 }
 function bindTbodyDelegation(tbody) {
 if (!tbody || tbody.dataset.zV73Delegated === '1') return;
@@ -89,37 +90,20 @@ syncMonthVisibility(tbody);
 }
 function renderQuickBar(table, tbody) {
 const scrollWrap = table.closest('.overflow-x-auto, .overflow-auto') || table.parentElement;
-if (!scrollWrap || !scrollWrap.parentElement) return;
-scrollWrap.classList.add('z-v73-table-scroll');
+scrollWrap?.classList.add('z-v73-table-scroll');
 const bar = document.getElementById('z-v73-quick-bar');
-bar.replaceChildren();
-bar.hidden=!tbody.querySelector('tr.z-v73-month-row')||!tbody.querySelector('tr.z-v73-day-row');
-const rightGroup = document.createElement('div');
-rightGroup.className = 'z-v73-btn-group';
-const btnExpandAll = document.createElement('button');
-btnExpandAll.type = 'button';
-btnExpandAll.className = 'z-v73-qbtn';
-btnExpandAll.textContent = '모두 펼치기';
-btnExpandAll.addEventListener('click', () => {
-userTouchedAccordion = true;
-tbody.querySelectorAll('tr.z-v73-month-row').forEach((tr) => {
-const ym = tr.getAttribute('data-z-ym');
-if (ym) expandedMonths.add(ym);
-});
-syncMonthVisibility(tbody);
-});
-const btnCollapseAll = document.createElement('button');
-btnCollapseAll.type = 'button';
-btnCollapseAll.className = 'z-v73-qbtn';
-btnCollapseAll.textContent = '모두 접기';
-btnCollapseAll.addEventListener('click', () => {
-userTouchedAccordion = true;
-expandedMonths.clear();
-syncMonthVisibility(tbody);
-});
-rightGroup.appendChild(btnExpandAll);
-rightGroup.appendChild(btnCollapseAll);
-bar.appendChild(rightGroup);
+const months = new Set([...tbody.querySelectorAll('tr.z-v73-day-row[data-z-has-month="1"]')].map(row=>row.dataset.zYm));
+bar.hidden = !months.size;
+if (bar.hidden) return;
+const toggle = bar.querySelector('button');
+const allOpen = [...months].every(ym=>expandedMonths.has(ym));
+toggle.textContent = allOpen ? '모두 접기' : '모두 펼치기';
+toggle.setAttribute('aria-expanded',String(allOpen));
+toggle.onclick = () => {
+ userTouchedAccordion = true;
+ for (const ym of months) allOpen ? expandedMonths.delete(ym) : expandedMonths.add(ym);
+ syncMonthVisibility(tbody);
+};
 }
 function enhanceSummaryTable() {
 if (isEnhancing) return;
@@ -129,7 +113,7 @@ const tbody = table.tBodies[0];
 isEnhancing = true;
 try {
 const rawRows = Array.from(tbody.querySelectorAll(':scope > tr'));
-if (rawRows.length === 0) return;
+if (!rawRows.length) return renderQuickBar(table,tbody);
 const parsed = rawRows.map(classifyRow);
 const grandRows = [], otherRows = [];
 const yearMap = new Map();
@@ -191,7 +175,6 @@ expandedMonths.add(allMonthKeysDesc[0]);
 }
 bindTbodyDelegation(tbody);
 syncMonthVisibility(tbody);
-renderQuickBar(table, tbody);
 } finally {
 isEnhancing = false;
 }

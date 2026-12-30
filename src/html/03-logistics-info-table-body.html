@@ -29,8 +29,8 @@
             <button class="btn-purple btn-sm" onclick="deductCurrentOrderFromInventory()" title="현재 자동 변환기에 매핑된 발주 출고수량을 가용재고에서 차감합니다.">발주 재고 차감</button>
             <button class="btn-outline btn-sm" id="btnUndoInventoryDeduction" onclick="undoLastInventoryDeduction()" disabled title="현재 화면에서 방금 실행한 재고 차감을 되돌립니다.">방금 차감 취소</button>
             <strong>데이터 초기화</strong>
-            <button class="btn-outline btn-sm" style="color:var(--danger); border-color:#fca5a5;" onclick="clearAllInventoryData()" title="등록된 모든 창고 재고 수량 정보를 초기화(0개/비우기)합니다.">재고 초기화</button>
-            <button class="btn-outline btn-sm" onclick="resetMasterToDefault()" title="등록된 납품 품목 마스터 목록을 비웁니다.">품목 비우기</button>
+            <div class="desk-reset-row"><span>창고 재고</span><button data-desk-reset="data" class="btn-outline btn-sm" style="color:var(--danger); border-color:#fca5a5;" onclick="clearAllInventoryData()" title="등록된 모든 창고 재고 수량 정보를 초기화(0개/비우기)합니다.">데이터 초기화</button></div>
+            <div class="desk-reset-row"><span>품목 마스터</span><button data-desk-reset="data" class="btn-outline btn-sm" onclick="resetMasterToDefault()" title="등록된 납품 품목 마스터 목록을 비웁니다.">데이터 초기화</button></div>
           </div>
         </div>
         <div class="collapsible-form" id="manualMasterFormWrap">

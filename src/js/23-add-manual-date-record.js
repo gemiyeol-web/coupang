@@ -1,44 +1,4 @@
-function addManualDateRecord() {
- const dateStr = document.getElementById('manualDateInput').value;
- const memo = document.getElementById('manualMemoInput').value.trim() || '수동 입력';
- const confirmedQty = Number(document.getElementById('manualConfirmedQty').value || 0);
- const mappedQty = Number(document.getElementById('manualMappedQty').value || 0);
- const totalBoxes = Number(document.getElementById('manualBoxesQty').value || 0);
- const revenueSupply = Math.round(Number(document.getElementById('manualRevInput').value || 0));
- const revenueVatInput = Number(document.getElementById('manualRevVatInput').value || 0);
- const revenueVat = revenueVatInput > 0 ? Math.round(revenueVatInput) : Math.round(revenueSupply * 1.1);
- const profitSupply = Math.round(Number(document.getElementById('manualProfitInput').value || 0));
- const costSupply = revenueSupply - profitSupply;
- const costVat = Math.round(costSupply * 1.1);
- const profitVat = revenueVat - costVat;
- if (!dateStr) {
-  showToast('⚠️ 납품일자(연-월-일)를 선택해 주세요.');
-  return;
- }
- const rec = {
-  id: 'date_' + dateStr,
-  vatFixedVersion: 2,
-  date: dateStr,
-  label: memo,
-  orderCount: 1,
-  skuCount: 0,
-  centerCount: 0,
-  confirmedQty,
-  mappedQty,
-  totalBoxes,
-  revenue: revenueSupply,
-  revenueVat: revenueVat,
-  cost: costSupply,
-  costVat: costVat,
-  profit: profitSupply,
-  profitVat: profitVat,
-  itemsSummary: [],
-  centersSummary: []
- };
- upsertLedgerRecords([rec]);
- showToast(`✅ [${dateStr}] 일자별 실적이 저장되었습니다.`);
- }
- function deleteDateRecord(dateStr) {
+function deleteDateRecord(dateStr) {
  showConfirmModal('일자별 실적 삭제', `[${dateStr}] 일자의 납품 실적 기록을 삭제하시겠습니까?`, () => {
   dateLedgerRecords = dateLedgerRecords.filter(r => r.date !== dateStr);
   saveDateLedger();
@@ -46,7 +6,7 @@ function addManualDateRecord() {
  });
  }
  function clearAllDateRecords() {
- showConfirmModal('전체 이력 초기화', '저장된 모든 연/월/일별 누적 실적 데이터를 초기화하시겠습니까?', () => {
+ showConfirmModal('납품 실적 데이터 초기화', '모든 기간의 납품 실적을 삭제합니다. 센터별 매출 집계에서도 사라집니다. 작업 중인 발주서와 재고는 유지됩니다. 계속하시겠습니까?', () => {
   dateLedgerRecords = [];
   currentRunDateRecords = [];
   saveDateLedger();

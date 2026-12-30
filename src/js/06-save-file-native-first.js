@@ -233,7 +233,8 @@ async function saveFileNativeFirst({
   backfillDateLedgerPoFromHistory();
   uploadedListFileNames = Array.isArray(sess.uploadedListFileNames) ? sess.uploadedListFileNames : ['이전_작업_데이터'];
   activeLoadedLedgerDate = sess.activeLoadedLedgerDate || null;
-  isCurrentOrderStockSettled = Boolean(sess.isCurrentOrderStockSettled) || isOrderRowsSettled(uploadedListRows);
+  isCurrentOrderStockSettled = !activeLoadedLedgerDate && (isOrderRowsSettled(uploadedListRows) ||
+    (sess.settlementVersion === 2 && sess.isCurrentOrderStockSettled === true && sess.settledSignature === computeOrderRowsSignature(uploadedListRows)));
   // Restoring a session is not an explicit shipment confirmation.
   // Do not create settlement signatures from restored historical rows.
   const dropEl = document.getElementById('dropList');

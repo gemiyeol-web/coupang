@@ -124,18 +124,6 @@
  if (listWb || uploadedListRows.length > 0) processFiles({skipLedgerUpsert:true});
  else renderAllDateTables();
  }
- function syncManualVatInputs(changedType) {
- const supplyEl = document.getElementById('manualRevInput');
- const vatEl = document.getElementById('manualRevVatInput');
- if (!supplyEl || !vatEl) return;
- if (changedType === 'supply') {
-  const supplyVal = Number(supplyEl.value || 0);
-  vatEl.value = Math.round(supplyVal * 1.1);
- } else {
-  const vatVal = Number(vatEl.value || 0);
-  supplyEl.value = Math.round(vatVal / 1.1);
- }
- }
  function normalizeDateRecord(rec) {
  if (!rec || typeof rec !== 'object') return rec;
  if (rec.vatFixedVersion === 2 && rec.revenueVat !== undefined) { return rec; }

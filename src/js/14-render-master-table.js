@@ -157,7 +157,7 @@ function renderMasterTable() {
    <td colspan="16" style="text-align:center; padding:28px; color:var(--muted);">
    ${missingOnly && !missingCount ? '미등록 품목이 없습니다.' : '조건에 맞는 품목이 없습니다.'}
    <div style="margin-top:8px;">
-    <button type="button" class="btn-outline btn-sm" onclick="clearMasterSearchFilter()">검색어·필터 초기화</button>
+    <button data-desk-reset="filter" title="검색어·필터 초기화" type="button" class="btn-outline btn-sm" onclick="clearMasterSearchFilter()">필터 초기화</button>
    </div>
    </td>
   </tr>

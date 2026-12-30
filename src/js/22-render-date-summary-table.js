@@ -18,7 +18,7 @@ function renderDateSummaryTable(tableId, rawRecords, showManageCol) {
   tbody.innerHTML = `
   <tr>
    <td colspan="${colSpan}" style="text-align:center; padding:26px; color:var(--muted);">
-   해당 기간에 납품 실적이 없습니다. 기간을 변경하거나 실적 일괄 등록으로 발주 파일을 추가하세요.
+   해당 기간에 납품 실적이 없습니다. 기간을 변경하거나 발주서 변환에서 발주 리스트를 불러오세요.
    </td>
   </tr>
   `;

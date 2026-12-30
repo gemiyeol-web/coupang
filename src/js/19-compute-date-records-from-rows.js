@@ -28,7 +28,7 @@ function computeDateRecordsFromRows(listRows, mappedProductSet) {
   const resolvedSkuId = (mItem && mItem.skuId) ? mItem.skuId : skuId;
   const cost = activeLoadedLedgerDate === dStr && row.__unitCost!=null ? Number(row.__unitCost) : (mItem && mItem.cost > 0) ? Number(mItem.cost) : Number(row.__unitCost || 0);
   const price = activeLoadedLedgerDate === dStr && row.__unitPrice!=null ? Number(row.__unitPrice) : (mItem && mItem.price > 0) ? Number(mItem.price) : (listPrice > 0 ? listPrice : Number(row.__unitPrice || 0));
-  const boxQty = (mItem && mItem.boxQty) ? Math.max(1, Number(mItem.boxQty)) : Math.max(1, Number(row.__boxQty || 1));
+  const boxQty = activeLoadedLedgerDate===dStr && row.__boxQty ? Math.max(1, Number(row.__boxQty)) : (mItem && mItem.boxQty) ? Math.max(1, Number(mItem.boxQty)) : Math.max(1, Number(row.__boxQty || 1));
   const isMapped = !mappedProductSet || mappedProductSet.has(canonicalName) || mappedProductSet.has(skuName);
   const appliedQty = isMapped ? confirmedQty : 0;
   bucket.mappedQty += appliedQty;
@@ -155,31 +155,7 @@ function computeDateRecordsFromRows(listRows, mappedProductSet) {
   const rec = normalizeDateRecord(rawRec);
   const idx = dateLedgerRecords.findIndex(r => r.date === rec.date);
   if (idx >= 0) {
-  const prevRec = dateLedgerRecords[idx];
-  if (prevRec && Array.isArray(prevRec.itemsSummary) && Array.isArray(rec.itemsSummary)) {
-   rec.itemsSummary.forEach(newIt => {
-   const oldIt = prevRec.itemsSummary.find(o => (newIt.skuId && o.skuId === newIt.skuId) || o.name === newIt.name);
-   if (!oldIt) return;
-   if (!newIt.poByCenter) newIt.poByCenter = {};
-   if (!newIt.poRowsByCenter) newIt.poRowsByCenter = {};
-   if (oldIt.poByCenter) {
-    Object.keys(oldIt.poByCenter).forEach(cName => {
-    if ((!newIt.poByCenter[cName] || newIt.poByCenter[cName].length === 0) &&
-     Array.isArray(oldIt.poByCenter[cName]) && oldIt.poByCenter[cName].length > 0) {
-     newIt.poByCenter[cName] = [...oldIt.poByCenter[cName]];
-    }
-    });
-   }
-   if (oldIt.poRowsByCenter) {
-    Object.keys(oldIt.poRowsByCenter).forEach(cName => {
-    if ((!newIt.poRowsByCenter[cName] || newIt.poRowsByCenter[cName].length === 0) &&
-     Array.isArray(oldIt.poRowsByCenter[cName]) && oldIt.poRowsByCenter[cName].length > 0) {
-     newIt.poRowsByCenter[cName] = oldIt.poRowsByCenter[cName].map(r => ({ ...r }));
-    }
-    });
-   }
-   });
-  }
+  // A replacement is a complete day's upload. Never borrow PO rows from the previous file.
   dateLedgerRecords[idx] = rec;
   } else {
   dateLedgerRecords.push(rec);
@@ -188,20 +164,6 @@ function computeDateRecordsFromRows(listRows, mappedProductSet) {
  backfillDateLedgerPoFromHistory();
  dateLedgerRecords.sort((a, b) => a.date.localeCompare(b.date));
  saveDateLedger();
- }
- function resolveSavedPoForDateCenterItem(dateStr, centerName, itemObj) {
- if (itemObj && itemObj.poByCenter && itemObj.poByCenter[centerName]) {
-  const p = itemObj.poByCenter[centerName];
-  if (Array.isArray(p) && p.length > 0) return p.join(', ');
-  if (typeof p === 'string' && p.trim() !== '') return p.trim();
- }
- const k1 = getPoHistoryKey(dateStr, centerName, itemObj ? itemObj.name : '');
- if (poHistoryByDate[k1] && poHistoryByDate[k1].length > 0) { return poHistoryByDate[k1].join(', '); }
- if (itemObj && itemObj.skuId) {
-  const k2 = getPoHistoryKey(dateStr, centerName, itemObj.skuId);
-  if (poHistoryByDate[k2] && poHistoryByDate[k2].length > 0) { return poHistoryByDate[k2].join(', '); }
- }
- return '';
  }
  // Open a saved delivery in the same converter tab, without touching the live conversion.
  var historyPreviewRecord = null;

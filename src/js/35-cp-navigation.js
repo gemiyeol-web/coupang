@@ -114,6 +114,24 @@ pasteStock.querySelector('path').setAttribute('d','M9 5H6a2 2 0 0 0-2 2v13h16V7a
  button(dialog,'버전과 업데이트 내역',9,()=>{dialog.close();openVersionNotesModal()});
  button(admin,'설정',12,()=>{date.value=by('headerRefDateInput')?.value||'';dialog.showModal()});
  dialog.onclick=e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close()}};
+ const resetRow=add(dialog,'div');resetRow.className='cp-option';
+ add(resetRow,'strong','납품 실적 전체');
+ const clear=add(resetRow,'button','데이터 초기화');
+ clear.type='button';clear.dataset.deskReset='data';clear.title='모든 기간의 납품 실적 삭제';
+ clear.onclick=()=>{dialog.close();clearAllDateRecords()};
+ const summary=by('dateSummaryDashboard');
+ const toggle=button(heading,'요약 카드',1,()=>{
+   showSummary(summary.hidden);
+   safeSetStorage('cp.delivery.summary',summary.hidden?'hide':'show');
+ });
+ toggle.id='cp-summary-toggle';toggle.setAttribute('aria-controls',summary.id);
+ primary.before(toggle);
+ function showSummary(show){
+   summary.hidden=!show;
+   toggle.setAttribute('aria-expanded',String(show));
+   toggle.title=show?'요약 카드 숨기기':'요약 카드 펼치기';
+ }
+ showSummary(safeGetStorage('cp.delivery.summary')!=='hide');
  const themes=add(bottom,'div');themes.className='cp-themes';themes.setAttribute('role','group');themes.setAttribute('aria-label','테마');
  for(const [pref,name,icon] of [['sync','런처와 연동',13],['light','라이트',14],['dark','다크',15]]){
    const item=button(themes,name,icon,()=>window.setZalnetAppThemePref(pref));
@@ -151,6 +169,8 @@ pasteStock.querySelector('path').setAttribute('d','M9 5H6a2 2 0 0 0-2 2v13h16V7a
  back.disabled=pos<=0;next.disabled=pos>=history.length-1;
  menu.forEach((b,j)=>{if(i===j)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
  title.textContent=labels[i];desc.textContent=descriptions[i];
+ toggle.hidden=i!==1;
+ toggle.style.setProperty('display',i===1?'inline-flex':'none','important');
  primary.hidden=i===0;primary.style.setProperty('display',i===0?'none':'inline-flex','important');
  primary.textContent=['발주 리스트 열기','실적 엑셀 다운로드','품목 엑셀 다운로드','센터 엑셀 다운로드','매출 엑셀 다운로드'][i];
  primary.onclick=()=>[()=>by('fileList').click(),()=>exportDateSummaryToExcel(),()=>exportMasterToExcel(),()=>exportLogisticsInfoToExcel(),()=>centerSales.download()][i]();

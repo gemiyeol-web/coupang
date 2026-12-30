@@ -136,6 +136,7 @@ function showConfirmModal(title, message, onConfirm) {
   rec.itemsSummary.forEach(it => {
   if (!it.poByCenter || typeof it.poByCenter !== 'object') it.poByCenter = {};
   Object.keys(it.byCenter || {}).forEach(cName => {
+   if (Array.isArray(it.poRowsByCenter?.[cName])) return;
    const existingPos = it.poByCenter[cName];
    if (Array.isArray(existingPos) && existingPos.length > 0) return;
    const k1 = getPoHistoryKey(rec.date, cName, it.name);
@@ -184,19 +185,21 @@ function showConfirmModal(title, message, onConfirm) {
   if (!Array.isArray(rows) || !rows.length) return '';
   const fallbackDate = document.getElementById('defaultDateInput')?.value || formatLocalTodayYmd();
   const grouped = new Map();
-  rows.forEach(row => {
+  for (const row of rows) {
    const qty = Number(row['확정수량'] || 0);
    const center = String(row['물류센터'] || '').trim();
    const skuId = String(row['SKU 번호'] || row['SKU ID'] || '').trim();
    const name = String(row['SKU 이름'] || row['상품명'] || '').trim();
-   if (!(qty > 0) || !center || !name) return;
+   if (!(qty > 0)) continue;
+   if (!Number.isFinite(qty) || !center || (!name && !skuId)) return '';
    const date = extractRowDate(row, row.__resolvedDate || fallbackDate);
    const po = [...new Set(extractRowPoNumber(row).split(/[,/]+/).map(v=>v.trim()).filter(v=>v && v !== '-'))].sort();
+   if (!po.length) return '';
    const item = findMasterItem(skuId, name);
-   const itemKey = skuId || String(item?.skuId || '').trim() || String(item?.name || name).trim();
+   const itemKey = (skuId === '-' ? '' : skuId) || String(item?.skuId || '').trim() || String(item?.name || name).trim();
    const key = JSON.stringify([date, center, itemKey, po]);
    grouped.set(key, (grouped.get(key) || 0) + qty);
-  });
+  }
   return grouped.size ? 'po:v2:' + JSON.stringify([...grouped.entries()].sort((a,b)=>a[0].localeCompare(b[0]))) : '';
  }
  function hasLegacySettlementMatch(rows) {
@@ -251,6 +254,8 @@ function showConfirmModal(title, message, onConfirm) {
    deductedOrderSignatures: deductedOrderSignatures || [],
    settledOrderSignatures: settledOrderSignatures || [],
   currentSession: {
+  settlementVersion: 2,
+  settledSignature: isCurrentOrderStockSettled ? computeOrderRowsSignature(uploadedListRows) : '',
   uploadedListRows: uploadedListRows || [],
   uploadedListFileNames: uploadedListFileNames || [],
   activeLoadedLedgerDate: activeLoadedLedgerDate || null,

@@ -38,7 +38,6 @@ function importFullBackup(e) {
  function initMasterItems() {
   const todayStr = formatLocalTodayYmd();
  document.getElementById('defaultDateInput').value = todayStr;
- document.getElementById('manualDateInput').value = todayStr;
  referenceLastModifiedDate = safeGetStorage('jalnet_coupang_ref_date_v51') || todayStr;
  syncHeaderRefDateUI();
  let embeddedState = null;

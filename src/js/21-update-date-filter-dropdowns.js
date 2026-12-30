@@ -103,13 +103,16 @@ function updateDateFilterDropdowns() {
  const revenue = vatMode === 'vat' ? totals.revenueVat : totals.revenue;
  const basis=vatMode==='vat'?'VAT 포함':'VAT 별도';
  const cards=[
+  ['납품 기간',escapeHtml(rangeLabel).replaceAll('-', '‑'),'range'],
+  ['납품 일수',formatNum(dates.length)+'일',''],
+  ['발주 건수',formatNum(totals.orderCount)+'건',''],
+  ['확정 수량',formatNum(totals.confirmedQty)+'개',''],
   ['예상 매출',formatNum(revenue)+'원','sales'],
   ['예상 수익',formatNum(profit)+'원','profit'],
   ['수익률',revenue?(profit*100/revenue).toFixed(1)+'%':'—',''],
   ['납품 수량',formatNum(totals.mappedQty)+'개','']
  ];
- host.innerHTML=cards.map(([name,value,cls])=>'<div class="cs-glass '+cls+'"><span>'+name+(cls?' <em>'+basis+'</em>':'')+'</span><strong>'+value+'</strong></div>').join('');
- document.getElementById('cp-date-info').textContent=rangeLabel+' · 납품 '+dates.length+'일 · 발주 '+formatNum(totals.orderCount)+'건 · 확정 '+formatNum(totals.confirmedQty)+'개';
+ host.innerHTML=cards.map(([name,value,cls])=>'<div class="cs-glass '+cls+'"><span>'+name+(cls && cls!=='range'?' <em>'+basis+'</em>':'')+'</span><strong>'+value+'</strong></div>').join('');
  }
  function createEmptyAccum() {
  return {

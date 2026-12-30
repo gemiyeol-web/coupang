@@ -27,6 +27,7 @@
     </div>
     <div id="dateSummaryTab" class="tab-content">
       <div class="table-card date-summary-card">
+        <div class="cs-stats" id="dateSummaryDashboard" aria-label="기간별 납품 실적" aria-live="polite"></div>
         <div class="cp-period">
           <div class="cp-toolbar">
             <div class="date-summary-quickbar" role="group" aria-label="빠른 실적 기간 선택">
@@ -59,58 +60,11 @@
               <input type="date" id="tabStartDate" aria-label="납품 시작일" onchange="onManualDateFilterChange()" /> ~
               <input type="date" id="tabEndDate" aria-label="납품 종료일" onchange="onManualDateFilterChange()" />
             </label>
-            <button class="btn-outline btn-sm" onclick="resetDateFilters()">초기화</button>
+            <button data-desk-reset="filter" class="btn-outline btn-sm" onclick="resetDateFilters()">필터 초기화</button>
           </div>
         </div>
-        <div class="cs-stats" id="dateSummaryDashboard" aria-live="polite"></div>
-        <section class="cp-ledger">
-          <div class="cp-toolbar">
-            <div><strong>기간별 납품 실적</strong><div id="cp-date-info"></div></div>
-            <div class="btn-group">
-              <button class="btn-outline btn-sm" onclick="toggleCollapsibleForm('manualDateFormWrap', this, '수동 입력', '입력 닫기')">수동 입력</button>
-              <button class="btn-primary btn-sm" onclick="document.getElementById('batchListInput').click()">실적 일괄 등록</button>
-              <input type="file" id="batchListInput" accept=".xlsx,.xls,.csv" multiple onchange="handleBatchListUpload(event)" />
-              <button class="btn-outline btn-sm" onclick="clearAllDateRecords()">전체 초기화</button>
-            </div>
-          </div>
-        <div class="collapsible-form" id="manualDateFormWrap">
-          <div class="form-group">
-            <label>납품일자 (연-월-일)</label>
-            <input type="date" id="manualDateInput" />
-          </div>
-          <div class="form-group">
-            <label>구분 / 메모 (선택)</label>
-            <input type="text" id="manualMemoInput" placeholder="예: 10월 3주차 로켓배송" />
-          </div>
-          <div class="form-group">
-            <label>확정수량</label>
-            <input type="number" id="manualConfirmedQty" value="0" min="0" />
-          </div>
-          <div class="form-group">
-            <label>납품자료 반영 수량</label>
-            <input type="number" id="manualMappedQty" value="0" min="0" />
-          </div>
-          <div class="form-group">
-            <label>총 출고 박스수</label>
-            <input type="number" id="manualBoxesQty" value="0" min="0" />
-          </div>
-          <div class="form-group">
-            <label>예상 매출 합계 (VAT별도)</label>
-            <input type="number" id="manualRevInput" value="0" min="0" oninput="syncManualVatInputs('supply')" />
-          </div>
-          <div class="form-group">
-            <label>예상 매출 합계 (VAT포함)</label>
-            <input type="number" id="manualRevVatInput" value="0" min="0" oninput="syncManualVatInputs('vat')" />
-          </div>
-          <div class="form-group">
-            <label>예상 수익 (VAT별도)</label>
-            <input type="number" id="manualProfitInput" value="0" />
-          </div>
-          <div>
-            <button class="btn-primary" style="width:100%; padding:7px 12px;" onclick="addManualDateRecord()">저장/반영</button>
-          </div>
-        </div>
-
+        <input type="file" id="batchListInput" hidden accept=".xlsx,.xls,.csv" multiple onchange="handleBatchListUpload(event)" />
+        <section class="cp-ledger" aria-label="기간별 납품 실적">
           <div class="cp-toolbar cp-view">
             <select id="tabGroupMode" aria-label="보기 모드" onchange="renderAllDateTables()">
               <option value="detail_with_subtotals" selected>일자별 상세 + 소계</option>
@@ -121,7 +75,7 @@
             <label><input type="checkbox" id="tabChkMonthSub" checked onchange="renderAllDateTables()" /> 월별 소계</label>
             <label><input type="checkbox" id="tabChkYearSub" checked onchange="renderAllDateTables()" /> 연도별 소계</label>
 
-            <div id="z-v73-quick-bar"></div>
+            <div id="z-v73-quick-bar" hidden><button type="button" class="z-v73-qbtn" aria-controls="tabDateSummaryTable">모두 펼치기</button></div>
           </div>
         <div class="table-wrap date-summary-table-wrap" style="max-height: 600px;">
           <table id="tabDateSummaryTable" aria-label="일별·월별·연도별 납품 실적과 소계">
