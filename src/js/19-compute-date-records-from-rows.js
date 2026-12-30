@@ -177,20 +177,50 @@ function computeDateRecordsFromRows(listRows, mappedProductSet) {
   rec.totalBoxes=rec.centersSummary.reduce((sum,c)=>sum+Number(c.boxes||0),0);
   return true;
  }
- function saveHistoryBoxes(history,center,value){
-  const idx=dateLedgerRecords.indexOf(history.source);
-  if(idx<0){showToast('저장된 실적이 변경되었습니다. 납품 실적에서 날짜를 다시 열어 주세요.');return false}
-  const next=JSON.parse(JSON.stringify(history.rec));
-  if(!next.centersSummary || !setRecordBoxes(next,center,value,history.totals[center].autoBoxesCeilSum)){
-   showToast('장부에 해당 센터 정보가 없습니다.');return false;
+ // Editing one center must not replace a complete day's order ledger.
+ function centerOrderKey(rec,center){
+  const parts=[];
+  let total=0;
+  for(const it of rec.itemsSummary||[]){
+   const qty=Number(it.byCenter?.[center]||0);
+   if(!qty)continue;
+   const lines=it.poRowsByCenter?.[center];
+   if(!Array.isArray(lines)||lines.reduce((sum,r)=>sum+Number(r.qty),0)!==qty)return '';
+   for(const line of lines){
+    const po=String(line.poNumber||'').trim();
+    if(!po||po==='-')return '';
+    parts.push(JSON.stringify([it.skuId||it.name,po,Number(line.qty)]));
+   }
+   total+=qty;
   }
+  return total>0 && total===Number(rec.centersSummary?.find(c=>c.center===center)?.qty) ? JSON.stringify(parts.sort()) : '';
+ }
+ function updateLiveLedgerBoxes(center,value,automatic){
+  const days=currentRunDateRecords.filter(rec=>rec.centersSummary.some(c=>c.center===center&&c.qty>0));
+  if(days.length!==1)return false;
+  const day=days[0];
+  const saved=dateLedgerRecords.find(rec=>rec.date===day.date);
+  if(!saved)return false;
+  const key=centerOrderKey(day,center);
+  if(!key || key!==centerOrderKey(saved,center))return false;
+  return saveRecordBoxes(saved,center,value,automatic)!==null;
+ }
+ function saveRecordBoxes(source,center,value,automatic){
+  const idx=dateLedgerRecords.indexOf(source);
+  if(idx<0)return null;
+  const next={...source,centersSummary:source.centersSummary?.map(c=>({...c}))};
+  if(!next.centersSummary||!setRecordBoxes(next,center,value,automatic))return null;
   const records=dateLedgerRecords.slice();
   records[idx]=next;
-  if(!safeSetStorage('jalnet_coupang_date_records_v1',JSON.stringify(records)))return false;
+  if(!safeSetStorage('jalnet_coupang_date_records_v1',JSON.stringify(records)))return null;
   dateLedgerRecords[idx]=next;
-  history.source=next;
-  Object.assign(history,historyPreviewData(next));
   markLocalStateUpdated();
+  return next;
+ }
+ function saveHistoryBoxes(history,center,value){
+  const next=saveRecordBoxes(history.source,center,value,history.totals[center].autoBoxesCeilSum);
+  if(!next){showToast('실적을 저장하지 못했습니다. 날짜를 다시 열어 확인해 주세요.');return false}
+  Object.assign(history,historyPreviewData(next));
   return true;
  }
  function historyPreviewData(raw) {

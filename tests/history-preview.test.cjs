@@ -123,3 +123,17 @@ assert.equal(context.dateLedgerRecords[0].totalBoxes,3);
 assert.equal(context.outputWb,liveOutput);
 assert.equal(context.centerActualBoxOverrides.C1,8);
 console.log('PASS: archived center override, reset and failed write preserve live state.');
+
+context.safeSetStorage=()=>true;
+context.currentRunDateRecords=JSON.parse(JSON.stringify(context.dateLedgerRecords));
+const po=context.currentRunDateRecords[0].itemsSummary[0].poRowsByCenter.C1[0];
+po.poNumber='PO-B';
+assert.equal(run("updateLiveLedgerBoxes('C1',5,3)"),false);
+assert.equal(context.dateLedgerRecords[0].totalBoxes,3);
+po.poNumber='PO-A';
+assert.equal(run("updateLiveLedgerBoxes('C1',5,3)"),true);
+assert.equal(context.dateLedgerRecords[0].totalBoxes,5);
+assert.equal(context.dateLedgerRecords[0].itemsSummary[0].poRowsByCenter.C1[0].poNumber,'PO-A');
+assert.equal(run("updateLiveLedgerBoxes('C1',null,3)"),true);
+assert.equal(context.dateLedgerRecords[0].totalBoxes,3);
+console.log('PASS: active box edit never replaces another PO on the same day.');

@@ -179,10 +179,12 @@ function handleFile(file, statusEl, dropEl, type) {
    else centerActualBoxOverrides[centerName]=value;
    saveCenterActualBoxOverrides();
   }
-  processFiles({skipLedgerUpsert:false,preserveCenterPopup:keepPopup?centerName:null});
+  processFiles({skipLedgerUpsert:true,preserveCenterPopup:keepPopup?centerName:null});
   const stat=(history?history.totals:latestCenterTotals)[centerName];
+  const liveOnly=!history && document.getElementById('chkAutoSaveDateLedger').checked &&
+    !updateLiveLedgerBoxes(centerName,value,stat.autoBoxesCeilSum);
   const ship=classifyCenterShipping(centerName,stat.boxesCeilSum,stat.boxesExactSum,stat.hasManualBoxOverride);
-  showToast(centerName+' · '+formatNum(stat.boxesCeilSum)+'박스 · '+ship.type+(value===null?' (자동 계산)':''));
+  showToast(centerName+' · '+formatNum(stat.boxesCeilSum)+'박스 · '+ship.type+(value===null?' (자동 계산)':'')+(liveOnly?' · 현재 발주서만 변경':''));
   return true;
  }
  function applyCenterActualBoxOverride(centerName,rawVal,keepPopup=false){
