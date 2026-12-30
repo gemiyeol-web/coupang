@@ -31,7 +31,7 @@ function resolveItemUnitPrice(skuId, prodName, fallbackUnitPrice = 0, fallbackQt
  const centerOrderNumbers = getCenterOrderNumbers(stat);
  let rowNo = 1;
  stat.items.forEach(it => {
-  const curRemark = getCenterItemRemark(cname, it.name) || it.remark || '';
+  const curRemark = historyPreviewRecord ? it.remark : getCenterItemRemark(cname, it.name) || it.remark || '';
   const unitPrice = resolveItemUnitPrice(it.skuId, it.name, it.unitPrice, it.qty, it.revVat);
   const comps = resolveItemComponentsForExcel(it.skuId, it.name);
   const compCount = comps.length;
@@ -50,7 +50,8 @@ function resolveItemUnitPrice(skuId, prodName, fallbackUnitPrice = 0, fallbackQt
  });
  }
  async function exportSingleCenterItemsToExcel(centerName) {
- const stat = latestCenterTotals && latestCenterTotals[centerName];
+ const totals=historyPreviewRecord ? historyPreviewRecord.totals : latestCenterTotals;
+ const stat = totals && totals[centerName];
  if (!stat || !Array.isArray(stat.items) || stat.items.length === 0) {
   showToast(`⚠️ [${centerName}] 센터의 품목 내역 데이터가 없습니다.`);
   return;
@@ -67,14 +68,15 @@ function resolveItemUnitPrice(skuId, prodName, fallbackUnitPrice = 0, fallbackQt
  await saveWorkbookFile(wb, `쿠팡_${centerName}_품목별출고박스_${sheetNameInputVal}.xlsx`, `📥 [${centerName} 센터] 품목 수량 및 출고박스 엑셀 저장 완료!`);
  }
  async function exportAllCenterItemsToExcel() {
- const centerNames = Object.keys(latestCenterTotals || {}).filter(c => latestCenterTotals[c] && latestCenterTotals[c].qtySum > 0);
+ const totals=historyPreviewRecord ? historyPreviewRecord.totals : latestCenterTotals;
+ const centerNames = Object.keys(totals || {}).filter(c => totals[c] && totals[c].qtySum > 0);
  if (centerNames.length === 0) {
   showToast('⚠️ 다운로드할 물류센터 품목 내역이 없습니다. 사이드바에서 발주 리스트를 업로드해 주세요.');
   return;
  }
  const sheetNameInputVal = (document.getElementById('sheetNameInput') ? document.getElementById('sheetNameInput').value.trim() : '') || formatLocalTodayYmd();
  const allRows = [];
- centerNames.forEach(cname => appendCenterItemsExcelRows(cname, latestCenterTotals[cname], allRows));
+ centerNames.forEach(cname => appendCenterItemsExcelRows(cname, totals[cname], allRows));
  const ws = XLSX.utils.json_to_sheet(allRows);
  ws['!cols'] = CENTER_EXPORT_COLS;
  formatCenterItemsWorksheet(ws, allRows.length);

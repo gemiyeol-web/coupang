@@ -201,6 +201,7 @@ function deleteMasterItem(idx) {
  saveCenterItemRemarks();
  if (stockUpdated) saveInventoryItems();
  if (parsed.length > 0) {
+  if(historyPreviewRecord)closeHistoryPreview();
   masterItems = parsed;
   saveMasterItems();
   if (listWb || uploadedListRows.length > 0) processFiles({ skipLedgerUpsert: true });

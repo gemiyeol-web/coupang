@@ -12,7 +12,8 @@
 #dropList #statusList:empty{display:none}
 }
 /* Read-only delivery history: leave the active converter DOM and state intact. */
-#historyPreviewPanel[hidden],#converterTab.cp-history-preview > :not(#historyPreviewPanel){display:none!important}
+#historyPreviewPanel[hidden],#converterTab.cp-history-preview:not(.cp-history-conversion) > :not(#historyPreviewPanel){display:none!important}
+#converterTab.cp-history-conversion #historyPreviewPanel{display:contents}
 #historyPreviewPanel{display:grid;gap:12px;min-width:0}
 #historyPreviewPanel .cp-history-kpis{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
 #historyPreviewPanel .cp-history-note{font-size:12px;color:var(--cp-muted,var(--muted));margin:5px 0}

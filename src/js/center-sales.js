@@ -60,7 +60,8 @@ const centerSales = (() => {
    const term=search.value.trim().toLowerCase();
    visible=rows.filter(r=>label(r).toLowerCase().includes(term));
    if(!visible.length){
-     const message=!dateLedgerRecords.length ? '사이드바의 실적 일괄에서 발주 파일을 불러오거나 납품 실적을 저장해 주세요.' :
+     by('summary').replaceChildren();
+     const message=!dateLedgerRecords.length ? '발주서 변환에서 발주 파일을 불러오거나 납품 실적을 저장해 주세요.' :
        rows.length ? '물류센터 이름을 다시 확인해 주세요.' : '다른 납품 연도나 월을 선택해 주세요.';
      report.innerHTML=`<div class="cs-empty cs-glass"><strong>조회된 매출 내역이 없습니다</strong>${message}</div>`;
      return;
@@ -69,7 +70,8 @@ const centerSales = (() => {
    const missing=visible.some(r=>!r.center);
    const scope=term?'검색 결과':'전체';
    const combined=combine(visible);
-   report.innerHTML=`${cards(total)}
+   by('summary').innerHTML=cards(total,true);
+   report.innerHTML=`
    <div class="cs-layout">
      <section class="cs-glass">
        <div class="cs-heading"><strong>센터별 매출 순위</strong><span>${visible.length-Number(missing)}개 센터 · 센터 선택 시 상세 보기</span></div>
@@ -114,13 +116,14 @@ const centerSales = (() => {
  function line(name,r){
    return `<div class="cs-entry"><span>${escapeHtml(name)}</span><span>${formatNum(r.qty)}개</span><b>${money(r.sales)}</b></div>`;
  }
- function cards(r){
+ function cards(r,contentsOnly=false){
    const card=(name,value)=>`<div class="cs-glass"><span>${name}</span><strong>${value}</strong></div>`;
    const badge=`<em>${basis()}</em>`;
-   return `<div class="cs-stats">
+   const content=`
      ${card('예상 매출 '+badge,money(r.sales))}${card('예상 수익 '+badge,money(r.profit))}
      ${card('수익률',margin(r))}${card('납품 수량',formatNum(r.qty)+'개')}
-   </div>`;
+   `;
+   return contentsOnly ? content : `<div class="cs-stats">${content}</div>`;
  }
  function figures(r){
    const loss=r.profit<0?'cs-loss':'';

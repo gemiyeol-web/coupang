@@ -15,6 +15,7 @@ function handleFile(file, statusEl, dropEl, type) {
    const wb = XLSX.read(data, { type: 'array', cellFormula: true, cellStyles: true });
    if (!wb.SheetNames || !wb.SheetNames[0] || !wb.Sheets[wb.SheetNames[0]]) throw new Error('첫 번째 시트를 찾을 수 없습니다.');
    if (type === 'template') {
+    if(historyPreviewRecord)closeHistoryPreview();
     templateWb = wb;
     const firstSheet = wb.SheetNames[0];
     if (document.getElementById('sheetNameInput').value === '납품자료') { document.getElementById('sheetNameInput').value = firstSheet; }
@@ -47,7 +48,7 @@ function handleFile(file, statusEl, dropEl, type) {
    safeSetStorage('cp.convert.options',JSON.stringify(Object.fromEntries(conversionKeys.map(id=>[id,document.getElementById(id).checked]))));
  }
  function refreshConversion(){
-   if(!listWb&&!uploadedListRows.length)return;
+   if(!historyPreviewRecord?.rows&&!listWb&&!uploadedListRows.length)return;
    document.getElementById('btnDownload').disabled=true;
    processFiles({skipLedgerUpsert:true});
  }

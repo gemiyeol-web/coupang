@@ -121,12 +121,21 @@ async function saveFileNativeFirst({
  const cloneAlert = clone.querySelector('#alertContainer');
  if (cloneAlert) cloneAlert.innerHTML = '';
  clone.querySelector('#cs-report').replaceChildren();
+ clone.querySelector('#cs-summary').replaceChildren();
  const cloneDash = clone.querySelector('#dateSummaryDashboard');
  if (cloneDash) cloneDash.innerHTML = '';
- const cloneRes = clone.querySelector('#resultSection');
+ // A saved HTML must bootstrap the live converter, even when exported in history mode.
  const cloneHistory = clone.querySelector('#historyPreviewPanel');
+ if(historyPreviewRecord?.live){
+  cloneHistory.replaceChildren();
+  cloneHistory.after(historyPreviewRecord.live.cloneNode(true));
+  clone.querySelector('#converterTab').prepend(cloneHistory);
+  clone.querySelector('#defaultDateInput').readOnly=false;
+  clone.querySelector('#alertContainer').replaceChildren();
+ }
+ const cloneRes = clone.querySelector('#resultSection');
  if (cloneHistory) { cloneHistory.hidden = true; cloneHistory.replaceChildren(); }
- clone.querySelector('#converterTab')?.classList.remove('cp-history-preview');
+ clone.querySelector('#converterTab')?.classList.remove('cp-history-preview','cp-history-conversion');
     clone.querySelector('#zd-notices')?.remove();
  if (cloneRes) cloneRes.style.display = 'none';
     clone.querySelector('.cp-order-panel').hidden=true;
@@ -140,7 +149,7 @@ async function saveFileNativeFirst({
  const fullHtml = '<!DOCTYPE html>\n' + clone.outerHTML;
  const refDay = referenceLastModifiedDate || formatLocalTodayYmd();
  await saveFileNativeFirst({
-  fileName: `잘넷_쿠팡납품변환기_v6.4_이어하기_${refDay}.html`,
+  fileName: `잘넷_쿠팡납품변환기_v6.9_이어하기_${refDay}.html`,
   data: fullHtml,
   isBinary: false,
   description: 'HTML 파일',

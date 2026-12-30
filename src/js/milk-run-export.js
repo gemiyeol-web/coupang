@@ -91,7 +91,7 @@ function milkRunSheet({date, groups}) {
 
 async function exportMilkRunExcel() {
  try {
-  const days = milkRunDays(currentRunDateRecords, latestCenterTotals || {});
+  const days = historyPreviewRecord ? milkRunDays([historyPreviewRecord.rec],historyPreviewRecord.totals || {}) : milkRunDays(currentRunDateRecords, latestCenterTotals || {});
   if (!days.length) return showToast('현재 납품 내역에 밀크런 센터가 없습니다.');
   const wb = XLSX.utils.book_new();
   for (const day of days) XLSX.utils.book_append_sheet(wb, milkRunSheet(day), day.date);

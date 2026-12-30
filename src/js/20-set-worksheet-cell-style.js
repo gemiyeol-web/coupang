@@ -124,6 +124,10 @@ function setWorksheetCellStyle(ws, r, c, style, numberFormat) {
   }
  }
  function processFiles(opts = {}) {
+ if(historyPreviewRecord){
+  if(historyPreviewRecord.rows)return renderConversion(historyPreviewRecord.rows,{sourceRecord:historyPreviewRecord.rec},historyPreviewRecord);
+  return;
+ }
  if (!listWb && uploadedListRows.length === 0) return;
  let listRows = uploadedListRows;
  if (!listRows || listRows.length === 0) {
@@ -131,12 +135,21 @@ function setWorksheetCellStyle(ws, r, c, style, numberFormat) {
   listRows = XLSX.utils.sheet_to_json(listSheet, { defval: "" });
   uploadedListRows = listRows;
  }
+ return renderConversion(listRows,opts,null);
+ }
+ function renderConversion(listRows,opts,preview){
+ const sourceDate=preview ? preview.rec.date : activeLoadedLedgerDate;
+ const boxOverrides=preview ? {} : centerActualBoxOverrides;
+ const settled=!preview && isCurrentOrderStockSettled;
+ const scope=preview?'history':'conv';
+ const registerDetail=(title,html,meta)=>registerPopupData(title,html,meta,scope);
+ const readRemark=preview ? (center,name)=>preview.notes.get(JSON.stringify([center,name])) || '' : getCenterItemRemark;
  const onlyListCenters = document.getElementById('chkOnlyListCenters').checked;
  const rowMode = document.getElementById('selRowMode').value;
  const vatMode = getVatDisplayMode();
  const targetSheetName = document.getElementById('sheetNameInput').value.trim() || "납품자료";
  if (!opts.preserveCenterPopup) { unpinAndHidePopup(); }
- clearPopupRegistryByScope('conv');
+ clearPopupRegistryByScope(scope);
  const activeCenters = new Set();
  listRows.forEach(row => {
   const center = String(row['물류센터'] || "").trim();
@@ -147,7 +160,7 @@ function setWorksheetCellStyle(ws, r, c, style, numberFormat) {
  let wbOut = null;
  let ws = null;
  let maxProdRow = 215;
- const isStandaloneMode = !templateWb;
+ const isStandaloneMode = !!preview || !templateWb;
  if (!isStandaloneMode) {
   wbOut = XLSX.read(XLSX.write(templateWb, { bookType: 'xlsx', type: 'array' }), { type: 'array', cellFormula: true, cellStyles: true });
   const origSheetName = wbOut.SheetNames[0];
@@ -315,13 +328,14 @@ function setWorksheetCellStyle(ws, r, c, style, numberFormat) {
     if (!rowMeta[rIdx].skuId) rowMeta[rIdx].skuId = skuId;
     if (!rowMeta[rIdx].boxQty || rowMeta[rIdx].boxQty === 1) rowMeta[rIdx].boxQty = rowFallbackBoxQty;
    }
-   const restorePrice=activeLoadedLedgerDate && row.__unitPrice!==undefined;
+   if(preview)rowMeta[rIdx].boxQty=rowFallbackBoxQty;
+   const restorePrice=sourceDate && row.__unitPrice!==undefined;
    const bestPrice = restorePrice ? rowFallbackPrice : (mItem && mItem.price > 0) ? mItem.price : rowFallbackPrice;
    if (restorePrice || (rowMeta[rIdx].price === 0 && bestPrice > 0)) {
     rowMeta[rIdx].price = bestPrice;
     ws[XLSX.utils.encode_cell({ r: rIdx, c: 1 })] = { t: 'n', v: bestPrice };
    }
-   const restoreCost=activeLoadedLedgerDate && row.__unitCost!==undefined;
+   const restoreCost=sourceDate && row.__unitCost!==undefined;
    const bestCost = restoreCost ? rowFallbackCost : (mItem && mItem.cost > 0) ? mItem.cost : rowFallbackCost;
    if (restoreCost || (rowMeta[rIdx].cost === 0 && bestCost > 0)) {
     rowMeta[rIdx].cost = bestCost;
@@ -382,7 +396,7 @@ function setWorksheetCellStyle(ws, r, c, style, numberFormat) {
   const boxesExact = qty / boxCap;
   const boxesCeil = Math.ceil(qty / boxCap);
   const stockDeductQty = calcProductStockDeductQty(meta.skuId, meta.name, qty);
-  const remark = getCenterItemRemark(cname, meta.name);
+  const remark = readRemark(cname, meta.name);
   const hasShippableStock = true;
   const poNumber = (mappedPoMap[key] && mappedPoMap[key].length > 0) ? mappedPoMap[key].join(', ') : '-';
   const itemFin = calcRowFinancials(qty, meta.cost, meta.price);
@@ -442,8 +456,8 @@ function setWorksheetCellStyle(ws, r, c, style, numberFormat) {
  Object.entries(centerTotals).forEach(([cname, stat]) => {
   stat.autoBoxesCeilSum = stat.boxesCeilSum;
   stat.hasManualBoxOverride = false;
-  if (centerActualBoxOverrides && centerActualBoxOverrides[cname] !== undefined && centerActualBoxOverrides[cname] !== null && String(centerActualBoxOverrides[cname]).trim() !== '') {
-  const manualBx = Math.max(0, Math.round(Number(centerActualBoxOverrides[cname])));
+  if (boxOverrides && boxOverrides[cname] !== undefined && boxOverrides[cname] !== null && String(boxOverrides[cname]).trim() !== '') {
+  const manualBx = Math.max(0, Math.round(Number(boxOverrides[cname])));
   if (!isNaN(manualBx)) {
    stat.boxesCeilSum = manualBx;
    stat.hasManualBoxOverride = true;
@@ -521,9 +535,11 @@ function setWorksheetCellStyle(ws, r, c, style, numberFormat) {
  ws[`${cMargin}${sumVatRow}`] = { t: 'n', f: `IFERROR(${cProfit}${sumVatRow}/${cRevSup}${sumVatRow},0)`, v: totalRevVat > 0 ? totalProfitVat / totalRevVat : 0 };
  ws['!ref'] = XLSX.utils.encode_range({ s: { r: 0, c: 0 }, e: { r: shipRow + 2, c: lastColIdx } });
  styleDeliveryWorksheet(ws, centerTotals, rowMode, maxProdRow, sumQtyRow, sumFinRow, sumVatRow, shipRow, centerEndCol);
- currentRunDateRecords = computeDateRecordsFromRows(listRows, mappedProductNamesSet);
- if (!opts.skipLedgerUpsert && document.getElementById('chkAutoSaveDateLedger').checked) { upsertLedgerRecords(currentRunDateRecords); } else {
-  renderAllDateTables();
+ if(!preview){
+  currentRunDateRecords = computeDateRecordsFromRows(listRows, mappedProductNamesSet);
+  if (!opts.skipLedgerUpsert && document.getElementById('chkAutoSaveDateLedger').checked) { upsertLedgerRecords(currentRunDateRecords); } else {
+   renderAllDateTables();
+  }
  }
  const centerProfitLabel = vatMode === 'vat' ? '센터 예상수익(VAT포함)' : '센터 예상수익(VAT별도)';
  const centerProfit = stat => vatMode === 'vat' ? stat.profitVatSum : stat.profitSupplySum;
@@ -566,19 +582,21 @@ function setWorksheetCellStyle(ws, r, c, style, numberFormat) {
   XLSX.utils.book_append_sheet(wbOut, shipSheet, '물류센터별_출고구분');
   }
   const dateExcelRows = buildDateSubtotalExcelRows(
-  dateLedgerRecords.length > 0 ? dateLedgerRecords : currentRunDateRecords
+  preview ? [preview.rec] : dateLedgerRecords.length > 0 ? dateLedgerRecords : currentRunDateRecords
   );
   const dateSheet = XLSX.utils.json_to_sheet(dateExcelRows);
   if (wbOut.SheetNames.includes('연월일별_실적소계')) { wbOut.Sheets['연월일별_실적소계'] = dateSheet; } else {
   XLSX.utils.book_append_sheet(wbOut, dateSheet, '연월일별_실적소계');
   }
+  const rawTitle=preview?'실적_조회자료':'LIST_원본';
   const rawSheetCopy = XLSX.utils.json_to_sheet(listRows);
-  if (wbOut.SheetNames.includes('LIST_원본')) { wbOut.Sheets['LIST_원본'] = rawSheetCopy; } else {
-  XLSX.utils.book_append_sheet(wbOut, rawSheetCopy, 'LIST_원본');
+  if (wbOut.SheetNames.includes(rawTitle)) { wbOut.Sheets[rawTitle] = rawSheetCopy; } else {
+  XLSX.utils.book_append_sheet(wbOut, rawSheetCopy, rawTitle);
   }
  }
- outputWb = wbOut;
- outputFilename = `납품자료_${targetSheetName}_자동완성.xlsx`;
+ const filename=`납품자료_${targetSheetName}_자동완성.xlsx`;
+ if(preview){preview.workbook=wbOut;preview.filename=filename;}
+ else {outputWb=wbOut;outputFilename=filename;}
  document.getElementById('btnDownload').disabled = false;
  const displayOrderCount = (opts.sourceRecord && opts.sourceRecord.orderCount) ? opts.sourceRecord.orderCount : confirmedRowCount;
  document.getElementById('resultSection').style.display = 'block';
@@ -588,15 +606,16 @@ function setWorksheetCellStyle(ws, r, c, style, numberFormat) {
  document.getElementById('kpiTotalBoxes').textContent = `확정 발주 ${displayOrderCount}건 · SKU ${activeSkuCount}종 · 센터 ${listActiveCenters.length}곳`;
  document.getElementById('kpiShippingSplit').textContent = `밀크런 ${milkrunCenterCount} / 택배 ${shipmentCenterCount}`;
  document.getElementById('kpiShippingSub').textContent = `전체 ${listActiveCenters.length}개 센터`;
- currentOrderDeductionByCode = {};
+ const deductions = {};
+ if(!preview)currentOrderDeductionByCode=deductions;
  let unlinkedSkuCount = 0;
  let ignoredSkuCount = 0;
  const packRemainderWarnings = [];
  const blockedCenterViolations = [];
  const registerCodeDeduction = (codeUpper, resolvedCode, inv, skuId, skuName, orderQty, ratio, reqExact, reqCeil, slotLabel) => {
   if (!codeUpper) return;
-  if (!currentOrderDeductionByCode[codeUpper]) {
-  currentOrderDeductionByCode[codeUpper] = {
+  if (!deductions[codeUpper]) {
+  deductions[codeUpper] = {
    itemCode: resolvedCode,
    invItem: inv,
    reqQtyExact: 0,
@@ -604,9 +623,9 @@ function setWorksheetCellStyle(ws, r, c, style, numberFormat) {
    skus: []
   };
   }
-  currentOrderDeductionByCode[codeUpper].reqQtyExact += reqExact;
-  currentOrderDeductionByCode[codeUpper].reqQtyCeil += reqCeil;
-  currentOrderDeductionByCode[codeUpper].skus.push({
+  deductions[codeUpper].reqQtyExact += reqExact;
+  deductions[codeUpper].reqQtyCeil += reqCeil;
+  deductions[codeUpper].skus.push({
   skuId: skuId,
   name: slotLabel ? `${skuName} (${slotLabel})` : skuName,
   orderQty: orderQty,
@@ -741,7 +760,7 @@ function setWorksheetCellStyle(ws, r, c, style, numberFormat) {
  const shortageSummaryList = [];
  const ventaPurchaseList = [];
  let matchedCodeCount = 0;
- Object.values(currentOrderDeductionByCode).forEach(group => {
+ Object.values(deductions).forEach(group => {
   if (group.invItem) {
   matchedCodeCount++;
   const avail = getEffectiveAvailStock(group.invItem);
@@ -754,8 +773,8 @@ function setWorksheetCellStyle(ws, r, c, style, numberFormat) {
   group.remainStock = remain;
   group.ventaNeededQty = ventaNeedQty;
   group.finalShortQty = finalShortQty;
-  group.needsVentaPurchase = !isCurrentOrderStockSettled && (ventaNeedQty > 0 && finalShortQty === 0);
-  group.isShortage = !isCurrentOrderStockSettled && (finalShortQty > 0);
+  group.needsVentaPurchase = !settled && (ventaNeedQty > 0 && finalShortQty === 0);
+  group.isShortage = !settled && (finalShortQty > 0);
   if (group.needsVentaPurchase) { ventaPurchaseList.push(group); }
   if (group.isShortage) { shortageSummaryList.push(group); }
   } else {
@@ -796,7 +815,7 @@ function setWorksheetCellStyle(ws, r, c, style, numberFormat) {
   const compList = item.bundleComponents || [];
   const compCount = compList.length;
   compList.forEach((comp, compIdx) => {
-   const grp = comp.codeUpper ? currentOrderDeductionByCode[comp.codeUpper] : null;
+   const grp = comp.codeUpper ? deductions[comp.codeUpper] : null;
    const inv = comp.invItem;
    const avail = inv ? getEffectiveAvailStock(inv) : '';
    const ventaAvail = inv ? getEffectiveVentaStock(inv) : '';
@@ -836,7 +855,7 @@ function setWorksheetCellStyle(ws, r, c, style, numberFormat) {
  const kpiStockEl = document.getElementById('kpiStockShortage');
  const kpiStockSubEl = document.getElementById('kpiStockSub');
  if (kpiStockEl && kpiStockSubEl) {
-  if (isCurrentOrderStockSettled) {
+  if (settled) {
   kpiStockEl.style.color = '#0369a1';
   kpiStockEl.textContent = `출고 완료`;
   kpiStockSubEl.textContent = `최신 재고 반영 완료 · 재고 대조 제외`;
@@ -879,28 +898,30 @@ function setWorksheetCellStyle(ws, r, c, style, numberFormat) {
   document.getElementById('thProdProfit').textContent = '예상 수익(VAT별도)';
  }
  const alertEl = document.getElementById('alertContainer');
- const source = activeLoadedLedgerDate
-  ? escapeHtml(activeLoadedLedgerDate) + ' 실적'
+ const source = sourceDate
+  ? escapeHtml(sourceDate) + ' 실적'
   : (isStandaloneMode ? '표준 양식' : '업로드 양식');
- const settledAction = isCurrentOrderStockSettled
+ const settledAction = preview
+  ? '<button type="button" class="btn-outline btn-sm" onclick="exportHistoryPreview()">과거 실적 엑셀</button><button type="button" class="btn-primary btn-sm" onclick="closeHistoryPreview()">현재 발주 작업으로 돌아가기</button>'
+  : settled
   ? '<button type="button" class="btn-outline btn-sm" onclick="toggleCurrentOrderStockSettled(false)">다시 재고 대조</button>'
   : '<button type="button" class="btn-outline btn-sm" onclick="toggleCurrentOrderStockSettled(true)">출고 완료로 처리</button>';
  let alertHtml = `<div class="cp-verification">
   <b>${source}</b>
-  ${unmatchedProducts.length ? '' : '<strong>전체 품목 일치</strong>'}
-  <span>확정 ${formatNum(totalListConfirmed)}개</span>
+  ${preview ? '<strong>읽기 전용</strong><span>재고는 현재 기준</span>' : unmatchedProducts.length ? '' : '<strong>전체 품목 일치</strong>'}
+  <span>확정 ${formatNum(preview?.rec.confirmedQty ?? totalListConfirmed)}개</span>
   <details><summary>물류센터 ${listActiveCenters.length}곳</summary>${listActiveCenters.map(name => escapeHtml(name)).join(', ')}</details>
-  ${isCurrentOrderStockSettled ? '<span>출고 완료 · 재고 대조 및 벤타 매입 제외</span>' : ''}
-  ${isCurrentOrderStockSettled || !unmatchedProducts.length ? settledAction : ''}
+  ${settled ? '<span>출고 완료 · 재고 대조 및 벤타 매입 제외</span>' : ''}
+  ${preview || settled || !unmatchedProducts.length ? settledAction : ''}
  </div>`;
- if (hasLegacySettlementMatch(listRows)) {
+ if (!preview && hasLegacySettlementMatch(listRows)) {
   alertHtml += '<div class="alert-box alert-warn"><b>이전 버전 출고완료 기록 확인 필요</b> · 과거 기록에 발주번호가 없어 현재 발주와 같은 건인지 확정할 수 없습니다. 실제 출고 여부를 확인한 뒤 출고완료 처리 또는 재고 대조를 진행하세요.</div>';
  }
  if (unmatchedProducts.length) {
   const listHtml = unmatchedProducts.map(u => `<li><b>${escapeHtml(u.skuName)}</b> (SKU: ${escapeHtml(u.skuId)} / ${escapeHtml(u.center)} 센터: ${u.confirmedQty}개${u.reason ? ' · ' + escapeHtml(u.reason) : ''})</li>`).join('');
   alertHtml += `<div class="alert-box alert-warn"><b>미매칭 ${unmatchedProducts.length}건</b> · 납품 양식에서 제외된 품목입니다.<ul style="margin:6px 0 0 20px">${listHtml}</ul></div>`;
  }
- if (blockedCenterViolations.length > 0) {
+ if (!preview && blockedCenterViolations.length > 0) {
   const vioItemsHtml = blockedCenterViolations.map(v => {
   const jsCenter = jsArg(v.center);
   const jsName = jsArg(v.name);
@@ -922,8 +943,8 @@ function setWorksheetCellStyle(ws, r, c, style, numberFormat) {
   <ul style="margin-top:8px; margin-left:20px; line-height:1.65;">${vioItemsHtml}</ul>
   </div>`;
  }
- latestVentaPurchaseList = ventaPurchaseList;
- if (ventaPurchaseList.length > 0) {
+ if(!preview)latestVentaPurchaseList = ventaPurchaseList;
+ if (!preview && ventaPurchaseList.length > 0) {
   const ventaItemsHtml = ventaPurchaseList.map(g => {
   const skuDesc = g.skus.map(s => `${escapeHtml(s.name)}(발주 ${formatNum(s.orderQty)}개 ×${s.mult}÷${s.div} → 차감 ${formatNum(s.reqQtyCeil)}개)`).join(', ');
   return `<li><b>[${escapeHtml(g.itemCode)}] ${escapeHtml(g.invItem.itemName)}</b>: 잘넷 새상품 <b>${formatNum(g.availStock)}개</b> / 필요 출고 <b>${formatNum(g.reqQtyCeil)}개</b> → <b style="color:#b45309; text-decoration:underline;">벤타코리아 매입 ${formatNum(g.ventaNeededQty)}개 필요</b> (벤타 재고 ${formatNum(g.ventaAvailStock)}개 보유) <span style="font-size:12px; color:#78350f;">(${skuDesc})</span></li>`;
@@ -939,7 +960,7 @@ function setWorksheetCellStyle(ws, r, c, style, numberFormat) {
   <ul style="margin-top:6px; margin-left:20px; line-height:1.6;">${ventaItemsHtml}</ul>
   </div>`;
  }
- if (shortageSummaryList.length > 0) {
+ if (!preview && shortageSummaryList.length > 0) {
   const shortItemsHtml = shortageSummaryList.map(g => {
   const skuDesc = g.skus.map(s => `${escapeHtml(s.name)}(발주 ${formatNum(s.orderQty)}개 ×${s.mult}÷${s.div} → 차감 ${formatNum(s.reqQtyCeil)}개)`).join(', ');
   return `<li><b>[${escapeHtml(g.itemCode)}] ${escapeHtml(g.invItem.itemName)}</b>: 잘넷 <b>${formatNum(g.availStock)}개</b> + 벤타 재고 <b>${formatNum(g.ventaAvailStock)}개</b> (총 ${formatNum(g.availStock + g.ventaAvailStock)}개) / 필요 출고 <b>${formatNum(g.reqQtyCeil)}개</b> → <b style="color:#dc2626; text-decoration:underline;">합산해도 ${formatNum(g.finalShortQty)}개 부족!</b> <span style="font-size:12px; color:#7f1d1d;">(${skuDesc})</span></li>`;
@@ -952,7 +973,7 @@ function setWorksheetCellStyle(ws, r, c, style, numberFormat) {
   <ul style="margin-top:6px; margin-left:20px; line-height:1.6;">${shortItemsHtml}</ul>
   </div>`;
  }
- if (packRemainderWarnings.length > 0) {
+ if (!preview && packRemainderWarnings.length > 0) {
   const remHtml = packRemainderWarnings.map(w =>
   `<li><b>${escapeHtml(w.name)}</b>: 발주 ${formatNum(w.rowQty)}개 × ${w.mult} ÷ 포장단위 ${w.div} = <b>${w.reqExact}팩</b> (포장단위 배수로 나누어떨어지지 않아 올림 <b>${w.reqCeil}팩</b>으로 계산됨)</li>`
   ).join('');
@@ -961,7 +982,8 @@ function setWorksheetCellStyle(ws, r, c, style, numberFormat) {
   </div>`;
  }
  alertEl.innerHTML = alertHtml;
- latestCenterTotals = centerTotals;
+ if(preview)preview.totals=centerTotals;
+ else latestCenterTotals = centerTotals;
  document.getElementById('thCenterProfit').textContent = centerProfitLabel;
  const centerTbody = document.querySelector('#centerSummaryTable tbody');
  centerTbody.innerHTML = '';
@@ -977,7 +999,7 @@ function setWorksheetCellStyle(ws, r, c, style, numberFormat) {
   const popupRowsHtml = stat.items.map((it, idx) => {
    const jsSafeProd = jsArg(it.name);
    const jsSafeSku = jsArg(it.skuId);
-   const curRemark = getCenterItemRemark(cname, it.name);
+   const curRemark = readRemark(cname, it.name);
    const blockedBadge = it.isBlocked
    ? `<span class="blocked-center-pill" style="margin-left:6px;" title="마스터에 설정된 출고불가 센터(${escapeHtml(it.blockedRule)})에 해당합니다">🚫 출고불가 센터 품목!</span>`
    : '';
@@ -989,17 +1011,17 @@ function setWorksheetCellStyle(ws, r, c, style, numberFormat) {
     <td>
     <input type="text" class="popup-inline-note" placeholder="특이건 메모 입력..."
      value="${escapeHtml(curRemark)}"
-     onchange="updateCenterItemRemark(${jsSafeCenter}, ${jsSafeProd}, this.value)" />
+     ${preview?'readonly':`onchange="updateCenterItemRemark(${jsSafeCenter}, ${jsSafeProd}, this.value)"`} />
     </td>
     <td class="num">
     <input type="number" class="popup-inline-input" min="0" value="${it.qty}"
      title="납품수량을 수정하면 전체 박스수·재고차감·매출이 즉시 재계산됩니다 (0 입력 시 삭제)"
-     onchange="updateCenterItemQtyFromPopup(${jsSafeCenter}, ${jsSafeProd}, ${jsSafeSku}, this.value)" />
+     ${preview?'readonly':`onchange="updateCenterItemQtyFromPopup(${jsSafeCenter}, ${jsSafeProd}, ${jsSafeSku}, this.value)"`} />
     </td>
     <td class="num">
     <input type="number" class="popup-inline-input" style="width:62px;" min="1" value="${it.boxCap}"
      title="박스 입수량 수정"
-     onchange="updateCenterItemBoxCapFromPopup(${jsSafeCenter}, ${jsSafeProd}, ${jsSafeSku}, this.value)" />
+     ${preview?'readonly':`onchange="updateCenterItemBoxCapFromPopup(${jsSafeCenter}, ${jsSafeProd}, ${jsSafeSku}, this.value)"`} />
     </td>
     <td class="num">${it.boxesExact.toFixed(1)}박스</td>
     <td class="num"><b style="color:var(--primary);">${formatNum(it.boxesCeil)}박스</b></td>
@@ -1008,8 +1030,8 @@ function setWorksheetCellStyle(ws, r, c, style, numberFormat) {
     <div style="font-size:11px; color:var(--muted);">VAT포함 ${formatNum(it.revVat || 0)}원</div>
     </td>
     <td>
-    <button type="button" class="btn-danger" style="padding:4px 8px; font-size:11.5px;"
-     onclick="deleteCenterItemFromPopup(${jsSafeCenter}, ${jsSafeProd}, ${jsSafeSku})">삭제</button>
+    ${preview?'—':`<button type="button" class="btn-danger" style="padding:4px 8px; font-size:11.5px;"
+     onclick="deleteCenterItemFromPopup(${jsSafeCenter}, ${jsSafeProd}, ${jsSafeSku})">삭제</button>`}
     </td>
    </tr>
    `;
@@ -1017,7 +1039,7 @@ function setWorksheetCellStyle(ws, r, c, style, numberFormat) {
   return `
    <div style="padding:10px 16px; background:#eff6ff; border-bottom:1px solid #bfdbfe; font-size:12.5px; color:#1e3a8a; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
    <div>
-    <span>💡 <b>발주번호·품목별 매출</b> 확인 및 <b>비고·납품수량·박스입수</b> 수정/삭제가 가능합니다.</span>
+    <span>${preview?'과거 납품 실적 · 읽기 전용':'💡 <b>발주번호·품목별 매출</b> 확인 및 <b>비고·납품수량·박스입수</b> 수정/삭제가 가능합니다.'}</span>
     <span style="margin-left:10px; background:#dbeafe; padding:3px 9px; border-radius:6px; font-weight:800; color:#1e40af;">
     💰 ${escapeHtml(cname)} 매출합계: VAT별도 ${formatNum(stat.revSupplySum || 0)}원 (VAT포함 ${formatNum(stat.revVatSum || 0)}원)
     </span>
@@ -1028,7 +1050,7 @@ function setWorksheetCellStyle(ws, r, c, style, numberFormat) {
     <b style="font-size:12px; color:#1e40af;">실출고 박스:</b>
     <input type="number" class="popup-inline-input" style="width:62px;" min="0" value="${stat.boxesCeilSum}"
      title="실출고 박스수량을 입력하면 밀크런/쉽먼트 판정이 즉시 변경됩니다"
-     onchange="applyCenterActualBoxOverride(${jsSafeCenter}, this.value, true)" />
+     ${preview?'readonly':`onchange="applyCenterActualBoxOverride(${jsSafeCenter}, this.value, true)"`} />
     <span style="font-size:11.5px; color:var(--muted);">박스</span>
     ${stat.hasManualBoxOverride ? `<button type="button" class="btn-reset-override" onclick="resetCenterActualBoxOverride(${jsSafeCenter}, event, true)" title="자동계산(${formatNum(stat.autoBoxesCeilSum)}박스)으로 복원">↺자동(${formatNum(stat.autoBoxesCeilSum)})</button>` : ''}
     </span>
@@ -1053,14 +1075,14 @@ function setWorksheetCellStyle(ws, r, c, style, numberFormat) {
    </table>
   `;
   };
-  const popKey = registerPopupData(
+  const popKey = registerDetail(
    `📦 [${cname} 센터] 품목별 박스 내역 · 발주번호 · 매출 (${stat.skuCount}종 / ${formatNum(stat.qtySum)}개 / ${formatNum(stat.boxesCeilSum)}박스 / 매출 ${formatNum(stat.revSupplySum || 0)}원)`,
    popupTableHtml,
    { centerName: cname }
   );
   if (opts.preserveCenterPopup && opts.preserveCenterPopup === cname) { preservedCenterPopKey = popKey; }
   const firstItem = stat.items[0];
-  const remarkCount = stat.items.filter(i => Boolean(getCenterItemRemark(cname, i.name))).length;
+  const remarkCount = stat.items.filter(i => Boolean(readRemark(cname, i.name))).length;
   const remarkBadgeHtml = remarkCount > 0 ? `<span class="note-pill">📝메모 ${remarkCount}</span>` : '';
   const blockedCenterWarnHtml = blockedInCenterCount > 0
    ? `<span class="blocked-center-pill" style="margin-left:6px;">🚫 출고불가 ${blockedInCenterCount}건</span>`
@@ -1069,14 +1091,14 @@ function setWorksheetCellStyle(ws, r, c, style, numberFormat) {
    ? `${firstItem.name} (${firstItem.qty}개 / ${firstItem.boxesCeil}박스)`
    : `${firstItem.name} 외 ${stat.items.length - 1}건`;
   const domKey = getCenterDomKey(cname);
-  const centerSearchHay = `${cname} ${shipInfo.label} ${stat.items.map(i => `${i.poNumber || ''} ${i.skuId || ''} ${i.name || ''} ${getCenterItemRemark(cname, i.name) || ''}`).join(' ')}`;
+  const centerSearchHay = `${cname} ${shipInfo.label} ${stat.items.map(i => `${i.poNumber || ''} ${i.skuId || ''} ${i.name || ''} ${readRemark(cname, i.name) || ''}`).join(' ')}`;
   const tr = document.createElement('tr');
   if (blockedInCenterCount > 0) tr.className = 'row-blocked-violation';
   tr.setAttribute('data-search-hay', centerSearchHay);
   tr.innerHTML = `
    <td><b style="font-size:14px;">${escapeHtml(cname)}</b>${blockedCenterWarnHtml}</td>
    <td>
-   <div class="ship-type-cell-wrap" id="shipDisplay_${domKey}">
+   ${preview?`<span class="pop-badge blue ${shipInfo.badgeClass}">${shipInfo.label}</span>`:`   <div class="ship-type-cell-wrap" id="shipDisplay_${domKey}">
     <span class="${shipInfo.badgeClass} clickable-ship-badge"
      onclick="openCenterBoxOverrideInput(${jsSafeCenter}, event)"
      title="클릭하여 실출고 박스수량 입력 (${escapeHtml(shipInfo.reason)})">${shipInfo.label}</span>
@@ -1090,11 +1112,11 @@ function setWorksheetCellStyle(ws, r, c, style, numberFormat) {
     <button type="button" class="btn-primary btn-xs" onclick="applyCenterActualBoxOverride(${jsSafeCenter}, document.getElementById('shipBoxInput_${domKey}').value, false)">적용</button>
     ${stat.hasManualBoxOverride ? `<button type="button" class="btn-outline btn-xs" onclick="resetCenterActualBoxOverride(${jsSafeCenter}, event, false)" title="자동계산(${formatNum(stat.autoBoxesCeilSum)}박스)으로 복원">자동(${formatNum(stat.autoBoxesCeilSum)})</button>` : ''}
     <button type="button" class="btn-outline btn-xs" onclick="cancelCenterBoxOverrideInput(${jsSafeCenter}, event)">취소</button>
-   </div>
+   </div>`}
    </td>
    <td class="num">${formatNum(stat.skuCount)}종</td>
    <td class="num"><b>${formatNum(stat.qtySum)}개</b></td>
-   <td class="num" style="cursor:pointer;" onclick="openCenterBoxOverrideInput(${jsSafeCenter}, event)" title="클릭하여 실출고 박스수량 직접 입력">
+   <td class="num" ${preview?'':`style="cursor:pointer;" onclick="openCenterBoxOverrideInput(${jsSafeCenter}, event)" title="클릭하여 실출고 박스수량 직접 입력"`}>
    <b style="color:${stat.hasManualBoxOverride ? 'var(--accent)' : 'var(--primary)'}; font-size:14px; text-decoration:underline; text-underline-offset:3px;">${formatNum(stat.boxesCeilSum)}박스</b>
    ${stat.hasManualBoxOverride ? `<div style="font-size:11px; color:var(--muted);">자동 ${formatNum(stat.autoBoxesCeilSum)}박스</div>` : ''}
    </td>
@@ -1104,7 +1126,7 @@ function setWorksheetCellStyle(ws, r, c, style, numberFormat) {
    <td class="hover-pop-cell"
     onclick="showHoverPopup(event, \'${popKey}\', true)">
    <div class="pop-trigger-wrap">
-    <span class="pop-badge">${stat.items.length}종 수정·메모</span>
+    <span class="pop-badge">${stat.items.length}종 ${preview?'상세':'수정·메모'}</span>
     <span class="pop-preview-text">${escapeHtml(previewLabel)}</span>
     ${remarkBadgeHtml}
    </div>
@@ -1148,12 +1170,12 @@ function setWorksheetCellStyle(ws, r, c, style, numberFormat) {
   '환산박스': Number(d.boxesExact.toFixed(2)),
   '출고박스(박스)': d.boxesCeil,
   '센터별 매출(VAT별도)': d.revSupply || 0,
-  '비고(특이건 메모)': getCenterItemRemark(d.center, item.name) || ''
+  '비고(특이건 메모)': readRemark(d.center, item.name) || ''
   };
   });
   const popupTableHtml = () => {
   const popupRowsHtml = item.details.map((d, idx) => {
-  const rem = getCenterItemRemark(d.center, item.name);
+  const rem = readRemark(d.center, item.name);
   const blkPill = d.isBlocked ? `<span class="blocked-center-pill" style="margin-left:5px;">🚫 출고불가 센터!</span>` : '';
   const jsSafeDcenter = jsArg(d.center);
   const jsSafePname = jsArg(item.name);
@@ -1168,7 +1190,7 @@ function setWorksheetCellStyle(ws, r, c, style, numberFormat) {
    <td>
     <input type="text" class="popup-inline-note" placeholder="특이건 메모 입력..."
     value="${escapeHtml(rem)}"
-    onchange="updateCenterItemRemark(${jsSafeDcenter}, ${jsSafePname}, this.value)" />
+    ${preview?'readonly':`onchange="updateCenterItemRemark(${jsSafeDcenter}, ${jsSafePname}, this.value)"`} />
    </td>
    <td class="num"><b>${formatNum(d.qty)}개</b></td>
    <td class="num"><b style="color:var(--primary);">${formatNum(dDeductQty)}개</b></td>
@@ -1208,7 +1230,7 @@ function setWorksheetCellStyle(ws, r, c, style, numberFormat) {
   </table>
   `;
   };
-  const popKey = registerPopupData(
+  const popKey = registerDetail(
   `🚚 [${item.name}] 센터별 납품수량 상세 (총 ${item.details.length}곳 / ${formatNum(item.rowQty)}개 / ${formatNum(item.rowBoxesCeil)}박스)`,
   popupTableHtml,
   {
@@ -1232,7 +1254,7 @@ function setWorksheetCellStyle(ws, r, c, style, numberFormat) {
   const itemMargin = itemRevenue > 0 ? ((displayProfit / itemRevenue) * 100).toFixed(1) : '0.0';
   const compDetails = (item.bundleComponents || []).map(comp => {
   const slotIgnored = Boolean(item.noStockManage || comp.noStockManage);
-  const grp = (!slotIgnored && comp.codeUpper) ? currentOrderDeductionByCode[comp.codeUpper] : null;
+  const grp = (!slotIgnored && comp.codeUpper) ? deductions[comp.codeUpper] : null;
   const inv = slotIgnored ? null : comp.invItem;
   const totalCodeReq = slotIgnored ? 0 : (grp ? grp.reqQtyCeil : comp.reqStockCeil);
   const availStock = inv ? getEffectiveAvailStock(inv) : 0;
@@ -1263,7 +1285,7 @@ function setWorksheetCellStyle(ws, r, c, style, numberFormat) {
    exactStr
   };
   });
-  const isShortage = !isCurrentOrderStockSettled && compDetails.some(c => c.isShortage);
+  const isShortage = !settled && compDetails.some(c => c.isShortage);
   const hasBlockedViolation = item.violatedCenters && item.violatedCenters.length > 0;
   const formulaText = item.noStockManage
   ? `재고관리 제외 설정된 품목입니다.`
@@ -1281,7 +1303,7 @@ function setWorksheetCellStyle(ws, r, c, style, numberFormat) {
    ? `<div style="font-size:11px; color:var(--muted); margin-top:2px;">※ 동일 품목코드 전체 합산차감: <b>${formatNum(c.totalCodeReq)}개</b> (${c.grp.skus.length}개 SKU 합산)</div>`
    : '';
    const availAndRemainHtml = c.inv
-   ? `잘넷 <b>${formatNum(c.availStock)}개</b> · 벤타 <b>${formatNum(c.ventaAvailStock)}개</b> → ${isCurrentOrderStockSettled ? '<span style="color:#0369a1; font-weight:700;">출고완료</span>' : (c.finalShortQty > 0 ? `<b style="color:var(--danger);">합산부족 -${formatNum(c.finalShortQty)}개</b>` : (c.ventaNeededQty > 0 ? `<b style="color:var(--warning);">벤타매입 ${formatNum(c.ventaNeededQty)}개</b>` : `<b style="color:var(--success);">잔여 ${formatNum(c.remainStock)}개</b>`))}`
+   ? `잘넷 <b>${formatNum(c.availStock)}개</b> · 벤타 <b>${formatNum(c.ventaAvailStock)}개</b> → ${settled ? '<span style="color:#0369a1; font-weight:700;">출고완료</span>' : (c.finalShortQty > 0 ? `<b style="color:var(--danger);">합산부족 -${formatNum(c.finalShortQty)}개</b>` : (c.ventaNeededQty > 0 ? `<b style="color:var(--warning);">벤타매입 ${formatNum(c.ventaNeededQty)}개</b>` : `<b style="color:var(--success);">잔여 ${formatNum(c.remainStock)}개</b>`))}`
    : `<span style="color:var(--warning); font-weight:700;">재고 미등록</span>`;
    const { splitUnitPrice, splitSalesVat } = calcSplitComponentPriceAndSales(prodUnitPrice, item.rowQty, cIdx, compCount);
    return `
@@ -1360,7 +1382,7 @@ function setWorksheetCellStyle(ws, r, c, style, numberFormat) {
    <tbody>${componentRowsHtml}</tbody>
    </table>
   `;
-  stockPopKey = registerPopupData(
+  stockPopKey = registerDetail(
    `📐 [${item.name}] ${item.isBundle ? `세트 구성(${compDetails.length}종) ` : ''}재고환산 공식 & 가용재고 차감 상세`,
    stockPopupHtml,
    {
@@ -1384,7 +1406,7 @@ function setWorksheetCellStyle(ws, r, c, style, numberFormat) {
    return `<span class="badge-stock-ignored">${pfx}🚫 재고관리 안함</span>`;
   }
   if (invObj) {
-   if (isCurrentOrderStockSettled) {
+   if (settled) {
    return `<span class="badge-stock-ok" style="background:#e0f2fe; color:#0369a1; border-color:#7dd3fc;">${pfx}✅ 출고완료 (현재고: 잘넷 ${formatNum(availSt)} · 벤타 ${formatNum(ventaAvailSt)})</span>`;
    } else if (availSt <= 0 && ventaAvailSt <= 0) {
    return `<span class="badge-stock-short" style="background:#fee2e2; color:#b91c1c; border:1.5px solid #f87171;">${pfx}🚫 품절 (0개)</span>`;
@@ -1434,7 +1456,7 @@ function setWorksheetCellStyle(ws, r, c, style, numberFormat) {
   else if (isShortage) tr.className = 'row-shortage';
   const jsSafeSku = jsArg(item.skuId);
   const jsSafeName = jsArg(item.name);
-  const curProdRemark = getProductRemark(item.name, item.skuId);
+  const curProdRemark = preview ? [...new Set(item.details.map(d=>readRemark(d.center,item.name)).filter(Boolean))].join(' / ') : getProductRemark(item.name, item.skuId);
   const prodSearchHay = `${item.skuId || ''} ${item.name || ''} ${curProdRemark || ''} ${item.details.map(d => `${d.center} ${d.poNumber || ''}`).join(' ')} ${compDetails.map(c => `${c.itemCode || ''} ${c.internalName || ''}`).join(' ')}`;
   tr.setAttribute('data-search-hay', prodSearchHay);
   tr.innerHTML = `
@@ -1462,10 +1484,10 @@ function setWorksheetCellStyle(ws, r, c, style, numberFormat) {
   <td class="num" style="color:var(--muted);">${formatNum(item.revVat)}원</td>
   <td class="num"><b style="color:var(--success);">${formatNum(displayProfit)}원</b> <span style="font-size:11.5px; color:var(--muted);">(${itemMargin}%)</span></td>
   <td>
-   <input type="text" class="inline-input-remark" placeholder="비고 입력..."
+   ${preview?escapeHtml(curProdRemark||'—'):`<input type="text" class="inline-input-remark" placeholder="비고 입력..."
    value="${escapeHtml(curProdRemark)}"
    title="비고를 입력하면 품목별 박스 내역 팝업의 비고 란과 즉시 연동됩니다"
-   onchange="updateProductRemarkFromList(${jsSafeName}, ${jsSafeSku}, this.value)" />
+   onchange="updateProductRemarkFromList(${jsSafeName}, ${jsSafeSku}, this.value)" />`}
   </td>
   `;
   prodTbody.appendChild(tr);

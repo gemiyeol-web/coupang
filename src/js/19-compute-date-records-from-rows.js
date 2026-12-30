@@ -208,7 +208,58 @@ function computeDateRecordsFromRows(listRows, mappedProductSet) {
   const numeric = new Set(['납품수량','박스수(장부)','납품가(VAT포함)','매출(VAT별도)','매출(VAT포함)','예상 수익(VAT별도)']);
   return `<div class="table-card"><div class="table-header"><span>${escapeHtml(title)}</span></div><div class="table-wrap"><table><thead><tr>${headers.map(h=>`<th>${escapeHtml(h)}</th>`).join('')}</tr></thead><tbody>${rows.length ? rows.map(r=>`<tr>${headers.map(h=>`<td${numeric.has(h)?' class="num"':''}>${typeof r[h] === 'number' ? formatNum(r[h]) : escapeHtml(r[h] ?? '-')}</td>`).join('')}</tr>`).join('') : `<tr><td colspan="${headers.length}">장부에 저장된 상세 자료가 없습니다.</td></tr>`}</tbody></table></div></div>`;
  }
+ const conversionLayout=document.getElementById('resultSection')?.cloneNode(true);
+ // Preserve the live result DOM (including filters and scroll) while reusing the converter renderer.
+ function openHistoryConversion(data,tab,panel,live) {
+  const {rec,detailRows}=data;
+  const itemKey=(sku,name)=>JSON.stringify([String(sku||''),name]);
+  const items=new Map(rec.itemsSummary.map(item=>[itemKey(item.skuId,item.name),item]));
+  data.notes=new Map();
+  data.rows=detailRows.map(d=>{
+   const it=items.get(itemKey(d.SKU,d.상품명));
+   const name=findMasterItem(d.SKU,d.상품명)?.name || d.상품명;
+   const key=JSON.stringify([d.물류센터,name]);
+   if(d.비고)data.notes.set(key,[data.notes.get(key),d.비고].filter(Boolean).join(' / '));
+   return {'물류센터':d.물류센터,'SKU 번호':d.SKU,'SKU 이름':d.상품명,'확정수량':d.납품수량,
+    '입고예정일':rec.date,'발주번호':d.발주번호,'비고':d.비고,
+    __unitPrice:it.unitPrice ?? Math.round((it.revVat||0)/it.qty),
+    __unitCost:it.unitCost ?? Math.round((it.cost ?? (it.rev||0)-(it.profit||0))/it.qty),
+    __boxQty:it.boxQty || 1};
+  });
+  const by=id=>document.getElementById(id);
+  const toolbar=tab.querySelector('.cp-order-panel'),drop=by('dropList'),download=by('btnDownload');
+  const fields=['sheetNameInput','defaultDateInput','selRowMode','selVatDisplayMode'];
+  data.fields=Object.fromEntries(fields.map(id=>[id,by(id).value]));
+  const date=by('defaultDateInput');
+  const previous=[toolbar.hidden,drop.hidden,download.disabled,date.readOnly,tab.dataset.tax];
+  data.live=live;
+  const copy=conversionLayout.cloneNode(true);
+  copy.querySelectorAll('.header-search-input').forEach(el=>el.value='');
+  copy.querySelector('#centerSummaryTable th:last-child').textContent='품목별 박스 내역';
+  const hints=copy.querySelectorAll('.table-header>div:first-child>div');
+  hints.forEach(el=>el.hidden=true);
+  live.replaceWith(panel);
+  panel.append(copy);
+  data.restore=()=>{
+   unpinAndHidePopup();
+   clearPopupRegistryByScope('history');
+   panel.replaceWith(live);
+   tab.prepend(panel);
+   tab.classList.remove('cp-history-conversion');
+   for(const id of fields)by(id).value=data.fields[id];
+   [toolbar.hidden,drop.hidden,download.disabled,date.readOnly]=previous;
+   if(previous[4]===undefined)delete tab.dataset.tax;
+   else tab.dataset.tax=previous[4];
+   syncConversionModes();
+  };
+  date.value=rec.date;
+  date.readOnly=true;
+  by('sheetNameInput').value=rec.date.slice(5).replace('-','');
+  tab.classList.add('cp-history-conversion');
+  renderConversion(data.rows,{sourceRecord:rec},data);
+ }
  function closeHistoryPreview() {
+  historyPreviewRecord?.restore?.();
   historyPreviewRecord = null;
   const tab = document.getElementById('converterTab');
   const panel = document.getElementById('historyPreviewPanel');
@@ -227,6 +278,24 @@ function computeDateRecordsFromRows(listRows, mappedProductSet) {
   unpinAndHidePopup();
   switchTab('converterTab', document.querySelectorAll('.tab-btn')[0]);
   historyPreviewRecord = data;
+  const live=document.getElementById('resultSection');
+  const complete=rec.itemsSummary?.length && rec.itemsSummary.every(it=>
+   it.qty>0 && Object.values(it.byCenter||{}).reduce((n,q)=>n+Number(q),0)===Number(it.qty)
+   && it.boxQty>0 && (it.unitPrice!=null || it.revVat!=null) && (it.unitCost!=null || it.cost!=null || it.profit!=null));
+  if(live && complete && data.detailRows.reduce((n,d)=>n+d.납품수량,0)===Number(rec.mappedQty)){
+   try {
+    openHistoryConversion(data,tab,panel,live);
+    panel.hidden=false;
+    tab.classList.add('cp-history-preview');
+    window.scrollTo({top:0,behavior:'smooth'});
+    return;
+   }catch(error){
+    console.warn('과거 실적 변환 화면을 열 수 없어 저장 내역을 표시합니다.',error);
+    closeHistoryPreview();
+    historyPreviewRecord=historyPreviewData(found);
+   }
+  }
+  // Legacy entries without a complete center breakdown can only show saved totals.
   const cards = [
    ['확정 납품수량', formatNum(rec.confirmedQty)+'개', '반영 '+formatNum(rec.mappedQty)+'개'],
    ['출고 박스(장부)', formatNum(rec.totalBoxes)+'박스', formatNum(rec.centerCount)+'개 센터'],

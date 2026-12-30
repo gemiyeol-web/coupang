@@ -392,11 +392,13 @@ if(preview){
  });
 if(preview){
  if(!extractedByCode.size)return;
- const settle=document.getElementById('chkInventoryAlreadyDeducted')?.checked&&(listWb||uploadedListRows.length);
+ const settle=!historyPreviewRecord&&document.getElementById('chkInventoryAlreadyDeducted')?.checked&&(listWb||uploadedListRows.length);
  return updatedCount+'종 갱신 · 고정 재고 '+lockedPreservedCount+'종 유지 · 미등록 '+skippedNotInMasterCount+'행 제외'+(settle?' · 현재 발주를 출고 완료로 처리합니다.':'')+(!isVentaZalnetFormat&&!aoaRows[0].some(x=>/벤타/.test(x))?' · 벤타 열이 없어 대상 품목의 벤타 재고는 0으로 반영됩니다.':'');
 }
  const parsed = Array.from(mergedInvMap.values());
  if (parsed.length > 0 || extractedByCode.size > 0) {
+  const viewingHistory=Boolean(historyPreviewRecord);
+  if(viewingHistory)closeHistoryPreview();
   inventoryItems = parsed;
   masterItems = masterItems.filter(m => m && hasValidSkuId(m.skuId));
   let autoEnabledCount = 0;
@@ -431,7 +433,7 @@ if(preview){
   saveMasterItems();
   saveInventoryItems();
   const alreadyDeductedChk = document.getElementById('chkInventoryAlreadyDeducted');
-  const shouldSettleCurrent = Boolean(alreadyDeductedChk && alreadyDeductedChk.checked && (listWb || uploadedListRows.length > 0));
+  const shouldSettleCurrent = !viewingHistory && Boolean(alreadyDeductedChk && alreadyDeductedChk.checked && (listWb || uploadedListRows.length > 0));
   if (shouldSettleCurrent) {
   isCurrentOrderStockSettled = true;
   markOrderRowsSettled(uploadedListRows, true);

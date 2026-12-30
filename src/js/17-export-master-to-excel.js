@@ -141,6 +141,7 @@ async function exportMasterToExcel() {
   if (!files.length) return;
   closeHistoryPreview();
   const sequence=++listUploadSequence;
+  const uploadDate=document.getElementById('defaultDateInput').value || formatLocalTodayYmd();
   document.getElementById('btnDownload').disabled=true;
   statusEl.style.color = 'var(--accent)';
   statusEl.textContent = `⏳ ${files.length}개 파일을 확인하고 있습니다...`;
@@ -176,7 +177,7 @@ async function exportMasterToExcel() {
       });
       if (invalidRows.length) throw new Error(`확정수량이 잘못된 행이 ${invalidRows.length}개 있습니다. 행: ${invalidRows.slice(0, 8).join(', ')}${invalidRows.length > 8 ? ' 외' : ''}`);
       if (!validRows.length) throw new Error('유효한 발주 행이 없습니다.');
-      let fallbackDate = document.getElementById('defaultDateInput').value || formatLocalTodayYmd();
+      let fallbackDate = uploadDate;
       const dateMatch = file.name.match(/(20\d{2})[-_.]?(\d{2})[-_.]?(\d{2})/);
       if (dateMatch) fallbackDate = `${dateMatch[1]}-${dateMatch[2]}-${dateMatch[3]}`;
       validRows.forEach(r => {
@@ -190,6 +191,7 @@ async function exportMasterToExcel() {
    })));
    const mergedRows = [];
    if(sequence!==listUploadSequence)return;
+   if(historyPreviewRecord)closeHistoryPreview();
    let firstDetectedDate = null;
    results.forEach(({ file, rows }) => rows.forEach(r => {
     if (!firstDetectedDate && r.__resolvedDate) firstDetectedDate = r.__resolvedDate;

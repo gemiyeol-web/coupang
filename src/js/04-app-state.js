@@ -121,7 +121,7 @@
  return el ? el.value : 'supply';
  }
  function onVatDisplayModeChange() {
- if (listWb || uploadedListRows.length > 0) processFiles({skipLedgerUpsert:true});
+ if (historyPreviewRecord?.rows || listWb || uploadedListRows.length > 0) processFiles({skipLedgerUpsert:true});
  else renderAllDateTables();
  }
  function normalizeDateRecord(rec) {

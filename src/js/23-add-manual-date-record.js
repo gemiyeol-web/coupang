@@ -226,6 +226,11 @@ function deleteDateRecord(dateStr) {
  await saveWorkbookFile(wb, '쿠팡_연월일별_납품실적_및_소계.xlsx', '💾 연/월/일별 납품 실적 및 소계 엑셀 저장 완료!');
  }
  async function downloadResult() {
+ if(historyPreviewRecord){
+  const {workbook,filename}=historyPreviewRecord;
+  if(workbook)return saveWorkbookFile(workbook,filename,'과거 납품자료 저장 완료');
+  return exportHistoryPreview();
+ }
  if (!outputWb) return;
  await saveWorkbookFile(outputWb, outputFilename, `💾 [${outputFilename}] 저장 완료!`);
  }

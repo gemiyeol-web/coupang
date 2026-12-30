@@ -6,7 +6,7 @@
     <header>
       <div class="header-title-row">
         <h1>📦 잘넷 쿠팡 로켓배송 납품자료 자동 변환기</h1>
-        <span class="z-desk-meta-btn">V6.8</span>
+        <span class="z-desk-meta-btn">V6.9</span>
       </div>
       <div class="header-actions">
         <div class="btn-header-date-wrap" onclick="if(event.target.tagName!=='INPUT'){ const inp=document.getElementById('headerRefDateInput'); if(inp){ inp.focus(); if(inp.showPicker) try{inp.showPicker();}catch(e){} } }" title="최종수정일을 확인하고 직접 수정할 수 있습니다.">
@@ -27,6 +27,7 @@
       <button class="tab-btn" onclick="switchTab('centerSalesTab', this)">센터별 매출</button>
     </div>
     <div id="centerSalesTab" class="tab-content">
+      <div class="cp-summary-motion"><div class="cs-stats" id="cs-summary" aria-label="센터별 매출 요약" aria-live="polite"></div></div>
       <div class="cs-tools cs-glass">
         <div id="cs-quick" class="date-summary-quickbar" role="group" aria-label="빠른 매출 기간 선택"></div>
         <strong>납품일</strong>

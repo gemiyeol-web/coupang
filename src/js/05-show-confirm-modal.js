@@ -261,10 +261,10 @@ function showConfirmModal(title, message, onConfirm) {
   activeLoadedLedgerDate: activeLoadedLedgerDate || null,
   isCurrentOrderStockSettled: Boolean(isCurrentOrderStockSettled),
   options: {
-   sheetName: document.getElementById('sheetNameInput') ? document.getElementById('sheetNameInput').value : '납품자료',
-   defaultDate: document.getElementById('defaultDateInput') ? document.getElementById('defaultDateInput').value : '',
-   rowMode: document.getElementById('selRowMode') ? document.getElementById('selRowMode').value : 'active',
-   vatDisplayMode: document.getElementById('selVatDisplayMode') ? document.getElementById('selVatDisplayMode').value : 'supply',
+   sheetName: historyPreviewRecord?.fields?.sheetNameInput ?? (document.getElementById('sheetNameInput') ? document.getElementById('sheetNameInput').value : '납품자료'),
+   defaultDate: historyPreviewRecord?.fields?.defaultDateInput ?? (document.getElementById('defaultDateInput') ? document.getElementById('defaultDateInput').value : ''),
+   rowMode: historyPreviewRecord?.fields?.selRowMode ?? (document.getElementById('selRowMode') ? document.getElementById('selRowMode').value : 'active'),
+   vatDisplayMode: historyPreviewRecord?.fields?.selVatDisplayMode ?? (document.getElementById('selVatDisplayMode') ? document.getElementById('selVatDisplayMode').value : 'supply'),
    onlyListCenters: document.getElementById('chkOnlyListCenters') ? document.getElementById('chkOnlyListCenters').checked : true,
    autoSaveDateLedger: document.getElementById('chkAutoSaveDateLedger') ? document.getElementById('chkAutoSaveDateLedger').checked : true,
    includeRaw: document.getElementById('chkIncludeRaw') ? document.getElementById('chkIncludeRaw').checked : true
