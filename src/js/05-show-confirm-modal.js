@@ -156,7 +156,7 @@ function showConfirmModal(title, message, onConfirm) {
   settledOrderSignatures = Array.from(new Set((settledOrderSignatures || []).filter(x => typeof x === 'string' && x))).slice(-500);
   safeSetStorage('jalnet_coupang_settled_orders_v1', JSON.stringify(settledOrderSignatures));
  }
- function computeOrderRowsSignature(rows) {
+ function computeLegacyOrderRowsSignature(rows) {
   if (!Array.isArray(rows) || rows.length === 0) return '';
   const fallbackDate = (document.getElementById('defaultDateInput') && document.getElementById('defaultDateInput').value) || formatLocalTodayYmd();
   const aggMap = {};
@@ -177,6 +177,31 @@ function showConfirmModal(title, message, onConfirm) {
    .sort((a, b) => a[0].localeCompare(b[0]))
    .map(([k, q]) => `${k}=${q}`);
   return entries.length > 0 ? entries.join(';') : '';
+ }
+ // v2 signatures include PO identity. Do not assume a legacy date/center/item/qty
+ // signature proves the same order has shipped.
+ function computeOrderRowsSignature(rows) {
+  if (!Array.isArray(rows) || !rows.length) return '';
+  const fallbackDate = document.getElementById('defaultDateInput')?.value || formatLocalTodayYmd();
+  const grouped = new Map();
+  rows.forEach(row => {
+   const qty = Number(row['확정수량'] || 0);
+   const center = String(row['물류센터'] || '').trim();
+   const skuId = String(row['SKU 번호'] || row['SKU ID'] || '').trim();
+   const name = String(row['SKU 이름'] || row['상품명'] || '').trim();
+   if (!(qty > 0) || !center || !name) return;
+   const date = extractRowDate(row, row.__resolvedDate || fallbackDate);
+   const po = [...new Set(extractRowPoNumber(row).split(/[,/]+/).map(v=>v.trim()).filter(v=>v && v !== '-'))].sort();
+   const item = findMasterItem(skuId, name);
+   const itemKey = skuId || String(item?.skuId || '').trim() || String(item?.name || name).trim();
+   const key = JSON.stringify([date, center, itemKey, po]);
+   grouped.set(key, (grouped.get(key) || 0) + qty);
+  });
+  return grouped.size ? 'po:v2:' + JSON.stringify([...grouped.entries()].sort((a,b)=>a[0].localeCompare(b[0]))) : '';
+ }
+ function hasLegacySettlementMatch(rows) {
+  const legacy = computeLegacyOrderRowsSignature(rows);
+  return Boolean(legacy && settledOrderSignatures.includes(legacy) && !isOrderRowsSettled(rows));
  }
  function markOrderRowsSettled(rows, settled = true) {
   const sig = computeOrderRowsSignature(rows);

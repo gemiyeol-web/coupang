@@ -7,3 +7,5 @@
 - 루트 coupangdesk.html은 생성물입니다. 직접 편집하지 마세요. 런처가 이 경로와 Git blob SHA로 업데이트를 판별합니다. 앱 ID, 데이터 키, 저장소 버전, 메시지 형식을 변경할 때는 이전 데이터로 저장과 재실행을 확인하세요.
 
 공통 조각은 src/shared/lock.json으로 고정합니다. {{shared:파일명}}은 [Launcher/shared](https://github.com/gemiyeol-web/Launcher/tree/main/shared)에서 수정하고 [동기화 및 검증 지침](https://github.com/gemiyeol-web/Launcher/blob/main/SHARED.md)을 따릅니다.
+
+- 과거 납품 실적 조회와 출고완료 발주번호 충돌 회귀검사: 빌드 후 `node tests/history-preview.test.cjs` 실행. 합성 데이터만 사용하며 실제 저장소는 변경하지 않습니다.

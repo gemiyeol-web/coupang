@@ -107,7 +107,7 @@ function renderDateSummaryTable(tableId, rawRecords, showManageCol) {
      <div style="padding:11px 16px; background:#f8fafc; border-bottom:1px solid #e2e8f0; font-size:13px; line-height:1.5; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
      <div style="flex:1; min-width:240px;"><b>🚚 납품 물류센터(${rec.centerCount || 0}곳):</b> ${centerBadges || '-'}</div>
      <div style="display:flex; gap:6px; flex-wrap:wrap;">
-      <button type="button" class="btn-primary btn-sm" onclick="loadDateRecordToConverter('${rec.date}')">이 날짜 자동 변환기로 불러오기</button>
+      <button type="button" class="btn-primary btn-sm" onclick="loadDateRecordToConverter('${rec.date}')">발주서 변환 탭에서 실적 조회</button>
      </div>
      </div>
      <table class="popup-table">
@@ -197,7 +197,7 @@ function renderDateSummaryTable(tableId, rawRecords, showManageCol) {
     <td class="num"><b style="color:var(--success);">${formatNum(shownProfit)}원</b> <span style="font-size:11.5px; color:var(--muted);">(${formatMargin(shownProfit, vatMode==='vat'?revVat:revSupply)})</span></td>
     ${showManageCol ? `<td>
      <div style="display:flex; gap:5px;">
-     <button class="btn-outline btn-sm" style="padding:4px 8px; font-size:11.5px;" onclick="loadDateRecordToConverter('${rec.date}')" title="발주서 변환 탭에서 계속 작업합니다">불러오기</button>
+     <button class="btn-outline btn-sm" style="padding:4px 8px; font-size:11.5px;" onclick="loadDateRecordToConverter('${rec.date}')" title="현재 발주 작업은 유지하고 과거 실적을 읽기 전용으로 엽니다">조회</button>
      <button class="btn-danger" onclick="deleteDateRecord('${rec.date}')">삭제</button>
      </div>
     </td>` : ''}

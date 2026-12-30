@@ -12,7 +12,14 @@
 #dropList.dragover #cpPickList,#dropList #cpPickList:is(:hover,:focus-visible){background:var(--cp-faint)!important;border-color:var(--cp-blue)!important;transform:none!important}
 #dropList #statusList:not(:empty){display:block;padding:12px;overflow-wrap:anywhere}
 #dropList #statusList:empty{display:none}
-}</style><style media="screen">@layer deskStatus{
+}
+/* Read-only delivery history: leave the active converter DOM and state intact. */
+#historyPreviewPanel[hidden],#converterTab.cp-history-preview > :not(#historyPreviewPanel){display:none!important}
+#historyPreviewPanel{display:grid;gap:12px;min-width:0}
+#historyPreviewPanel .cp-history-kpis{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
+#historyPreviewPanel .cp-history-note{font-size:12px;color:var(--cp-muted,var(--muted));margin:5px 0}
+#historyPreviewPanel .cp-history-header .table-header{flex-wrap:wrap;gap:10px}
+</style><style media="screen">@layer deskStatus{
 #cp-rail .cp-info>div{display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:7px!important;padding:6px 8px!important;border:1px solid #ffffff62!important;background:linear-gradient(118deg,#ffffff38,#ffffff12)!important;border-radius:13px!important;box-shadow:inset 0 1px #ffffff30,0 2px 5px #20427009!important;font:600 12px Pretendard,sans-serif!important;--tone:#1756b6}
 #cp-rail .cp-info>div:last-child{--tone:#6443ae;margin-top:4px!important}
 #cp-rail .cp-info>div::before{content:''!important;display:block!important;width:17px!important;height:17px!important;background:var(--tone)!important;mask:var(--icon) center/contain no-repeat!important;flex:none!important}
@@ -576,7 +583,7 @@ setTimeout(reveal, 700);
 
   
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CoupangDesk · 쿠팡 관리 V6.6</title>
+  <title>CoupangDesk · 쿠팡 관리 V6.7</title>
   <link id="zalnet-font-pretendard" rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
   <link id="zalnet-font-jbmono" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700;800&display=swap" />
   <!-- SheetJS (xlsx-js-style) for Excel processing -->
@@ -1132,7 +1139,7 @@ html.cp-ready #cp-rail :is(nav,.cp-admin)>button:focus-visible{outline:2px solid
     <header>
       <div class="header-title-row">
         <h1>📦 잘넷 쿠팡 로켓배송 납품자료 자동 변환기</h1>
-        <span class="z-desk-meta-btn">V6.6</span>
+        <span class="z-desk-meta-btn">V6.7</span>
       </div>
       <div class="header-actions">
         <div class="btn-header-date-wrap" onclick="if(event.target.tagName!=='INPUT'){ const inp=document.getElementById('headerRefDateInput'); if(inp){ inp.focus(); if(inp.showPicker) try{inp.showPicker();}catch(e){} } }" title="최종수정일을 확인하고 직접 수정할 수 있습니다.">
@@ -1168,6 +1175,7 @@ html.cp-ready #cp-rail :is(nav,.cp-admin)>button:focus-visible{outline:2px solid
       <div id="cs-report"></div>
     </div>
     <div id="converterTab" class="tab-content active">
+      <section id="historyPreviewPanel" hidden aria-label="과거 납품 실적 조회"></section>
 <div id="dropList">
 <input type="file" id="fileList" accept=".xlsx,.xls,.csv" multiple hidden>
 <button type="button" id="cpPickList" onclick="document.getElementById('fileList').click()" aria-describedby="cpFormats">
@@ -1679,10 +1687,11 @@ html.cp-ready #cp-rail :is(nav,.cp-admin)>button:focus-visible{outline:2px solid
   <div class="modal-backdrop" id="versionNotesModal" onclick="if(event.target===this) closeVersionNotesModal()">
     <div class="version-modal-card">
       <div class="version-modal-header">
-        <h3>✨ 잘넷 쿠팡 납품자료 자동 변환기 V6.1 업데이트 내역</h3>
+        <h3>✨ 잘넷 쿠팡 납품자료 자동 변환기 V6.7 업데이트 내역</h3>
         <button type="button" class="popup-close-hint" style="border:none; color:#fff;" onclick="closeVersionNotesModal()">닫기 ✕</button>
       </div>
       <div class="version-modal-body">
+        <div class="update-note-item green"><div class="u-title">[V6.7] 과거 납품 실적 조회 분리</div><div class="u-desc">과거 실적은 발주서 변환 탭에서 읽기 전용으로 조회하고 별도 엑셀로 저장합니다. 현재 발주 작업으로 돌아갈 수 있으며 재고와 출고완료 상태는 조회만으로 변경되지 않습니다.</div></div>
         <div class="update-note-item green">
           <div class="u-title">🚀 [V6.1 신규] 설치형(Tauri/WebView2) 네이티브 저장 · 벤타 매입 발주서 · 안정성 보강</div>
           <div class="u-desc">1) <b>백업·HTML 저장·전체 엑셀 다운로드</b>에 Tauri 네이티브 저장 대화상자(1순위) → 브라우저 저장창(2순위) → 지연 해제 Blob(3순위) 분기를 적용해 경로 지정 완료 후에만 저장 알림이 표시됩니다.<br/>2) <b>벤타코리아 매입 필요 안내</b> 배너에 <b>[벤타 매입 발주서 엑셀]</b> 원클릭 다운로드가 추가되었습니다.<br/>3) 마스터 엑셀 재업로드 시 잘넷·벤타 재고열 복원 및 덮어쓰기 확인, 일괄 실적 업로드 검증, 무양식 센터 27개 한도 해제, CSS 오타 및 전체 모달 Esc 닫기를 수정했습니다.</div>
@@ -2248,7 +2257,7 @@ html.cp-ready #cp-rail :is(nav,.cp-admin)>button:focus-visible{outline:2px solid
   settledOrderSignatures = Array.from(new Set((settledOrderSignatures || []).filter(x => typeof x === 'string' && x))).slice(-500);
   safeSetStorage('jalnet_coupang_settled_orders_v1', JSON.stringify(settledOrderSignatures));
  }
- function computeOrderRowsSignature(rows) {
+ function computeLegacyOrderRowsSignature(rows) {
   if (!Array.isArray(rows) || rows.length === 0) return '';
   const fallbackDate = (document.getElementById('defaultDateInput') && document.getElementById('defaultDateInput').value) || formatLocalTodayYmd();
   const aggMap = {};
@@ -2269,6 +2278,31 @@ html.cp-ready #cp-rail :is(nav,.cp-admin)>button:focus-visible{outline:2px solid
    .sort((a, b) => a[0].localeCompare(b[0]))
    .map(([k, q]) => `${k}=${q}`);
   return entries.length > 0 ? entries.join(';') : '';
+ }
+ // v2 signatures include PO identity. Do not assume a legacy date/center/item/qty
+ // signature proves the same order has shipped.
+ function computeOrderRowsSignature(rows) {
+  if (!Array.isArray(rows) || !rows.length) return '';
+  const fallbackDate = document.getElementById('defaultDateInput')?.value || formatLocalTodayYmd();
+  const grouped = new Map();
+  rows.forEach(row => {
+   const qty = Number(row['확정수량'] || 0);
+   const center = String(row['물류센터'] || '').trim();
+   const skuId = String(row['SKU 번호'] || row['SKU ID'] || '').trim();
+   const name = String(row['SKU 이름'] || row['상품명'] || '').trim();
+   if (!(qty > 0) || !center || !name) return;
+   const date = extractRowDate(row, row.__resolvedDate || fallbackDate);
+   const po = [...new Set(extractRowPoNumber(row).split(/[,/]+/).map(v=>v.trim()).filter(v=>v && v !== '-'))].sort();
+   const item = findMasterItem(skuId, name);
+   const itemKey = skuId || String(item?.skuId || '').trim() || String(item?.name || name).trim();
+   const key = JSON.stringify([date, center, itemKey, po]);
+   grouped.set(key, (grouped.get(key) || 0) + qty);
+  });
+  return grouped.size ? 'po:v2:' + JSON.stringify([...grouped.entries()].sort((a,b)=>a[0].localeCompare(b[0]))) : '';
+ }
+ function hasLegacySettlementMatch(rows) {
+  const legacy = computeLegacyOrderRowsSignature(rows);
+  return Boolean(legacy && settledOrderSignatures.includes(legacy) && !isOrderRowsSettled(rows));
  }
  function markOrderRowsSettled(rows, settled = true) {
   const sig = computeOrderRowsSignature(rows);
@@ -2460,6 +2494,9 @@ html.cp-ready #cp-rail :is(nav,.cp-admin)>button:focus-visible{outline:2px solid
  const cloneDash = clone.querySelector('#dateSummaryDashboard');
  if (cloneDash) cloneDash.innerHTML = '';
  const cloneRes = clone.querySelector('#resultSection');
+ const cloneHistory = clone.querySelector('#historyPreviewPanel');
+ if (cloneHistory) { cloneHistory.hidden = true; cloneHistory.replaceChildren(); }
+ clone.querySelector('#converterTab')?.classList.remove('cp-history-preview');
     clone.querySelector('#zd-notices')?.remove();
  if (cloneRes) cloneRes.style.display = 'none';
     clone.querySelector('.cp-order-panel').hidden=true;
@@ -2498,6 +2535,7 @@ html.cp-ready #cp-rail :is(nav,.cp-admin)>button:focus-visible{outline:2px solid
  });
  }
  function applyRestoredState(parsed, sourceLabel) {
+ closeHistoryPreview();
  if (!parsed || (!Array.isArray(parsed.masterItems) && !Array.isArray(parsed.dateLedgerRecords) && !Array.isArray(parsed.inventoryItems) && !Array.isArray(parsed.logisticsInfoRecords))) {
   showToast('⚠️ 복원할 수 있는 유효한 데이터가 없습니다.');
   return false;
@@ -2566,9 +2604,8 @@ html.cp-ready #cp-rail :is(nav,.cp-admin)>button:focus-visible{outline:2px solid
   uploadedListFileNames = Array.isArray(sess.uploadedListFileNames) ? sess.uploadedListFileNames : ['이전_작업_데이터'];
   activeLoadedLedgerDate = sess.activeLoadedLedgerDate || null;
   isCurrentOrderStockSettled = Boolean(sess.isCurrentOrderStockSettled) || isOrderRowsSettled(uploadedListRows);
-  if (isCurrentOrderStockSettled) {
-   markOrderRowsSettled(uploadedListRows, true);
-  }
+  // Restoring a session is not an explicit shipment confirmation.
+  // Do not create settlement signatures from restored historical rows.
   const dropEl = document.getElementById('dropList');
   const statusEl = document.getElementById('statusList');
   if (dropEl && statusEl) {
@@ -2820,6 +2857,8 @@ async function exportLogisticsInfoToExcel(){if(!logisticsInfoRecords.length){sho
 function getCenterOrderNumbers(stat){const seen=new Set(),out=[];(stat.items||[]).forEach(it=>String(it.poNumber||'').split(/[,/]+/).map(x=>x.trim()).filter(x=>x&&x!=='-').forEach(x=>{if(!seen.has(x)){seen.add(x);out.push(x);}}));return out.join('/');}
 
 function switchTab(tabId, btnEl) {
+ // Navigation always returns to the live converter; history opens its own panel after switching.
+ closeHistoryPreview();
  document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
  document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
  const targetEl = document.getElementById(tabId);
@@ -4527,7 +4566,8 @@ if(preview){
    const inv = (info && info.invItem) ? info.invItem : findInventoryItem(code, '', '');
    return inv && info && Number(inv.availStock ?? inv.stock ?? 0) < Number(info.reqQtyCeil || 0);
   }).length;
-  const warnMsg = `현재 발주 ${codes.length}개 품목코드의 출고환산 수량을 재고에서 차감합니다.${shortageCount ? `\n\n⚠️ 차감 후 재고가 부족해질 품목코드: ${shortageCount}개` : ''}\n\n계속하시겠습니까?`;
+  const legacyWarning = hasLegacySettlementMatch(uploadedListRows) ? "\n\n⚠️ 이전 버전 출고완료 기록과 일치하지만 발주번호가 없어 동일 주문 여부를 확인할 수 없습니다. 실제로 아직 재고에 반영되지 않은 발주인지 확인한 뒤 진행하세요." : "";
+  const warnMsg = `현재 발주 ${codes.length}개 품목코드의 출고환산 수량을 재고에서 차감합니다.${legacyWarning}${shortageCount ? `\n\n⚠️ 차감 후 재고가 부족해질 품목코드: ${shortageCount}개` : ''}\n\n계속하시겠습니까?`;
  showConfirmModal('출고수량 가용재고 차감', warnMsg, () => {
   let deductedCount = 0;
    const before = [];
@@ -5680,6 +5720,7 @@ function renderMasterTable() {
   async function handleListFiles(fileList, statusEl, dropEl) {
   const files = Array.from(fileList || []);
   if (!files.length) return;
+  closeHistoryPreview();
   const sequence=++listUploadSequence;
   document.getElementById('btnDownload').disabled=true;
   statusEl.style.color = 'var(--accent)';
@@ -5777,6 +5818,7 @@ function renderMasterTable() {
   }
   }
  function handleFile(file, statusEl, dropEl, type) {
+ if (type === 'template') closeHistoryPreview();
  const reader = new FileReader();
  const showReadError = () => {
   if (statusEl) {
@@ -6298,178 +6340,96 @@ function renderMasterTable() {
  }
  return '';
  }
+ // Open a saved delivery in the same converter tab, without touching the live conversion.
+ var historyPreviewRecord = null;
+ function historyPreviewData(raw) {
+  const rec = normalizeDateRecord(JSON.parse(JSON.stringify(raw)));
+  const items = Array.isArray(rec.itemsSummary) ? rec.itemsSummary : [];
+  const centers = Array.isArray(rec.centersSummary) ? rec.centersSummary : [];
+  const summary = [{
+   '납품일': rec.date, '확정수량': Number(rec.confirmedQty || 0),
+   '납품 반영수량': Number(rec.mappedQty || 0), '박스수(장부)': Number(rec.totalBoxes || 0),
+   '매출(VAT별도)': Number(rec.revenue || 0), '매출(VAT포함)': Number(rec.revenueVat || 0),
+   '예상 수익(VAT별도)': Number(rec.profit || 0), '예상 수익(VAT포함)': Number(rec.profitVat || 0)
+  }];
+  const itemRows = items.map(it => ({
+   'SKU': it.skuId || '', '상품명': it.name || '', '납품수량': Number(it.qty || 0),
+   '박스수(장부)': Number(it.boxes || 0),
+   '납품가(VAT포함)': it.unitPrice == null ? (it.qty > 0 ? Math.round(Number(it.revVat || 0) / it.qty) : '') : Number(it.unitPrice),
+   '매출(VAT별도)': Number(it.rev || 0), '매출(VAT포함)': Number(it.revVat || 0),
+   '예상 수익(VAT별도)': Number(it.profit || 0)
+  }));
+  const centerRows = centers.map(c => ({
+   '물류센터': c.center || '', '납품수량': Number(c.qty || 0), '박스수(장부)': Number(c.boxes || 0)
+  }));
+  const detailRows = [];
+  items.forEach(it => {
+   Object.entries(it.byCenter || {}).forEach(([center, qty]) => {
+    if (!(Number(qty) > 0)) return;
+    const poRows = Array.isArray(it.poRowsByCenter?.[center]) ? it.poRowsByCenter[center].filter(r => Number(r.qty) > 0) : [];
+    const exact = poRows.length && poRows.reduce((sum, r) => sum + Number(r.qty), 0) === Number(qty);
+    // Do not infer quantity allocation for older records lacking PO-level detail.
+    const rows = exact ? poRows : [{poNumber: Array.isArray(it.poByCenter?.[center]) ? it.poByCenter[center].join(', ') : it.poByCenter?.[center] || '', qty, remark: ''}];
+    rows.forEach(r => detailRows.push({
+     '물류센터': center, 'SKU': it.skuId || '', '상품명': it.name || '',
+     '발주번호': r.poNumber || '', '납품수량': Number(r.qty), '비고': r.remark || '',
+     '구분': exact ? '발주별' : '센터 합계'
+    }));
+   });
+  });
+  return {rec, summary, itemRows, centerRows, detailRows};
+ }
+ function renderHistoryPreviewTable(title, rows, headers) {
+  const numeric = new Set(['납품수량','박스수(장부)','납품가(VAT포함)','매출(VAT별도)','매출(VAT포함)','예상 수익(VAT별도)']);
+  return `<div class="table-card"><div class="table-header"><span>${escapeHtml(title)}</span></div><div class="table-wrap"><table><thead><tr>${headers.map(h=>`<th>${escapeHtml(h)}</th>`).join('')}</tr></thead><tbody>${rows.length ? rows.map(r=>`<tr>${headers.map(h=>`<td${numeric.has(h)?' class="num"':''}>${typeof r[h] === 'number' ? formatNum(r[h]) : escapeHtml(r[h] ?? '-')}</td>`).join('')}</tr>`).join('') : `<tr><td colspan="${headers.length}">장부에 저장된 상세 자료가 없습니다.</td></tr>`}</tbody></table></div></div>`;
+ }
+ function closeHistoryPreview() {
+  historyPreviewRecord = null;
+  const tab = document.getElementById('converterTab');
+  const panel = document.getElementById('historyPreviewPanel');
+  if (tab) tab.classList.remove('cp-history-preview');
+  if (panel) { panel.hidden = true; panel.replaceChildren(); }
+ }
  function loadDateRecordToConverter(dateStr) {
- if (!dateStr) return;
- backfillDateLedgerPoFromHistory();
- const found = dateLedgerRecords.find(r => r.date === dateStr) ||
-       currentRunDateRecords.find(r => r.date === dateStr);
- if (!found) {
-  showToast(`⚠️ [${dateStr}] 일자의 납품 데이터를 찾을 수 없습니다.`);
-  return;
+  if (!dateStr) return;
+  const found = dateLedgerRecords.find(r => r.date === dateStr) || currentRunDateRecords.find(r => r.date === dateStr);
+  if (!found) { showToast(`⚠️ [${dateStr}] 일자의 납품 데이터를 찾을 수 없습니다.`); return; }
+  const data = historyPreviewData(found);
+  const tab = document.getElementById('converterTab');
+  const panel = document.getElementById('historyPreviewPanel');
+  const rec = data.rec;
+  if (!tab || !panel) return;
+  unpinAndHidePopup();
+  switchTab('converterTab', document.querySelectorAll('.tab-btn')[0]);
+  historyPreviewRecord = data;
+  const cards = [
+   ['확정 납품수량', formatNum(rec.confirmedQty)+'개', '반영 '+formatNum(rec.mappedQty)+'개'],
+   ['출고 박스(장부)', formatNum(rec.totalBoxes)+'박스', formatNum(rec.centerCount)+'개 센터'],
+   ['매출 (VAT별도)', formatNum(rec.revenue)+'원', 'VAT포함 '+formatNum(rec.revenueVat)+'원'],
+   ['예상 수익 (VAT별도)', formatNum(rec.profit)+'원', 'VAT포함 '+formatNum(rec.profitVat)+'원']
+  ];
+  panel.innerHTML = `
+   <div class="table-card cp-history-header"><div class="table-header"><div><strong>${escapeHtml(rec.date)} 납품 실적 조회</strong><div class="cp-history-note">읽기 전용 · 현재 발주서, 박스 설정, 재고 및 출고완료 상태는 변경되지 않습니다.</div></div>
+   <div class="btn-group"><button type="button" class="btn-success" onclick="exportHistoryPreview()">과거 실적 엑셀</button><button type="button" class="btn-primary" onclick="closeHistoryPreview()">현재 발주 작업으로 돌아가기</button></div></div></div>
+   <div class="kpi-grid cp-history-kpis">${cards.map(([label,value,sub])=>`<div class="kpi-card"><div class="label">${label}</div><div class="value">${value}</div><div class="sub">${sub}</div></div>`).join('')}</div>
+   ${renderHistoryPreviewTable('물류센터별 납품 실적',data.centerRows,['물류센터','납품수량','박스수(장부)'])}
+   ${renderHistoryPreviewTable('상품별 납품 실적 및 손익',data.itemRows,['SKU','상품명','납품수량','박스수(장부)','납품가(VAT포함)','매출(VAT별도)','매출(VAT포함)','예상 수익(VAT별도)'])}
+   ${renderHistoryPreviewTable('센터별 발주번호 및 품목 상세',data.detailRows,['물류센터','SKU','상품명','발주번호','납품수량','비고','구분'])}
+   <p class="cp-history-note">과거 장부에 저장된 수치입니다. 발주번호별 수량이 없는 자료는 센터 합계로 표시하며 실제 출고 여부나 현재 재고를 확정하지 않습니다.</p>`;
+  panel.hidden = false;
+  tab.classList.add('cp-history-preview');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
  }
- const rec = normalizeDateRecord(found);
- unpinAndHidePopup();
- const syntheticRows = [];
- const items = Array.isArray(rec.itemsSummary) ? rec.itemsSummary : [];
- const centers = Array.isArray(rec.centersSummary) ? rec.centersSummary : [];
- if (items.length > 0) {
-  const hasByCenter = items.some(it => it.byCenter && Object.keys(it.byCenter).length > 0);
-  if (hasByCenter) {
-  items.forEach(it => {
-   const mItem = findMasterItem(it.skuId || '', it.name);
-   const skuId = it.skuId || (mItem ? mItem.skuId : '');
-   const revVat = it.revVat !== undefined ? Number(it.revVat) : Math.round(Number(it.rev || 0) * 1.1);
-   const costSupply = it.cost !== undefined ? Number(it.cost) : Math.max(0, Number(it.rev || 0) - Number(it.profit || 0));
-   const unitPrice = it.unitPrice !== undefined ? Number(it.unitPrice) : (it.qty > 0 ? Math.round(revVat / it.qty) : (mItem ? mItem.price : 0));
-   const unitCost = it.unitCost !== undefined ? Number(it.unitCost) : (it.qty > 0 ? Math.round(costSupply / it.qty) : (mItem ? mItem.cost : 0));
-   const boxQty = it.boxQty || (mItem && mItem.boxQty ? Number(mItem.boxQty) : (it.boxes > 0 && it.qty > 0 ? Math.max(1, Math.round(it.qty / it.boxes)) : 1));
-   Object.entries(it.byCenter || {}).forEach(([cName, cQty]) => {
-   if (Number(cQty) > 0) {
-    const resolvedPoStr = resolveSavedPoForDateCenterItem(rec.date, cName, it);
-    const savedPoRows = (it.poRowsByCenter && Array.isArray(it.poRowsByCenter[cName])) ? it.poRowsByCenter[cName] : [];
-    const sumSavedPoQty = savedPoRows.reduce((acc, r) => acc + Number(r.qty || 0), 0);
-    const curRem = getCenterItemRemark(cName, it.name);
-    if (savedPoRows.length > 1 && sumSavedPoQty === Number(cQty)) {
-    savedPoRows.forEach(pRow => {
-     if (Number(pRow.qty || 0) > 0) {
-     const rowPoVal = pRow.poNumber || resolvedPoStr || '';
-     syntheticRows.push({
-      '발주번호': rowPoVal,
-      'SKU 번호': skuId,
-      'SKU 이름': it.name,
-      '물류센터': cName,
-      '확정수량': Number(pRow.qty),
-      '납품단가': unitPrice,
-      '입고예정일': rec.date,
-      '비고': pRow.remark || curRem || '',
-      __poNumber: rowPoVal,
-      __resolvedDate: rec.date,
-      __unitCost: unitCost,
-      __unitPrice: unitPrice,
-      __boxQty: boxQty
-     });
-     }
-    });
-    } else {
-    const singlePoVal = resolvedPoStr || (savedPoRows[0] && savedPoRows[0].poNumber) || '';
-    syntheticRows.push({
-     '발주번호': singlePoVal,
-     'SKU 번호': skuId,
-     'SKU 이름': it.name,
-     '물류센터': cName,
-     '확정수량': Number(cQty),
-     '납품단가': unitPrice,
-     '입고예정일': rec.date,
-     '비고': curRem || (savedPoRows[0] && savedPoRows[0].remark) || '',
-     __poNumber: singlePoVal,
-     __resolvedDate: rec.date,
-     __unitCost: unitCost,
-     __unitPrice: unitPrice,
-     __boxQty: boxQty
-    });
-    }
-   }
-   });
+ async function exportHistoryPreview() {
+  const data = historyPreviewRecord;
+  if (!data) return;
+  const wb = XLSX.utils.book_new();
+  [['실적 요약', data.summary], ['센터별 실적', data.centerRows], ['상품별 실적', data.itemRows], ['센터별 발주 상세', data.detailRows]].forEach(([name, rows]) => {
+   if (rows.length) XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), name);
   });
-  } else {
-  const centerBuckets = centers.length > 0
-   ? centers.map(c => ({ center: c.center, rem: Number(c.qty || 0) }))
-   : [{ center: '물류센터(통합)', rem: Infinity }];
-  items.forEach(it => {
-   const mItem = findMasterItem(it.skuId || '', it.name);
-   const skuId = it.skuId || (mItem ? mItem.skuId : '');
-   const revVat = it.revVat !== undefined ? Number(it.revVat) : Math.round(Number(it.rev || 0) * 1.1);
-   const costSupply = it.cost !== undefined ? Number(it.cost) : Math.max(0, Number(it.rev || 0) - Number(it.profit || 0));
-   const unitPrice = it.unitPrice !== undefined ? Number(it.unitPrice) : (it.qty > 0 ? Math.round(revVat / it.qty) : (mItem ? mItem.price : 0));
-   const unitCost = it.unitCost !== undefined ? Number(it.unitCost) : (it.qty > 0 ? Math.round(costSupply / it.qty) : (mItem ? mItem.cost : 0));
-   const boxQty = it.boxQty || (mItem && mItem.boxQty ? Number(mItem.boxQty) : (it.boxes > 0 && it.qty > 0 ? Math.max(1, Math.round(it.qty / it.boxes)) : 1));
-   let remItemQty = Number(it.qty || 0);
-   for (const cb of centerBuckets) {
-   if (remItemQty <= 0) break;
-   if (cb.rem <= 0) continue;
-   const take = Math.min(remItemQty, cb.rem);
-   if (take > 0) {
-    cb.rem -= take;
-    remItemQty -= take;
-    const fbPo = resolveSavedPoForDateCenterItem(rec.date, cb.center, it);
-    syntheticRows.push({
-    '발주번호': fbPo,
-    __poNumber: fbPo,
-    'SKU 번호': skuId,
-    'SKU 이름': it.name,
-    '물류센터': cb.center,
-    '확정수량': take,
-    '납품단가': unitPrice,
-    '입고예정일': rec.date,
-    __resolvedDate: rec.date,
-    __unitCost: unitCost,
-    __unitPrice: unitPrice,
-    __boxQty: boxQty
-    });
-   }
-   }
-   if (remItemQty > 0) {
-   const fallbackCenter = centerBuckets[0] ? centerBuckets[0].center : '물류센터(통합)';
-   syntheticRows.push({
-    'SKU 번호': skuId,
-    'SKU 이름': it.name,
-    '물류센터': fallbackCenter,
-    '확정수량': remItemQty,
-    '납품단가': unitPrice,
-    '입고예정일': rec.date,
-    __resolvedDate: rec.date,
-    __unitCost: unitCost,
-    __unitPrice: unitPrice,
-    __boxQty: boxQty
-   });
-   }
-  });
-  }
- } else {
-  const qty = Number(rec.mappedQty || rec.confirmedQty || 1);
-  const revVat = rec.revenueVat !== undefined ? Number(rec.revenueVat) : Math.round(Number(rec.revenue || 0) * 1.1);
-  const costSupply = rec.cost !== undefined ? Number(rec.cost) : Math.max(0, Number(rec.revenue || 0) - Number(rec.profit || 0));
-  const unitPrice = qty > 0 ? Math.round(revVat / qty) : 0;
-  const unitCost = qty > 0 ? Math.round(costSupply / qty) : 0;
-  const boxQty = rec.totalBoxes > 0 && qty > 0 ? Math.max(1, Math.round(qty / rec.totalBoxes)) : 1;
-  syntheticRows.push({
-  'SKU 번호': '-',
-  'SKU 이름': rec.label || `${rec.date} 수동입력 실적`,
-  '물류센터': '수동입력(통합)',
-  '확정수량': qty,
-  '납품단가': unitPrice,
-  '입고예정일': rec.date,
-  __resolvedDate: rec.date,
-  __unitCost: unitCost,
-  __unitPrice: unitPrice,
-  __boxQty: boxQty
-  });
+  return saveWorkbookFile(wb, `쿠팡_${data.rec.date}_과거실적.xlsx`, '과거 실적 엑셀 저장 완료');
  }
- listWb = null;
- uploadedListRows = syntheticRows;
- uploadedListFileNames = [`${rec.date}_실적장부복원`];
- activeLoadedLedgerDate = rec.date;
- centerActualBoxOverrides = {};
- isCurrentOrderStockSettled = true;
- saveCenterActualBoxOverrides();
- markOrderRowsSettled(syntheticRows,true);
- document.getElementById('defaultDateInput').value = rec.date;
- const m = rec.date.match(/(\d{4})-(\d{2})-(\d{2})/);
- if (m) { document.getElementById('sheetNameInput').value = m[2] + m[3]; }
- const dropEl = document.getElementById('dropList');
- const statusEl = document.getElementById('statusList');
- if (dropEl && statusEl) {
-  dropEl.classList.add('loaded');
-  statusEl.style.color = 'var(--success)';
-  statusEl.textContent = `✅ [${rec.date}] 연/월/일 실적에서 불러옴 (확정수량 ${formatNum(rec.confirmedQty)}개 · ${rec.skuCount || 1}종)`;
- }
-
- switchTab('converterTab', document.querySelectorAll('.tab-btn')[0]);
- processFiles({ skipLedgerUpsert: true, sourceRecord: rec });
- window.scrollTo({ top: 0, behavior: 'smooth' });
- showToast(`📂 [${rec.date}] 납품자료를 발주서 변환 탭에 불러왔습니다.`);
- }
- function setWorksheetCellStyle(ws, r, c, style, numberFormat) {
+function setWorksheetCellStyle(ws, r, c, style, numberFormat) {
   const addr = XLSX.utils.encode_cell({ r, c });
   const cell = ws[addr] || { t: 's', v: '' };
   ws[addr] = { ...cell, s: style };
@@ -7364,6 +7324,9 @@ function renderMasterTable() {
   ${isCurrentOrderStockSettled ? '<span>출고 완료 · 재고 대조 및 벤타 매입 제외</span>' : ''}
   ${isCurrentOrderStockSettled || !unmatchedProducts.length ? settledAction : ''}
  </div>`;
+ if (hasLegacySettlementMatch(listRows)) {
+  alertHtml += '<div class="alert-box alert-warn"><b>이전 버전 출고완료 기록 확인 필요</b> · 과거 기록에 발주번호가 없어 현재 발주와 같은 건인지 확정할 수 없습니다. 실제 출고 여부를 확인한 뒤 출고완료 처리 또는 재고 대조를 진행하세요.</div>';
+ }
  if (unmatchedProducts.length) {
   const listHtml = unmatchedProducts.map(u => `<li><b>${escapeHtml(u.skuName)}</b> (SKU: ${escapeHtml(u.skuId)} / ${escapeHtml(u.center)} 센터: ${u.confirmedQty}개${u.reason ? ' · ' + escapeHtml(u.reason) : ''})</li>`).join('');
   alertHtml += `<div class="alert-box alert-warn"><b>미매칭 ${unmatchedProducts.length}건</b> · 납품 양식에서 제외된 품목입니다.<ul style="margin:6px 0 0 20px">${listHtml}</ul></div>`;
@@ -8397,7 +8360,7 @@ function renderMasterTable() {
      <div style="padding:11px 16px; background:#f8fafc; border-bottom:1px solid #e2e8f0; font-size:13px; line-height:1.5; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
      <div style="flex:1; min-width:240px;"><b>🚚 납품 물류센터(${rec.centerCount || 0}곳):</b> ${centerBadges || '-'}</div>
      <div style="display:flex; gap:6px; flex-wrap:wrap;">
-      <button type="button" class="btn-primary btn-sm" onclick="loadDateRecordToConverter('${rec.date}')">이 날짜 자동 변환기로 불러오기</button>
+      <button type="button" class="btn-primary btn-sm" onclick="loadDateRecordToConverter('${rec.date}')">발주서 변환 탭에서 실적 조회</button>
      </div>
      </div>
      <table class="popup-table">
@@ -8487,7 +8450,7 @@ function renderMasterTable() {
     <td class="num"><b style="color:var(--success);">${formatNum(shownProfit)}원</b> <span style="font-size:11.5px; color:var(--muted);">(${formatMargin(shownProfit, vatMode==='vat'?revVat:revSupply)})</span></td>
     ${showManageCol ? `<td>
      <div style="display:flex; gap:5px;">
-     <button class="btn-outline btn-sm" style="padding:4px 8px; font-size:11.5px;" onclick="loadDateRecordToConverter('${rec.date}')" title="발주서 변환 탭에서 계속 작업합니다">불러오기</button>
+     <button class="btn-outline btn-sm" style="padding:4px 8px; font-size:11.5px;" onclick="loadDateRecordToConverter('${rec.date}')" title="현재 발주 작업은 유지하고 과거 실적을 읽기 전용으로 엽니다">조회</button>
      <button class="btn-danger" onclick="deleteDateRecord('${rec.date}')">삭제</button>
      </div>
     </td>` : ''}
@@ -10874,7 +10837,7 @@ const centerSales = (() => {
  const root=document.documentElement,by=id=>document.getElementById(id);
  const tabs=['converterTab','dateSummaryTab','masterTab','logisticsInfoTab','centerSalesTab'];
  const labels=['발주서 변환','납품 실적','품목 · 재고','물류센터','센터별 매출'];
- const descriptions=['발주 리스트를 불러와 센터별 납품자료를 만드세요.','납품일을 누르면 해당 자료를 발주서 변환 탭에서 엽니다.','납품 품목과 창고 재고를 연결해 관리합니다.','센터별 주소와 입고 정보를 관리합니다.','저장된 납품 실적 기준 예상 매출과 수익입니다.'];
+ const descriptions=['발주 리스트를 불러와 센터별 납품자료를 만드세요.','납품일을 누르면 현재 작업과 분리된 과거 실적을 발주서 변환 탭에서 조회합니다.','납품 품목과 창고 재고를 연결해 관리합니다.','센터별 주소와 입고 정보를 관리합니다.','저장된 납품 실적 기준 예상 매출과 수익입니다.'];
  const icons=['M4 8h16l-4-4m4 12H4l4 4','M4 4v16h16M9 15v-4m5 4V6m5 9V9','M3 7l9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5m-9 5v10M8 4.5l9 5','M20 10q0 5-8 12Q4 15 4 10a8 8 0 1 1 16 0M15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0','M4 15v5h16v-5M12 16V3m-5 5 5-5 5 5','M4 15v5h16v-5M12 3v13m-5-5 5 5 5-5','M3 6h7l2 3h9v11H3z','M4 6h16M4 12h16M4 18h16','M8 6l-6 6 6 6m8-12 6 6-6 6m-2-15-4 18',
  'M5 2h10l4 4v16H5zM14 2v6h5M8 12h8M8 16h6','M3 21V8l9-5 9 5v13H3zM7 21V11h10v10M7 15h10','M6 6l12 12M18 6 6 18',
  'M4 7h16M4 17h16M8 4v6m8 4v6','M3 4h18v13H3zM12 17v4m-4 0h8',

@@ -169,7 +169,8 @@ function handleInventoryExcelUpload(e) {
    const inv = (info && info.invItem) ? info.invItem : findInventoryItem(code, '', '');
    return inv && info && Number(inv.availStock ?? inv.stock ?? 0) < Number(info.reqQtyCeil || 0);
   }).length;
-  const warnMsg = `현재 발주 ${codes.length}개 품목코드의 출고환산 수량을 재고에서 차감합니다.${shortageCount ? `\n\n⚠️ 차감 후 재고가 부족해질 품목코드: ${shortageCount}개` : ''}\n\n계속하시겠습니까?`;
+  const legacyWarning = hasLegacySettlementMatch(uploadedListRows) ? "\n\n⚠️ 이전 버전 출고완료 기록과 일치하지만 발주번호가 없어 동일 주문 여부를 확인할 수 없습니다. 실제로 아직 재고에 반영되지 않은 발주인지 확인한 뒤 진행하세요." : "";
+  const warnMsg = `현재 발주 ${codes.length}개 품목코드의 출고환산 수량을 재고에서 차감합니다.${legacyWarning}${shortageCount ? `\n\n⚠️ 차감 후 재고가 부족해질 품목코드: ${shortageCount}개` : ''}\n\n계속하시겠습니까?`;
  showConfirmModal('출고수량 가용재고 차감', warnMsg, () => {
   let deductedCount = 0;
    const before = [];

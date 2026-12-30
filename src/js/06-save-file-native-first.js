@@ -124,6 +124,9 @@ async function saveFileNativeFirst({
  const cloneDash = clone.querySelector('#dateSummaryDashboard');
  if (cloneDash) cloneDash.innerHTML = '';
  const cloneRes = clone.querySelector('#resultSection');
+ const cloneHistory = clone.querySelector('#historyPreviewPanel');
+ if (cloneHistory) { cloneHistory.hidden = true; cloneHistory.replaceChildren(); }
+ clone.querySelector('#converterTab')?.classList.remove('cp-history-preview');
     clone.querySelector('#zd-notices')?.remove();
  if (cloneRes) cloneRes.style.display = 'none';
     clone.querySelector('.cp-order-panel').hidden=true;
@@ -162,6 +165,7 @@ async function saveFileNativeFirst({
  });
  }
  function applyRestoredState(parsed, sourceLabel) {
+ closeHistoryPreview();
  if (!parsed || (!Array.isArray(parsed.masterItems) && !Array.isArray(parsed.dateLedgerRecords) && !Array.isArray(parsed.inventoryItems) && !Array.isArray(parsed.logisticsInfoRecords))) {
   showToast('⚠️ 복원할 수 있는 유효한 데이터가 없습니다.');
   return false;
@@ -230,9 +234,8 @@ async function saveFileNativeFirst({
   uploadedListFileNames = Array.isArray(sess.uploadedListFileNames) ? sess.uploadedListFileNames : ['이전_작업_데이터'];
   activeLoadedLedgerDate = sess.activeLoadedLedgerDate || null;
   isCurrentOrderStockSettled = Boolean(sess.isCurrentOrderStockSettled) || isOrderRowsSettled(uploadedListRows);
-  if (isCurrentOrderStockSettled) {
-   markOrderRowsSettled(uploadedListRows, true);
-  }
+  // Restoring a session is not an explicit shipment confirmation.
+  // Do not create settlement signatures from restored historical rows.
   const dropEl = document.getElementById('dropList');
   const statusEl = document.getElementById('statusList');
   if (dropEl && statusEl) {

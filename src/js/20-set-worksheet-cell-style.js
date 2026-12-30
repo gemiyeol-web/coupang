@@ -893,6 +893,9 @@ function setWorksheetCellStyle(ws, r, c, style, numberFormat) {
   ${isCurrentOrderStockSettled ? '<span>출고 완료 · 재고 대조 및 벤타 매입 제외</span>' : ''}
   ${isCurrentOrderStockSettled || !unmatchedProducts.length ? settledAction : ''}
  </div>`;
+ if (hasLegacySettlementMatch(listRows)) {
+  alertHtml += '<div class="alert-box alert-warn"><b>이전 버전 출고완료 기록 확인 필요</b> · 과거 기록에 발주번호가 없어 현재 발주와 같은 건인지 확정할 수 없습니다. 실제 출고 여부를 확인한 뒤 출고완료 처리 또는 재고 대조를 진행하세요.</div>';
+ }
  if (unmatchedProducts.length) {
   const listHtml = unmatchedProducts.map(u => `<li><b>${escapeHtml(u.skuName)}</b> (SKU: ${escapeHtml(u.skuId)} / ${escapeHtml(u.center)} 센터: ${u.confirmedQty}개${u.reason ? ' · ' + escapeHtml(u.reason) : ''})</li>`).join('');
   alertHtml += `<div class="alert-box alert-warn"><b>미매칭 ${unmatchedProducts.length}건</b> · 납품 양식에서 제외된 품목입니다.<ul style="margin:6px 0 0 20px">${listHtml}</ul></div>`;

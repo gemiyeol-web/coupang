@@ -1,4 +1,5 @@
 function handleFile(file, statusEl, dropEl, type) {
+ if (type === 'template') closeHistoryPreview();
  const reader = new FileReader();
  const showReadError = () => {
   if (statusEl) {

@@ -139,6 +139,7 @@ async function exportMasterToExcel() {
   async function handleListFiles(fileList, statusEl, dropEl) {
   const files = Array.from(fileList || []);
   if (!files.length) return;
+  closeHistoryPreview();
   const sequence=++listUploadSequence;
   document.getElementById('btnDownload').disabled=true;
   statusEl.style.color = 'var(--accent)';
