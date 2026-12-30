@@ -70,15 +70,15 @@
   .tag-milk-box {background:#dbeafe;color:#1e40af;border:1px solid #93c5fd;padding:3px 9px;border-radius:6px;font-size:12px;font-weight:700;display:inline-block;}
   .clickable-ship-badge {cursor:pointer;transition:all 0.15s ease;position:relative;}
   .clickable-ship-badge:hover {transform:translateY(-1px);box-shadow:0 3px 8px rgba(15, 23, 42, 0.15);filter:brightness(0.96);}
-  .ship-type-cell-wrap {display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;}
+
   .ship-click-hint {font-size:11px;color:var(--muted);cursor:pointer;text-decoration:underline;text-underline-offset:2px;}
   .ship-click-hint:hover {color:var(--accent);}
   .override-box-pill {display:inline-flex;align-items:center;gap:3px;background:#eff6ff;color:#1d4ed8;border:1px solid #93c5fd;padding:2px 7px;border-radius:5px;font-size:11px;font-weight:800;cursor:pointer;}
   .btn-reset-override {background:#f1f5f9;color:#475569;border:1px solid #cbd5e1;padding:2px 6px;border-radius:5px;font-size:11px;font-weight:700;cursor:pointer;}
   .btn-reset-override:hover {background:#fee2e2;color:#b91c1c;border-color:#fca5a5;}
-  .ship-inline-editor {display:none;align-items:center;gap:5px;background:#f0f9ff;border:1.5px solid #38bdf8;padding:4px 8px;border-radius:8px;box-shadow:0 2px 8px rgba(2, 132, 199, 0.15);}
-  .ship-box-override-input {width:68px;padding:4px 6px;border:1px solid #0284c7;border-radius:5px;text-align:right;font-size:13px;font-weight:800;color:var(--primary);background:#ffffff;}
-  .ship-box-override-input:focus {outline:none;box-shadow:0 0 0 2px rgba(2, 132, 199, 0.25);}
+
+
+
   .btn-xs {padding:4px 8px;font-size:11.5px;border-radius:5px;}
   .tag-ship {background:#fef3c7;color:#92400e;border:1px solid #fcd34d;padding:3px 9px;border-radius:6px;font-size:12px;font-weight:700;display:inline-block;}
   .tag-req {background:#dc2626;color:#fff;padding:2px 7px;border-radius:4px;font-size:11px;font-weight:700;margin-left:4px;vertical-align:middle;}

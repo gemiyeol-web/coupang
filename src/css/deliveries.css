@@ -29,14 +29,31 @@ html.cp-ready #dateSummaryTab .cp-period {display:flex;align-items:center;flex-w
 :is(#dateSummaryTab #dateSummaryDashboard,#centerSalesTab #cs-summary):is([hidden],:empty){display:none!important}
 :is(#dateSummaryTab,#centerSalesTab) .cp-summary-motion{transform-origin:65% 0}
 :is(#dateSummaryTab,#centerSalesTab) .cp-summary-motion:has(>.cs-stats:not([hidden],:empty))::after{content:"";display:block;height:14px}
-#dateSummaryTab #dateSummaryDashboard:not([hidden],:empty){display:flex!important;align-items:stretch;flex-wrap:wrap}
-#dateSummaryDashboard>div{flex:1 1 146px;padding:12px 14px!important;box-sizing:border-box}
-#dateSummaryDashboard>div.range{flex:1.3 1 225px}
-#dateSummaryDashboard>div.profit{flex:1.15 1 219px}
-#dateSummaryDashboard>div>span{display:flex;align-items:center;flex-wrap:wrap;gap:3px;min-height:18px}
-#dateSummaryDashboard>div>span em{margin:0;white-space:nowrap}
-#dateSummaryDashboard strong{margin-top:5px!important;font-size:clamp(17px,1.55cqi,21px)!important}
-#dateSummaryDashboard .range strong{font-size:clamp(13px,1.4cqi,17px)!important;line-height:1.45!important;word-break:keep-all!important;overflow-wrap:normal!important}
+.cp-summary-motion > .cs-stats > .cs-glass {
+ box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;gap:6px;
+ min-width:0;min-height:90px;padding:12px clamp(10px,1.1cqi,18px)!important;
+}
+.cp-summary-motion .cs-stats > div > span{display:flex;align-items:center;gap:4px;flex-wrap:wrap;min-height:18px;line-height:1.4}
+.cp-summary-motion .cs-stats em{margin:0;padding:0 5px;white-space:nowrap}
+.cp-summary-motion .cs-stats strong{margin:0!important;font-size:clamp(16px,1.58cqi,22px)!important;line-height:1.25!important}
+#dateSummaryTab #dateSummaryDashboard:not([hidden],:empty){display:flex!important;flex-wrap:wrap;align-items:stretch}
+#dateSummaryDashboard > div{flex:1 1 0}
+#dateSummaryDashboard .range strong{font-size:clamp(13px,1.32cqi,17px)!important;word-break:keep-all;overflow-wrap:normal}
+@container (max-width:1040px){
+ #dateSummaryDashboard > div > span{font-size:11px;gap:2px}
+ #dateSummaryDashboard em{padding:0 3px}
+}
+@container (max-width:900px){
+ #dateSummaryDashboard > div{flex:0 0 calc((100% - 20px)/3)}
+}
+@container (max-width:650px){
+ #dateSummaryDashboard > div{flex-basis:calc((100% - 10px)/2)}
+}
+@container (max-width:385px){
+ #dateSummaryDashboard > div{flex-basis:100%}
+ #centerSalesTab #cs-summary{grid-template-columns:1fr}
+}
+#tabDateSummaryTable .cp-box-count{font-size:12px;font-weight:650;color:var(--zs-ink)!important;-webkit-text-fill-color:currentColor!important}
 #cp-heading #cp-summary-toggle {align-items:center!important;gap:7px!important}
 #cp-heading #cp-summary-toggle[aria-expanded=true]{color:var(--cp-blue)!important}
 #cp-heading #cp-summary-toggle:not([hidden])+button {margin-left:0!important}
@@ -54,7 +71,23 @@ html.cp-ready #dateSummaryTab .cp-period {display:flex;align-items:center;flex-w
 #dateSummaryTab .cp-view {margin:0 0 12px!important}
 #dateSummaryTab .cp-view label {font-weight:600}
 #converterTab.cp-history-conversion .cp-verification button+button{margin-left:0!important}
-#converterTab.cp-history-conversion #centerSummaryTable td:nth-child(5) b{text-decoration:none!important}
+#cp-item-shade:not([hidden]){position:fixed;inset:0;z-index:1199;background:#0e204c47}
+html.cp-ready body #cp-item-shade:not([hidden]) + #floatingHoverPopup{z-index:1201!important}
+#cp-box-dialog{margin:auto!important;inset:0;width:min(375px,92vw);padding:21px!important;box-sizing:border-box;border-radius:22px;border:1px solid var(--cp-edge);background:var(--zs-head);backdrop-filter:blur(24px);box-shadow:0 12px 52px #07183742;color:var(--zs-ink);font:600 14px/1.5 Pretendard,sans-serif}
+#cp-box-dialog::backdrop{background:#0e204c47}
+#cp-box-dialog form{display:grid;gap:18px}
+#cp-box-dialog strong{font-size:17px}
+#cp-box-scope{color:var(--cp-muted);font-size:12px;margin:4px 0 0!important}
+#cp-box-dialog label,#cp-box-dialog form>div{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#cp-box-dialog input{margin-left:auto!important;width:110px;height:38px!important;font-size:16px!important;text-align:right;padding:4px 10px!important;border-radius:12px}
+#cp-box-dialog form>div{justify-content:flex-end}
+#cp-box-dialog button{padding:8px 13px!important;font:650 12px/1.4 Pretendard,sans-serif;border-radius:20px!important;box-shadow:var(--cp-shadow);background:var(--cp-glass);border:1px solid var(--cp-edge);color:var(--zs-ink);cursor:pointer}
+#cp-box-dialog button[data-auto]{margin-right:auto!important}
+#cp-box-dialog button:disabled{opacity:.55;cursor:default}
+#cp-box-dialog button[type=submit]{background:#1957d6!important;color:white!important;-webkit-text-fill-color:white!important}
+html.cp-ready #centerSummaryTable .cp-edit-box{color:var(--zs-ink)!important;background:none!important;border:0!important;box-shadow:none!important;padding:4px 6px!important;cursor:pointer;font:750 14px/1.4 Pretendard,sans-serif!important;text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--cp-blue);white-space:nowrap!important}
+html.cp-ready #centerSummaryTable .clickable-ship-badge:after{content:'↗';font-size:12px}
+html.cp-ready #centerSummaryTable .clickable-ship-badge{cursor:pointer}
 #converterTab.cp-history-conversion .pop-badge::before{display:none!important}
 #converterTab #resultSection {margin:0!important;padding:0!important}
 #converterTab .cp-verification {margin:0 4px 12px!important}
@@ -67,6 +100,13 @@ html.cp-ready #converterTab .kpi-grid .kpi-card #kpiRevenue.value {color:var(--c
 #converterTab .kpi-grid .kpi-card .sub {word-break:keep-all!important;overflow-wrap:anywhere;text-wrap:balance;font:500 11px/1.5 Pretendard,sans-serif!important}
 #converterTab .table-card .table-header {padding:0 2px 13px!important}
 #converterTab .table-header .btn-group {padding:0!important}
+#converterTab .table-header:has(#cp-short-only),#converterTab .btn-group:has(#cp-short-only){display:flex;flex-wrap:wrap;gap:8px;max-width:100%}
+html.cp-ready #converterTab #cp-short-only{display:inline-flex;align-items:center;gap:7px;min-height:34px;padding:5px 12px!important;font:650 12px/1.4 Pretendard,sans-serif!important;border-radius:24px!important;color:var(--zs-ink)!important;background:var(--cp-glass)!important;border:1px solid var(--cp-edge)!important;box-shadow:var(--cp-shadow)!important;white-space:nowrap;cursor:pointer}
+html.cp-ready #converterTab #cp-short-only[aria-pressed=true]{background:#1859cc!important;color:white!important;-webkit-text-fill-color:white!important}
+#cp-short-only span{background:#8297b52c;border-radius:18px;padding:1px 6px!important;font-variant-numeric:tabular-nums}
+#cp-short-only[aria-pressed=true] span{background:#ffffff30}
+#cp-short-empty{position:sticky;left:0;padding:24px 8px!important;text-align:center;font-size:13px;color:var(--zs-ink)}
+#cp-short-empty[hidden]{display:none!important}
 html.cp-ready :is(#converterTab,#dateSummaryTab) .table-wrap {border:0!important;box-shadow:none!important;background:none!important;overflow:auto!important;max-height:max(330px,55dvh)!important;scrollbar-width:thin}
 html.cp-ready :is(#converterTab,#dateSummaryTab) :is(#tabDateSummaryTable,#centerSummaryTable,#productDetailTable) {background:none!important;min-width:100%!important;width:100%!important;table-layout:auto!important;border-spacing:0!important}
 html.cp-ready :is(#tabDateSummaryTable,#centerSummaryTable,#productDetailTable) :is(th,td) {border:0!important;border-bottom:1px solid var(--zs-line)!important;padding:7px 9px!important;height:auto!important;font-size:12px!important;text-align:left;vertical-align:middle!important}
@@ -105,7 +145,5 @@ html.cp-ready #dateSummaryTab .table-wrap.date-summary-table-wrap {max-height:ma
  #converterTab #resultSection .kpi-grid {grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr))!important}
  #converterTab .kpi-grid .kpi-card:last-child {grid-column:1/-1}
 }
-@container (max-width:440px){
 
-}
 }

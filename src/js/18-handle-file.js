@@ -142,63 +142,55 @@ function handleFile(file, statusEl, dropEl, type) {
   };
  }
  }
- function getCenterDomKey(centerName) {
- return encodeURIComponent(String(centerName || '').trim()).replace(/[^a-zA-Z0-9_-]/g, '_');
+ function openCenterBoxOverrideInput(centerName,evt){
+  evt?.stopPropagation();
+  const history=historyPreviewRecord;
+  const stat=(history?history.totals:latestCenterTotals)?.[centerName];
+  if(!stat)return;
+  const dialog=document.getElementById('cp-box-dialog');
+  const form=dialog.querySelector('form'),input=form.querySelector('input');
+  const scope=history ? history.rec.date+' 납품 실적에만 적용' : '현재 발주서에 적용';
+  dialog.querySelector('#cp-box-scope').textContent=centerName+' · '+scope;
+  input.value=stat.boxesCeilSum;
+  const auto=form.querySelector('[data-auto]');
+  auto.textContent='자동 계산 ('+formatNum(stat.autoBoxesCeilSum)+'박스)';
+  auto.disabled=!stat.hasManualBoxOverride;
+  const submit=value=>{
+   if(history!==historyPreviewRecord || stat!==(history?history.totals:latestCenterTotals)?.[centerName]){
+    dialog.close();showToast('발주 내용이 바뀌었습니다. 박스 수를 다시 확인해 주세요.');return;
+   }
+   if(setCenterBoxCount(centerName,value))dialog.close();
+  };
+  form.onsubmit=e=>{e.preventDefault();submit(input.valueAsNumber)};
+  auto.onclick=()=>submit(null);
+  form.querySelector('[data-cancel]').onclick=()=>dialog.close();
+  dialog.showModal();
+  input.select();
  }
- function openCenterBoxOverrideInput(centerName, evt) {
- if (evt) evt.stopPropagation();
- document.querySelectorAll('.ship-inline-editor').forEach(el => { el.style.display = 'none'; });
- document.querySelectorAll('.ship-type-cell-wrap').forEach(el => { el.style.display = 'inline-flex'; });
- const domKey = getCenterDomKey(centerName);
- const dispEl = document.getElementById(`shipDisplay_${domKey}`);
- const editEl = document.getElementById(`shipEditor_${domKey}`);
- const inpEl = document.getElementById(`shipBoxInput_${domKey}`);
- if (dispEl && editEl) {
-  dispEl.style.display = 'none';
-  editEl.style.display = 'inline-flex';
-  if (inpEl) {
-  inpEl.focus();
-  inpEl.select();
+ function setCenterBoxCount(centerName,value,keepPopup=false){
+  if(value!==null && (!Number.isSafeInteger(value)||value<0)){
+   showToast('실출고 박스 수는 0 이상의 정수로 입력해 주세요.');return false;
   }
+  const history=historyPreviewRecord;
+  if(history){
+   if(!saveHistoryBoxes(history,centerName,value))return false;
+  }else{
+   if(value===null)delete centerActualBoxOverrides[centerName];
+   else centerActualBoxOverrides[centerName]=value;
+   saveCenterActualBoxOverrides();
+  }
+  processFiles({skipLedgerUpsert:false,preserveCenterPopup:keepPopup?centerName:null});
+  const stat=(history?history.totals:latestCenterTotals)[centerName];
+  const ship=classifyCenterShipping(centerName,stat.boxesCeilSum,stat.boxesExactSum,stat.hasManualBoxOverride);
+  showToast(centerName+' · '+formatNum(stat.boxesCeilSum)+'박스 · '+ship.type+(value===null?' (자동 계산)':''));
+  return true;
  }
+ function applyCenterActualBoxOverride(centerName,rawVal,keepPopup=false){
+  return setCenterBoxCount(centerName,String(rawVal).trim()===''?null:Number(rawVal),keepPopup);
  }
- function cancelCenterBoxOverrideInput(centerName, evt) {
- if (evt) evt.stopPropagation();
- const domKey = getCenterDomKey(centerName);
- const dispEl = document.getElementById(`shipDisplay_${domKey}`);
- const editEl = document.getElementById(`shipEditor_${domKey}`);
- if (dispEl && editEl) {
-  editEl.style.display = 'none';
-  dispEl.style.display = 'inline-flex';
- }
- }
- function applyCenterActualBoxOverride(centerName, rawVal, keepPopup = false) {
- const cleanStr = String(rawVal === undefined || rawVal === null ? '' : rawVal).trim();
- if (cleanStr === '') {
-  resetCenterActualBoxOverride(centerName);
-  return;
- }
- const numVal = Math.round(Number(cleanStr));
- if (isNaN(numVal) || numVal < 0) {
-  showToast('⚠️ 실출고 박스수량은 0 이상의 숫자로 입력해 주세요.');
-  return;
- }
- centerActualBoxOverrides[centerName] = numVal;
- saveCenterActualBoxOverrides();
- const stat = latestCenterTotals && latestCenterTotals[centerName];
- const shipInfo = classifyCenterShipping(centerName, numVal, stat ? stat.boxesExactSum : numVal, true);
- processFiles({ skipLedgerUpsert: false, preserveCenterPopup: keepPopup ? centerName : null });
- showToast(`📦 [${centerName} 센터] 실출고 박스수량 ${formatNum(numVal)}박스 적용 → [${shipInfo.label}](으)로 변경되었습니다.`);
- }
- function resetCenterActualBoxOverride(centerName, evt, keepPopup = false) {
- if (evt) evt.stopPropagation();
- delete centerActualBoxOverrides[centerName];
- saveCenterActualBoxOverrides();
- processFiles({ skipLedgerUpsert: false, preserveCenterPopup: keepPopup ? centerName : null });
- const stat = latestCenterTotals && latestCenterTotals[centerName];
- const autoBx = stat ? stat.boxesCeilSum : 0;
- const shipInfo = classifyCenterShipping(centerName, autoBx, stat ? stat.boxesExactSum : autoBx, false);
- showToast(`↺ [${centerName} 센터] 자동계산 박스수(${formatNum(autoBx)}박스 · ${shipInfo.label})로 복원되었습니다.`);
+ function resetCenterActualBoxOverride(centerName,evt,keepPopup=false){
+  evt?.stopPropagation();
+  return setCenterBoxCount(centerName,null,keepPopup);
  }
  function buildStandaloneWorkbook(sheetName, listRows, listActiveCenters, rowMode) {
  const wb = XLSX.utils.book_new();

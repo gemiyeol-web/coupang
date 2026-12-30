@@ -103,3 +103,23 @@ run("markOrderRowsSettled([{...current, '발주번호':''}], true)");
 assert.equal(run("isOrderRowsSettled([{...current, '발주번호':''}])"),false);
 assert.equal(run("computeOrderRowsSignature([old,{...current, '발주번호':'-'}])"),'');
 console.log('PASS: historical open/return/navigation/export preserves active workbook, overrides, output and storage; PO-specific settlement and legacy ambiguity tested.');
+
+// Editing an archived center is explicit and isolated from the current shipment.
+context.markLocalStateUpdated=()=>{};
+run("loadDateRecordToConverter('2026-12-30')");
+run("historyPreviewRecord.totals={C1:{autoBoxesCeilSum:3}}");
+const saveBoxes=value=>run("saveHistoryBoxes(historyPreviewRecord,'C1',"+value+")");
+assert.equal(saveBoxes(11),true);
+assert.equal(context.dateLedgerRecords[0].totalBoxes,11);
+assert.equal(JSON.parse(writes.at(-1)[1])[0].centersSummary[0].actualBoxes,11);
+assert.equal(run("historyPreviewRecord.boxes.C1"),11);
+assert.equal(overrides.C1,8);
+assert.equal(saveBoxes(null),true);
+assert.equal(context.dateLedgerRecords[0].totalBoxes,3);
+assert.equal(run("historyPreviewRecord.boxes.C1"),undefined);
+context.safeSetStorage=()=>false;
+assert.equal(saveBoxes(5),false);
+assert.equal(context.dateLedgerRecords[0].totalBoxes,3);
+assert.equal(context.outputWb,liveOutput);
+assert.equal(context.centerActualBoxOverrides.C1,8);
+console.log('PASS: archived center override, reset and failed write preserve live state.');

@@ -118,8 +118,11 @@ async function saveFileNativeFirst({
  if (cloneLogModal) cloneLogModal.style.display = 'none';
  const clonePopup = clone.querySelector('#floatingHoverPopup');
  if (clonePopup) clonePopup.style.display = 'none';
+ clone.querySelector('#cp-item-shade').hidden=true;
+ clone.querySelector('#cp-box-dialog').removeAttribute('open');
  const cloneAlert = clone.querySelector('#alertContainer');
  if (cloneAlert) cloneAlert.innerHTML = '';
+ clone.querySelector('#cp-recent').replaceChildren();
  clone.querySelector('#cs-report').replaceChildren();
  clone.querySelector('#cs-summary').replaceChildren();
  const cloneDash = clone.querySelector('#dateSummaryDashboard');
@@ -149,7 +152,7 @@ async function saveFileNativeFirst({
  const fullHtml = '<!DOCTYPE html>\n' + clone.outerHTML;
  const refDay = referenceLastModifiedDate || formatLocalTodayYmd();
  await saveFileNativeFirst({
-  fileName: `잘넷_쿠팡납품변환기_v6.9_이어하기_${refDay}.html`,
+  fileName: `잘넷_쿠팡납품변환기_v6.10_이어하기_${refDay}.html`,
   data: fullHtml,
   isBinary: false,
   description: 'HTML 파일',

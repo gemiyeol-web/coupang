@@ -1,12 +1,38 @@
 @layer cpStart{
 #converterTab :is(.cp-order-panel,#dropList,#fileList)[hidden]{display:none!important}
-#dropList{margin:clamp(22px,9vh,104px) auto 24px;width:min(100%,680px);padding:10px;box-sizing:border-box;border:1px solid var(--cp-edge);border-radius:26px;background:var(--cp-glass);box-shadow:var(--cp-shadow);backdrop-filter:blur(18px);text-align:center}
-#dropList #cpPickList{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:10px!important;width:100%!important;height:auto!important;max-height:none!important;padding:clamp(26px,6vh,64px) 14px!important;white-space:normal!important;border:1.5px dashed color-mix(in srgb,var(--cp-blue) 38%,transparent)!important;border-radius:19px!important;box-shadow:none!important;background:transparent!important;color:var(--zs-ink)!important;cursor:pointer!important;transition:background .18s,border-color .18s!important}
+#converterTab .cp-start{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;width:100%;align-items:stretch;container-type:inline-size}
+#converterTab .cp-start:has(#dropList[hidden]){display:none!important}
+#cp-recent,#dropList{min-width:0;margin:0!important;box-sizing:border-box;border-radius:22px;border:1px solid var(--cp-edge);background:var(--cp-glass);box-shadow:var(--cp-shadow);color:var(--zs-ink)}
+#cp-recent{padding:20px!important;display:flex;flex-direction:column;gap:8px;font:550 13px/1.45 Pretendard,sans-serif;font-variant-numeric:tabular-nums}
+#cp-recent h3{font:750 17px/1.5 Pretendard,sans-serif;color:var(--zs-ink)}
+#cp-recent .cp-recent-head,#cp-recent .cp-step{display:flex;align-items:center;gap:12px}
+#cp-recent .cp-recent-head{justify-content:space-between}
+#cp-recent .cp-step{flex:1;padding:10px 0!important}
+#cp-recent .cp-step>b{border-radius:14px;display:grid;place-items:center;flex:0 0 40px;height:40px;font-size:14px;background:var(--cp-faint);color:var(--cp-blue)}
+#cp-recent .cp-step strong{font-size:14px}
+#cp-recent .cp-step p{color:var(--cp-muted);margin-top:4px!important;word-break:keep-all}
+#cp-recent .cp-recent-head button{cursor:pointer;padding:6px 12px!important;font-size:12px!important;color:var(--cp-blue)!important;border-radius:30px!important}
+#cp-recent .cp-recent-cols,#cp-recent button.cp-recent-row{display:grid!important;grid-template-columns:1.15fr .58fr minmax(0,1.4fr) 1fr 12px;gap:6px;align-items:center;text-align:right!important;padding:0 14px!important}
+#cp-recent .cp-recent-cols{font-size:12px;color:var(--cp-muted);margin-top:6px!important}
+#cp-recent .cp-recent-cols span:first-child,#cp-recent strong{text-align:left}
+#cp-recent button.cp-recent-row{cursor:pointer;width:100%!important;min-height:44px!important;flex:1;max-height:56px;white-space:nowrap;border-radius:14px!important;background:var(--cp-faint)!important;color:var(--zs-ink)!important;border:1px solid transparent!important;box-shadow:none!important;font:600 13px/1.4 Pretendard,sans-serif!important}
+#cp-recent button.cp-recent-row:is(:hover,:focus-visible){border-color:var(--cp-edge)!important;background:var(--zs-btn)!important;color:var(--cp-blue)!important}
+#cp-recent .cp-recent-row span:nth-child(3){position:relative;padding:4px 7px!important;color:var(--cp-blue)}
+#cp-recent .cp-recent-row i{position:absolute;inset:0 auto 0 0;background:currentColor;opacity:.11;border-radius:7px}
+#cp-recent .cp-recent-row span:last-child{color:var(--cp-muted);font-size:18px}
+@container (max-width:880px){#cp-recent,#dropList{grid-column:1/-1}}
+@container (max-width:450px){
+ #cp-recent{padding:12px!important}
+ #cp-recent .cp-recent-cols,#cp-recent button.cp-recent-row{grid-template-columns:1fr 1fr 1fr;gap:3px;padding:0 7px!important;font-size:11px!important}
+ #cp-recent .cp-recent-cols span:nth-child(2),#cp-recent .cp-recent-row span:nth-child(2),#cp-recent .cp-recent-row span:last-child{display:none}
+}
+#dropList{display:flex;flex-direction:column;width:100%;padding:10px!important;text-align:center}
+#dropList #cpPickList{display:flex!important;flex:1;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:10px!important;width:100%!important;height:auto!important;max-height:none!important;padding:clamp(26px,6vh,64px) 14px!important;white-space:normal!important;border:1.5px dashed color-mix(in srgb,var(--cp-blue) 38%,transparent)!important;border-radius:19px!important;box-shadow:none!important;background:transparent!important;color:var(--zs-ink)!important;cursor:pointer!important;transition:background .18s,border-color .18s!important}
 #dropList #cpPickList>*{pointer-events:none}
 #dropList #cpPickList svg{width:56px!important;height:56px!important;color:var(--cp-blue)!important;margin-bottom:5px}
 #cpPickList strong{font:720 clamp(16px,1.4vw,21px)/1.4 Pretendard,sans-serif!important;word-break:keep-all}
 #cpFormats,#statusList{font:500 13px/1.55 Pretendard,sans-serif!important;color:var(--cp-muted)!important;word-break:keep-all}
-#dropList .cp-pick-label{margin-top:12px;background:linear-gradient(165deg,#337bf7,#164fc3)!important;box-shadow:inset 0 1px 2px #ffffff75,0 4px 12px #1049ae30;border:1px solid #ffffff90;padding:10px 26px;border-radius:30px;font:650 14px/1.3 Pretendard,sans-serif!important;color:white!important;-webkit-text-fill-color:white!important}
+#dropList #cpPickList .cp-pick-label{display:inline-flex!important;align-items:center;justify-content:center;box-sizing:border-box;flex:none;min-height:40px!important;min-width:112px;margin-top:10px!important;white-space:nowrap;background:linear-gradient(165deg,#337bf7,#164fc3)!important;box-shadow:inset 0 1px 2px #ffffff75,0 4px 12px #1049ae30;border:1px solid #ffffff90;padding:9px 24px!important;border-radius:30px;font:650 14px/1.3 Pretendard,sans-serif!important;color:white!important;-webkit-text-fill-color:white!important}
 #dropList.dragover #cpPickList,#dropList #cpPickList:is(:hover,:focus-visible){background:var(--cp-faint)!important;border-color:var(--cp-blue)!important;transform:none!important}
 #dropList #statusList:not(:empty){display:block;padding:12px;overflow-wrap:anywhere}
 #dropList #statusList:empty{display:none}

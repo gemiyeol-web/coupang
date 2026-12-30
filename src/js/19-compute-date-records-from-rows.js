@@ -167,6 +167,32 @@ function computeDateRecordsFromRows(listRows, mappedProductSet) {
  }
  // Open a saved delivery in the same converter tab, without touching the live conversion.
  var historyPreviewRecord = null;
+ // Manual totals belong to one center on one delivery record. SKU box counts remain calculated.
+ function setRecordBoxes(rec,center,value,automatic){
+  const entry=rec.centersSummary.find(c=>c.center===center);
+  if(!entry)return false;
+  if(value===null)delete entry.actualBoxes;
+  else entry.actualBoxes=value;
+  entry.boxes=value??automatic;
+  rec.totalBoxes=rec.centersSummary.reduce((sum,c)=>sum+Number(c.boxes||0),0);
+  return true;
+ }
+ function saveHistoryBoxes(history,center,value){
+  const idx=dateLedgerRecords.indexOf(history.source);
+  if(idx<0){showToast('저장된 실적이 변경되었습니다. 납품 실적에서 날짜를 다시 열어 주세요.');return false}
+  const next=JSON.parse(JSON.stringify(history.rec));
+  if(!next.centersSummary || !setRecordBoxes(next,center,value,history.totals[center].autoBoxesCeilSum)){
+   showToast('장부에 해당 센터 정보가 없습니다.');return false;
+  }
+  const records=dateLedgerRecords.slice();
+  records[idx]=next;
+  if(!safeSetStorage('jalnet_coupang_date_records_v1',JSON.stringify(records)))return false;
+  dateLedgerRecords[idx]=next;
+  history.source=next;
+  Object.assign(history,historyPreviewData(next));
+  markLocalStateUpdated();
+  return true;
+ }
  function historyPreviewData(raw) {
   const rec = normalizeDateRecord(JSON.parse(JSON.stringify(raw)));
   const items = Array.isArray(rec.itemsSummary) ? rec.itemsSummary : [];
@@ -202,7 +228,8 @@ function computeDateRecordsFromRows(listRows, mappedProductSet) {
     }));
    });
   });
-  return {rec, summary, itemRows, centerRows, detailRows};
+  const boxes=Object.fromEntries(centers.filter(c=>c.actualBoxes!=null).map(c=>[c.center,c.actualBoxes]));
+  return {source:raw,rec,summary,itemRows,centerRows,detailRows,boxes};
  }
  function renderHistoryPreviewTable(title, rows, headers) {
   const numeric = new Set(['납품수량','박스수(장부)','납품가(VAT포함)','매출(VAT별도)','매출(VAT포함)','예상 수익(VAT별도)']);
@@ -238,6 +265,10 @@ function computeDateRecordsFromRows(listRows, mappedProductSet) {
   copy.querySelector('#centerSummaryTable th:last-child').textContent='품목별 박스 내역';
   const hints=copy.querySelectorAll('.table-header>div:first-child>div');
   hints.forEach(el=>el.hidden=true);
+  if(hints[0]){
+   hints[0].textContent='출고 구분에서 납품 품목을 확인하고, 출고 박스 숫자에서 해당 날짜의 수량을 수정하세요.';
+   hints[0].hidden=false;
+  }
   live.replaceWith(panel);
   panel.append(copy);
   data.restore=()=>{

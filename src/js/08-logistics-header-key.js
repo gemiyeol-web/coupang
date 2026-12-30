@@ -58,11 +58,14 @@ function switchTab(tabId, btnEl) {
   unpinAndHidePopup();
   return;
  }
+ const shade=document.getElementById('cp-item-shade');
+ shade.hidden=!data.meta?.centerName;
  popupPinnedKey = key;
  document.getElementById('popupTitleText').textContent = data.title;
  document.getElementById('popupBodyContent').innerHTML = data.tableHtml;
  popup.style.display = 'flex';
  positionHoverPopup(evt);
+ if(!shade.hidden)popup.querySelector('.popup-close-hint').focus({preventScroll:true});
  }
  function positionHoverPopup(evt) {
  const popup = document.getElementById('floatingHoverPopup');
@@ -75,6 +78,7 @@ function switchTab(tabId, btnEl) {
  popupPinnedKey = null;
  const popup = document.getElementById('floatingHoverPopup');
  if (popup) popup.style.display = 'none';
+ document.getElementById('cp-item-shade').hidden=true;
  }
  function sanitizeExcelFileName(raw) {
  return String(raw || '팝업상세내역')

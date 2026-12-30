@@ -83,7 +83,33 @@ function updateDateFilterDropdowns() {
   return true;
  }).sort((a, b) => a.date.localeCompare(b.date));
  }
+ function renderRecentDeliveries(){
+  const panel=document.getElementById('cp-recent');
+  if(!panel||document.getElementById('dropList').hidden||!document.getElementById('converterTab').classList.contains('active'))return;
+  const dates=dateLedgerRecords.filter(r=>/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(r.date)).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,4);
+  if(!dates.length){
+   panel.innerHTML='<h3>발주서 변환 순서</h3>'+[
+    ['발주 리스트 불러오기','쿠팡에서 받은 PO_SKU_LIST 파일을 선택하세요.'],
+    ['상품과 재고 확인','자동 매핑 후 재고가 부족한 상품을 확인하세요.'],
+    ['출고 박스 확인','센터별 박스 수를 조정하고 납품자료를 내려받으세요.']
+   ].map(([title,desc],i)=>'<div class="cp-step"><b>0'+(i+1)+'</b><div><strong>'+title+'</strong><p>'+desc+'</p></div></div>').join('');
+   return;
+  }
+  const peak=Math.max(1,...dates.map(r=>Number(r.mappedQty)||0));
+  panel.innerHTML='<div class="cp-recent-head"><h3>최근 납품 실적</h3><button type="button" onclick="switchTab(&quot;dateSummaryTab&quot;)">전체 보기 ›</button></div>'+
+   '<div class="cp-recent-cols"><span>납품일</span><span>센터</span><span>납품 수량</span><span>출고 박스</span></div>';
+  for(const r of dates){
+   const row=document.createElement('button');
+   row.type='button';
+   row.className='cp-recent-row';
+   row.onclick=()=>loadDateRecordToConverter(r.date);
+   const qty=Number(r.mappedQty)||0;
+   row.innerHTML='<strong>'+r.date+'</strong><span>'+formatNum(r.centerCount??r.centersSummary?.length??0)+'곳</span><span><i style="width:'+Math.max(0,qty/peak*100)+'%"></i><b>'+formatNum(qty)+'개</b></span><span>'+formatNum(r.totalBoxes||0)+'박스</span><span aria-hidden="true">›</span>';
+   panel.append(row);
+  }
+ }
  function renderAllDateTables() {
+ if(document.getElementById('converterTab')?.classList.contains('active'))return renderRecentDeliveries();
  if (document.getElementById('centerSalesTab')?.classList.contains('active')) return centerSales.refresh();
  if (!document.getElementById('dateSummaryTab')?.classList.contains('active')) return;
  renderDateSummaryTable('tabDateSummaryTable', dateLedgerRecords, true);

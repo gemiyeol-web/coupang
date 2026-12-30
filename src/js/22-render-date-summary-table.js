@@ -191,7 +191,7 @@ function renderDateSummaryTable(tableId, rawRecords, showManageCol) {
     <td><button type="button" class="clickable-date-link" onclick="loadDateRecordToConverter('${rec.date}')" title="해당 납품 자료를 발주서 변환 탭에서 열기">${rec.date} ↗</button></td>
     <td class="hover-pop-cell">${popCellHtml}</td>
     <td class="num"><b>${formatNum(rec.confirmedQty)}개</b></td>
-    <td class="num"><b>${formatNum(rec.mappedQty)}개</b> <span style="font-size:11.5px; color:var(--accent);">(${formatNum(rec.totalBoxes)}박스)</span></td>
+    <td class="num"><b>${formatNum(rec.mappedQty)}개</b> <span class="cp-box-count">(${formatNum(rec.totalBoxes)}박스)</span></td>
     <td class="num"><b>${formatNum(revSupply)}원</b></td>
     <td class="num" style="color:var(--muted);">${formatNum(revVat)}원</td>
     <td class="num"><b style="color:var(--success);">${formatNum(shownProfit)}원</b> <span style="font-size:11.5px; color:var(--muted);">(${formatMargin(shownProfit, vatMode==='vat'?revVat:revSupply)})</span></td>

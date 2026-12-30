@@ -65,14 +65,19 @@ function showConfirmModal(title, message, onConfirm) {
  safeSetStorage('jalnet_coupang_ref_date_v51', referenceLastModifiedDate);
  syncHeaderRefDateUI();
  }
- function filterTableByHay(inpId, btnId, rowSel) {
+ function filterTableByHay(inpId, btnId, rowSel, matches = null) {
  const inp = document.getElementById(inpId), clearBtn = document.getElementById(btnId);
  const q = (inp ? inp.value : '').trim().toLowerCase();
  if (clearBtn) clearBtn.style.display = q ? 'inline-flex' : 'none';
+ let visible=0;
  document.querySelectorAll(rowSel).forEach(tr => {
+  if(matches && !matches(tr)){tr.style.display="none";return;}
   const hay = (tr.getAttribute('data-search-hay') || tr.textContent || '').toLowerCase();
-  tr.style.display = (!q || hay.includes(q)) ? '' : 'none';
+  const show=!q || hay.includes(q);
+  if(show)visible++;
+  tr.style.display = show ? '' : 'none';
  });
+ return visible;
  }
  function clearTableSearchInput(inpId, filterFn) {
  const inp = document.getElementById(inpId);
@@ -81,7 +86,22 @@ function showConfirmModal(title, message, onConfirm) {
  }
  function filterCenterSummaryTable() { filterTableByHay('centerSummarySearchInput', 'btnClearCenterSummarySearch', '#centerSummaryTable tbody tr'); }
  function clearCenterSummarySearch() { clearTableSearchInput('centerSummarySearchInput', filterCenterSummaryTable); }
- function filterProdDetailTable() { filterTableByHay('prodDetailSearchInput', 'btnClearProdDetailSearch', '#productDetailTable tbody tr'); }
+ function filterProdDetailTable() {
+  const only=document.getElementById('cp-short-only')?.getAttribute('aria-pressed')==='true';
+  let count=0;
+  const visible=filterTableByHay('prodDetailSearchInput','btnClearProdDetailSearch','#productDetailTable>tbody>tr',tr=>{
+   const shortage=tr.hasAttribute('data-shortage');
+   if(shortage)count++;
+   return !only||shortage;
+  });
+  const badge=document.querySelector('#cp-short-only span');
+  if(badge)badge.textContent=count;
+  const empty=document.getElementById('cp-short-empty');
+  if(empty){
+   empty.hidden=!only||visible>0;
+   empty.textContent=empty.hidden?'':count?'검색 조건에 맞는 부족 상품이 없습니다.':'재고 부족으로 판정된 상품이 없습니다.';
+  }
+ }
  function clearProdDetailSearch() { clearTableSearchInput('prodDetailSearchInput', filterProdDetailTable); }
  function saveCenterItemRemarks() {
  safeSetStorage('jalnet_coupang_center_remarks_v5', JSON.stringify(centerItemRemarks || {}));
