@@ -657,7 +657,7 @@ setTimeout(reveal, 700);
 
   
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CoupangDesk · 쿠팡 관리 V6.11</title>
+  <title>CoupangDesk · 쿠팡 관리 V6.12</title>
   <link id="zalnet-font-pretendard" rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
   <link id="zalnet-font-jbmono" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700;800&display=swap" />
   <!-- SheetJS (xlsx-js-style) for Excel processing -->
@@ -10748,10 +10748,16 @@ html.cp-ready #converterTab .kpi-grid .kpi-card #kpiRevenue.value {color:var(--c
 #converterTab .table-card .table-header {padding:0 2px 13px!important}
 #converterTab .table-header .btn-group {padding:0!important}
 #converterTab .table-header:has(#cp-short-only),#converterTab .btn-group:has(#cp-short-only){display:flex;flex-wrap:wrap;gap:8px;max-width:100%}
-html.cp-ready #converterTab #cp-short-only{display:inline-flex;align-items:center;gap:7px;min-height:34px;padding:5px 12px!important;font:650 12px/1.4 Pretendard,sans-serif!important;border-radius:24px!important;color:var(--zs-ink)!important;background:var(--cp-glass)!important;border:1px solid var(--cp-edge)!important;box-shadow:var(--cp-shadow)!important;white-space:nowrap;cursor:pointer}
-html.cp-ready #converterTab #cp-short-only[aria-pressed=true]{background:#1859cc!important;color:white!important;-webkit-text-fill-color:white!important}
-#cp-short-only span{background:#8297b52c;border-radius:18px;padding:1px 6px!important;font-variant-numeric:tabular-nums}
-#cp-short-only[aria-pressed=true] span{background:#ffffff30}
+#converterTab{--short-bg:#fff1f2;--short-hover:#ffe4e6;--short-ink:#a51540;--short-edge:#ec829e}
+html:is(.dark,.zalnet-dark,.theme-dark) #converterTab{--short-bg:#492939;--short-hover:#5b2e42;--short-ink:#ffccdc;--short-edge:#ff9eb8}
+html.cp-ready #converterTab #productDetailTable>tbody>tr[data-shortage]>td{background:var(--short-bg)!important}
+html.cp-ready #converterTab #productDetailTable>tbody>tr[data-shortage]:hover>td{background:var(--short-hover)!important}
+html.cp-ready #converterTab #cp-short-only{display:inline-flex;align-items:center;gap:7px;min-height:34px;padding:5px 12px!important;font:650 12px/1.4 Pretendard,sans-serif!important;border-radius:24px!important;color:var(--short-ink)!important;-webkit-text-fill-color:currentColor!important;background:var(--short-bg)!important;border:1px solid var(--cp-edge)!important;box-shadow:var(--cp-shadow)!important;white-space:nowrap;cursor:pointer}
+html.cp-ready #converterTab #cp-short-only:hover{background:var(--short-hover)!important}
+html.cp-ready #converterTab #cp-short-only[aria-pressed=true]{border-color:var(--short-edge)!important}
+#cp-short-only span{background:color-mix(in srgb,var(--short-ink) 10%,transparent);border-radius:18px;padding:1px 6px!important;font-variant-numeric:tabular-nums}
+#cp-short-only[aria-pressed=true] span{background:#bc2050!important;color:white!important;-webkit-text-fill-color:white!important}
+#cp-short-only[aria-pressed=true] span::before{content:'✓ ';font-weight:800}
 #cp-short-empty{position:sticky;left:0;padding:24px 8px!important;text-align:center;font-size:13px;color:var(--zs-ink)}
 #cp-short-empty[hidden]{display:none!important}
 html.cp-ready :is(#converterTab,#dateSummaryTab) .table-wrap {border:0!important;box-shadow:none!important;background:none!important;overflow:auto!important;max-height:max(330px,55dvh)!important;scrollbar-width:thin}
