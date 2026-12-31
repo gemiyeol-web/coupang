@@ -214,7 +214,7 @@ pasteStock.querySelector('path').setAttribute('d','M9 5H6a2 2 0 0 0-2 2v13h16V7a
  back.disabled=pos<=0;next.disabled=pos>=history.length-1;
  menu.forEach((b,j)=>{if(i===j)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
  title.textContent=labels[i];desc.textContent=descriptions[i];
- if(i===0)renderRecentDeliveries();
+ if(i===0 && root.classList.contains('cp-ready'))renderRecentDeliveries();
  syncSummary(i===0?converterCards():summaries[i]);
  const archive=i===0 && by('converterTab').classList.contains('cp-history-conversion');
  primary.hidden=i===0&&!archive;

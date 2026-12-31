@@ -149,6 +149,7 @@ function importFullBackup(e) {
  renderInventoryDatalist();
  updateDateFilterDropdowns();
  updateLogisticsInfoCountBadge();
+ renderRecentDeliveries();
  }
  function saveMasterItems() {
  safeSetStorage('jalnet_coupang_master_v3', JSON.stringify(masterItems));

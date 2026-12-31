@@ -152,7 +152,7 @@ async function saveFileNativeFirst({
  const fullHtml = '<!DOCTYPE html>\n' + clone.outerHTML;
  const refDay = referenceLastModifiedDate || formatLocalTodayYmd();
  await saveFileNativeFirst({
-  fileName: `잘넷_쿠팡납품변환기_v6.13_이어하기_${refDay}.html`,
+  fileName: `잘넷_쿠팡납품변환기_v6.13.1_이어하기_${refDay}.html`,
   data: fullHtml,
   isBinary: false,
   description: 'HTML 파일',
