@@ -23,8 +23,9 @@ async function exportLogisticsInfoToExcel(){if(!logisticsInfoRecords.length){sho
 function getCenterOrderNumbers(stat){const seen=new Set(),out=[];(stat.items||[]).forEach(it=>String(it.poNumber||'').split(/[,/]+/).map(x=>x.trim()).filter(x=>x&&x!=='-').forEach(x=>{if(!seen.has(x)){seen.add(x);out.push(x);}}));return out.join('/');}
 
 function switchTab(tabId, btnEl) {
- // Navigation always returns to the live converter; history opens its own panel after switching.
- closeHistoryPreview();
+ // Visiting another menu must not restore the suspended live workbook.
+ unpinAndHidePopup();
+ if(historyPreviewRecord)document.getElementById('historyPreviewPanel').hidden=tabId!=='converterTab';
  document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
  document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
  const targetEl = document.getElementById(tabId);

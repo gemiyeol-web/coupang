@@ -139,10 +139,8 @@ async function exportMasterToExcel() {
   async function handleListFiles(fileList, statusEl, dropEl) {
   const files = Array.from(fileList || []);
   if (!files.length) return;
-  closeHistoryPreview();
   const sequence=++listUploadSequence;
-  const uploadDate=document.getElementById('defaultDateInput').value || formatLocalTodayYmd();
-  document.getElementById('btnDownload').disabled=true;
+  const uploadDate=historyPreviewRecord?.fields?.defaultDateInput || document.getElementById('defaultDateInput').value || formatLocalTodayYmd();
   statusEl.style.color = 'var(--accent)';
   statusEl.textContent = `⏳ ${files.length}개 파일을 확인하고 있습니다...`;
   try {
@@ -209,6 +207,7 @@ async function exportMasterToExcel() {
     }
     mergedRows.push(r);
    }));
+   document.getElementById('btnDownload').disabled=true;
    listWb = results[0].wb;
    uploadedListRows = mergedRows;
    uploadedListFileNames = results.map(x => x.file.name);
@@ -232,7 +231,6 @@ async function exportMasterToExcel() {
    processFiles({skipLedgerUpsert:false});
   } catch (err) {
    if(sequence!==listUploadSequence)return;
-   document.getElementById('btnDownload').disabled=true;
    statusEl.style.color = 'var(--danger)';
    statusEl.textContent = `❌ ${err.message || '발주 파일을 불러오지 못했습니다.'}`;
    showToast(statusEl.textContent);

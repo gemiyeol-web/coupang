@@ -156,6 +156,7 @@ function computeDateRecordsFromRows(listRows, mappedProductSet) {
   const idx = dateLedgerRecords.findIndex(r => r.date === rec.date);
   if (idx >= 0) {
   // A replacement is a complete day's upload. Never borrow PO rows from the previous file.
+  if(historyPreviewRecord?.rec.date===rec.date)closeHistoryPreview();
   dateLedgerRecords[idx] = rec;
   } else {
   dateLedgerRecords.push(rec);
@@ -336,7 +337,7 @@ function computeDateRecordsFromRows(listRows, mappedProductSet) {
   const panel = document.getElementById('historyPreviewPanel');
   const rec = data.rec;
   if (!tab || !panel) return;
-  unpinAndHidePopup();
+  closeHistoryPreview();
   switchTab('converterTab', document.querySelectorAll('.tab-btn')[0]);
   historyPreviewRecord = data;
   const live=document.getElementById('resultSection');
@@ -366,7 +367,7 @@ function computeDateRecordsFromRows(listRows, mappedProductSet) {
   panel.innerHTML = `
    <div class="table-card cp-history-header"><div class="table-header"><div><strong>${escapeHtml(rec.date)} 납품 실적 조회</strong><div class="cp-history-note">읽기 전용 · 현재 발주서, 박스 설정, 재고 및 출고완료 상태는 변경되지 않습니다.</div></div>
    <div class="btn-group"><button type="button" class="btn-success" onclick="exportHistoryPreview()">과거 실적 엑셀</button><button type="button" class="btn-primary" onclick="closeHistoryPreview()">현재 발주 작업으로 돌아가기</button></div></div></div>
-   <div class="kpi-grid cp-history-kpis">${cards.map(([label,value,sub])=>`<div class="kpi-card"><div class="label">${label}</div><div class="value">${value}</div><div class="sub">${sub}</div></div>`).join('')}</div>
+   <div class="cp-summary-motion"><div class="kpi-grid cp-history-kpis" id="cp-archive-kpis">${cards.map(([label,value,sub])=>`<div class="kpi-card"><div class="label">${label}</div><div class="value">${value}</div><div class="sub">${sub}</div></div>`).join('')}</div></div>
    ${renderHistoryPreviewTable('물류센터별 납품 실적',data.centerRows,['물류센터','납품수량','박스수(장부)'])}
    ${renderHistoryPreviewTable('상품별 납품 실적 및 손익',data.itemRows,['SKU','상품명','납품수량','박스수(장부)','납품가(VAT포함)','매출(VAT별도)','매출(VAT포함)','예상 수익(VAT별도)'])}
    ${renderHistoryPreviewTable('센터별 발주번호 및 품목 상세',data.detailRows,['물류센터','SKU','상품명','발주번호','납품수량','비고','구분'])}

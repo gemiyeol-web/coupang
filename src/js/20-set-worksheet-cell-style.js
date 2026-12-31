@@ -903,22 +903,15 @@ function setWorksheetCellStyle(ws, r, c, style, numberFormat) {
   document.getElementById('thProdProfit').textContent = '예상 수익(VAT별도)';
  }
  const alertEl = document.getElementById('alertContainer');
- const source = sourceDate
-  ? escapeHtml(sourceDate) + ' 실적'
-  : (isStandaloneMode ? '표준 양식' : '업로드 양식');
- const settledAction = preview
-  ? '<button type="button" class="btn-outline btn-sm" onclick="exportHistoryPreview()">과거 실적 엑셀</button><button type="button" class="btn-primary btn-sm" onclick="closeHistoryPreview()">현재 발주 작업으로 돌아가기</button>'
-  : settled
-  ? '<button type="button" class="btn-outline btn-sm" onclick="toggleCurrentOrderStockSettled(false)">다시 재고 대조</button>'
-  : '<button type="button" class="btn-outline btn-sm" onclick="toggleCurrentOrderStockSettled(true)">출고 완료로 처리</button>';
- let alertHtml = `<div class="cp-verification">
-  <b>${source}</b>
-  ${preview ? '<strong>출고 박스만 수정 가능</strong><span>재고는 현재 기준</span>' : unmatchedProducts.length ? '' : '<strong>전체 품목 일치</strong>'}
-  <span>확정 ${formatNum(preview?.rec.confirmedQty ?? totalListConfirmed)}개</span>
-  <details><summary>물류센터 ${listActiveCenters.length}곳</summary>${listActiveCenters.map(name => escapeHtml(name)).join(', ')}</details>
-  ${settled ? '<span>출고 완료 · 재고 대조 및 벤타 매입 제외</span>' : ''}
-  ${preview || settled || !unmatchedProducts.length ? settledAction : ''}
- </div>`;
+ if(!preview){
+  const action=document.getElementById('cp-settle');
+  action.hidden=!settled && unmatchedProducts.length>0;
+  action.textContent=settled?'다시 재고 대조':'출고 완료로 처리';
+ }
+ let alertHtml='';
+ if(!preview && totalListConfirmed!==totalMappedQty){
+  alertHtml='<div class="alert-box alert-warn">확정 수량 '+formatNum(totalListConfirmed)+'개 중 '+formatNum(totalMappedQty)+'개가 납품자료에 반영되었습니다.</div>';
+ }
  if (!preview && hasLegacySettlementMatch(listRows)) {
   alertHtml += '<div class="alert-box alert-warn"><b>이전 버전 출고완료 기록 확인 필요</b> · 과거 기록에 발주번호가 없어 현재 발주와 같은 건인지 확정할 수 없습니다. 실제 출고 여부를 확인한 뒤 출고완료 처리 또는 재고 대조를 진행하세요.</div>';
  }
@@ -1117,7 +1110,6 @@ function setWorksheetCellStyle(ws, r, c, style, numberFormat) {
    <td class="hover-pop-cell"
     onclick="showHoverPopup(event, \'${popKey}\', true)">
    <div class="pop-trigger-wrap">
-    <span class="pop-badge">${stat.items.length}종 ${preview?'상세':'수정·메모'}</span>
     <span class="pop-preview-text">${escapeHtml(previewLabel)}</span>
     ${remarkBadgeHtml}
    </div>

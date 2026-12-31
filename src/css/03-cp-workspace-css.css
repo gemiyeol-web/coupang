@@ -269,16 +269,12 @@ html.cp-ready .cp-summary{border-radius:18px;background:var(--cp-glass);box-shad
 html.cp-ready #converterTab .kpi-grid{gap:12px!important;margin:0!important;grid-template-columns:repeat(auto-fit,minmax(172px,1fr))!important}
 html.cp-ready #converterTab .kpi-card{background:none!important;box-shadow:none!important;border:0!important;padding:4px!important;backdrop-filter:none!important;min-height:0!important}
 html.cp-ready #converterTab .kpi-card .value{font:750 clamp(16px,1.12vw,21px)/1.35 Pretendard,sans-serif!important;margin:4px 0!important;font-variant-numeric:tabular-nums!important}
-html.cp-ready .cp-verification{display:flex!important;align-items:center!important;flex-wrap:wrap!important;gap:6px 14px!important;font:550 13px/1.5 Pretendard,sans-serif!important;color:var(--cp-muted)!important;margin-bottom:8px!important}
 html.cp-ready #converterTab .kpi-card :is(.sub,.value){white-space:normal!important;overflow-wrap:anywhere!important}
 html.cp-ready #converterTab .table-header>div:first-child>div{color:var(--cp-muted)!important;font-weight:500!important}
 html.cp-ready #converterTab .action-bar>.btn-group{margin-left:auto!important}
 
 
 html.cp-ready #converterTab .kpi-card .label{font-size:12px!important}
-html.cp-ready .cp-verification strong{color:var(--cp-green)}
-html.cp-ready .cp-verification button{margin-left:auto!important}
-html.cp-ready .cp-verification summary{cursor:pointer;color:var(--cp-blue)}
 html.cp-ready #alertContainer .alert-danger{color:var(--cp-red)!important}
 html.cp-ready #alertContainer .alert-warn{color:var(--cp-warn)!important}
 @media(max-width:750px){html.cp-ready:not(.cp-mini) #cp-rail{background:var(--zs-head)!important}}

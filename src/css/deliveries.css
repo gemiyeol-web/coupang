@@ -27,7 +27,7 @@ html.cp-ready #dateSummaryTab .cp-period {display:flex;align-items:center;flex-w
 #dateSummaryTab .cp-toolbar :is(select,input:not([type=checkbox])) {height:34px!important;border-radius:13px!important;max-width:100%;padding:0 9px!important;font-size:12px!important}
 :is(#dateSummaryTab #dateSummaryDashboard,#centerSalesTab #cs-summary){margin:0!important;gap:10px!important}
 :is(#dateSummaryTab #dateSummaryDashboard,#centerSalesTab #cs-summary):is([hidden],:empty){display:none!important}
-:is(#dateSummaryTab,#centerSalesTab) .cp-summary-motion{transform-origin:65% 0}
+.cp-summary-motion{transform-origin:65% 0}
 :is(#dateSummaryTab,#centerSalesTab) .cp-summary-motion:has(>.cs-stats:not([hidden],:empty))::after{content:"";display:block;height:14px}
 .cp-summary-motion > .cs-stats > .cs-glass {
  box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;gap:6px;
@@ -70,7 +70,45 @@ html.cp-ready #dateSummaryTab .cp-period {display:flex;align-items:center;flex-w
 #converterTab .table-header>div:first-child>div {color:var(--cp-muted)!important;font:550 12px/1.5 Pretendard,sans-serif!important;margin-top:4px!important}
 #dateSummaryTab .cp-view {margin:0 0 12px!important}
 #dateSummaryTab .cp-view label {font-weight:600}
-#converterTab.cp-history-conversion .cp-verification button+button{margin-left:0!important}
+
+html.cp-ready #converterTab:not(.cp-history-conversion) .cp-archive-action,
+html.cp-ready #converterTab :is(#cp-convert-kpis,#cp-archive-kpis)[hidden]{display:none!important}
+html.cp-ready #converterTab .action-bar{gap:10px 12px!important;padding:12px 14px!important}
+
+#converterTab .cp-sheet-fields{display:flex;align-items:center;gap:6px;flex-wrap:wrap;max-width:100%}
+html.cp-ready #converterTab .cp-sheet-field{
+ display:inline-flex!important;gap:7px!important;align-items:center!important;box-sizing:border-box;
+ height:40px!important;margin:0!important;padding:0 12px!important;border:1px solid var(--cp-edge)!important;
+ background:var(--cp-faint)!important;box-shadow:inset 0 1px 3px #1329550c!important;border-radius:14px!important;
+ font:600 12px/1.3 Pretendard,sans-serif!important;white-space:nowrap;cursor:text
+}
+#converterTab .cp-sheet-field span,#converterTab .cp-modes>span{font-size:12px;font-weight:650;color:var(--cp-muted)}
+#converterTab .cp-sheet-field svg{flex:none;width:16px;height:16px;stroke:var(--cp-blue);stroke-width:1.8;stroke-linecap:round;fill:none}
+html.cp-ready #converterTab .cp-sheet-field:focus-within{border-color:var(--cp-blue)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--cp-blue) 15%,transparent)!important}
+html.cp-ready #converterTab .cp-sheet-field input:is(#sheetNameInput,#defaultDateInput){
+ width:7ch!important;min-width:0!important;height:32px!important;margin:0!important;padding:0!important;
+ background:none!important;color:var(--zs-ink)!important;-webkit-text-fill-color:currentColor!important;outline:none!important;
+ border:none!important;box-shadow:none!important;border-radius:0!important;font:700 13px/1.3 Pretendard,sans-serif!important;
+ font-variant-numeric:tabular-nums;transition:none!important
+}
+html.cp-ready #converterTab .cp-sheet-field #defaultDateInput[type=date]{width:111px!important;cursor:pointer}
+html.cp-ready #converterTab .cp-sheet-field #defaultDateInput[readonly]{width:82px!important;cursor:default}
+#converterTab #defaultDateInput[readonly]::-webkit-calendar-picker-indicator{display:none}
+#converterTab .cp-sheet-field:has([readonly]){cursor:default}
+html.cp-ready #converterTab .action-bar .btn-group button{min-height:36px!important;padding:7px 13px!important;white-space:nowrap}
+html.cp-ready #converterTab .action-bar #btnDownload{background:#1858c9!important;color:white!important;-webkit-text-fill-color:white!important}
+html.cp-ready #converterTab .action-bar #btnDownload:hover{background:#104aa9!important}
+html.cp-ready #converterTab .action-bar .options{display:contents!important}
+html.cp-ready #converterTab .action-bar{justify-content:flex-start!important}
+html.cp-ready #converterTab .action-bar .btn-group{gap:8px!important}
+html.cp-ready #converterTab .action-bar .btn-group [hidden],
+html.cp-ready #converterTab.cp-history-conversion #cp-settle{display:none!important}
+html.cp-ready #converterTab .cp-modes{gap:7px!important}
+#converterTab .cp-sheet-field input::-webkit-datetime-edit{padding:0}
+#converterTab .cp-sheet-field input::-webkit-calendar-picker-indicator{margin:0;cursor:pointer}
+html.cp-ready #converterTab .action-bar #cp-settle{color:var(--cp-blue)!important}
+
+
 #cp-item-shade:not([hidden]){position:fixed;inset:0;z-index:1199;background:#0e204c47}
 html.cp-ready body #cp-item-shade:not([hidden]) + #floatingHoverPopup{z-index:1201!important}
 #cp-box-dialog{margin:auto!important;inset:0;width:min(375px,92vw);padding:21px!important;box-sizing:border-box;border-radius:22px;border:1px solid var(--cp-edge);background:var(--zs-head);backdrop-filter:blur(24px);box-shadow:0 12px 52px #07183742;color:var(--zs-ink);font:600 14px/1.5 Pretendard,sans-serif}
@@ -85,10 +123,22 @@ html.cp-ready body #cp-item-shade:not([hidden]) + #floatingHoverPopup{z-index:12
 #cp-box-dialog button[data-auto]{margin-right:auto!important}
 #cp-box-dialog button:disabled{opacity:.55;cursor:default}
 #cp-box-dialog button[type=submit]{background:#1957d6!important;color:white!important;-webkit-text-fill-color:white!important}
-html.cp-ready #centerSummaryTable .cp-edit-box{color:var(--zs-ink)!important;background:none!important;border:0!important;box-shadow:none!important;padding:4px 6px!important;cursor:pointer;font:750 14px/1.4 Pretendard,sans-serif!important;text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--cp-blue);white-space:nowrap!important}
-html.cp-ready #centerSummaryTable .clickable-ship-badge:after{content:'↗';font-size:12px}
+html.cp-ready #centerSummaryTable .cp-edit-box{color:var(--zs-ink)!important;background:none!important;border:0!important;box-shadow:none!important;padding:4px 6px!important;cursor:pointer;font:750 14px/1.4 Pretendard,sans-serif!important;white-space:nowrap!important}
+html.cp-ready #centerSummaryTable .clickable-ship-badge:after{content:'↗'!important;font-size:12px}
 html.cp-ready #centerSummaryTable .clickable-ship-badge{cursor:pointer}
-#converterTab.cp-history-conversion .pop-badge::before{display:none!important}
+
+html.cp-ready #centerSummaryTable .clickable-ship-badge {
+ box-sizing:border-box!important;width:152px!important;min-width:152px!important;max-width:152px!important;
+ height:32px!important;justify-content:center!important;white-space:nowrap!important
+}
+html.cp-ready #centerSummaryTable :is(.clickable-ship-badge,.cp-edit-box){
+ outline:none!important;transform:none!important;filter:none!important;transition:background-color .14s ease,color .14s ease!important;
+ text-decoration:none!important
+}
+html.cp-ready #centerSummaryTable .cp-edit-box:hover{color:var(--cp-blue)!important;background:var(--cp-faint)!important}
+html.cp-ready #centerSummaryTable :is(.clickable-ship-badge,.cp-edit-box):focus-visible{outline:2px solid var(--cp-blue)!important;outline-offset:2px!important}
+html.cp-ready #centerSummaryTable .pop-trigger-wrap{padding:6px 11px!important}
+
 #converterTab #resultSection {margin:0!important;padding:0!important}
 #converterTab .cp-verification {margin:0 4px 12px!important}
 #converterTab #resultSection .kpi-grid {margin:0 0 14px!important;display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:12px!important}

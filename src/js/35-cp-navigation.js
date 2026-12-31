@@ -119,6 +119,8 @@ pasteStock.querySelector('path').setAttribute('d','M9 5H6a2 2 0 0 0-2 2v13h16V7a
  const clear=add(resetRow,'button','데이터 초기화');
  clear.type='button';clear.dataset.deskReset='data';clear.title='모든 기간의 납품 실적 삭제';
  clear.onclick=()=>{dialog.close();clearAllDateRecords()};
+ const converterSummary={key:'cp.converter.summary'};
+ converterSummary.closed=safeGetStorage(converterSummary.key)==='hide';
  const summaries={
    1:{node:by('dateSummaryDashboard'),key:'cp.delivery.summary'},
    4:{node:by('cs-summary'),key:'cp.center.summary'}
@@ -137,6 +139,18 @@ pasteStock.querySelector('path').setAttribute('d','M9 5H6a2 2 0 0 0-2 2v13h16V7a
  });
  toggle.id='cp-summary-toggle';
  primary.before(toggle);
+ // The live and historical layouts swap DOM nodes. Resolve the visible cards on each swap.
+ function converterCards(){
+   const state=converterSummary;
+   const node=by('cp-archive-kpis') || (!document.querySelector('#converterTab .cp-order-panel').hidden && by('cp-convert-kpis'));
+   if(state.node!==node){
+     state.motion?.cancel();
+     state.motion=null;
+     state.node=node;
+     if(node)node.hidden=state.closed;
+   }
+   return node ? state : null;
+ }
  function syncSummary(state){
    currentSummary=state;
    toggle.hidden=!state;
@@ -161,7 +175,7 @@ pasteStock.querySelector('path').setAttribute('d','M9 5H6a2 2 0 0 0-2 2v13h16V7a
      {height:h+'px',opacity:1,transform:'none',overflow:'clip'}
    ],{duration:340,direction:closed?'reverse':'normal',easing:'cubic-bezier(.35,0,.25,1)'});
    state.motion=motion;
-   motion.oncancel=motion.onfinish=()=>{node.hidden=state.closed;state.motion=null};
+   motion.oncancel=motion.onfinish=()=>{if(state.motion===motion){node.hidden=state.closed;state.motion=null}};
  }
  const themes=add(bottom,'div');themes.className='cp-themes';themes.setAttribute('role','group');themes.setAttribute('aria-label','테마');
  for(const [pref,name,icon] of [['sync','런처와 연동',13],['light','라이트',14],['dark','다크',15]]){
@@ -201,12 +215,22 @@ pasteStock.querySelector('path').setAttribute('d','M9 5H6a2 2 0 0 0-2 2v13h16V7a
  menu.forEach((b,j)=>{if(i===j)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
  title.textContent=labels[i];desc.textContent=descriptions[i];
  if(i===0)renderRecentDeliveries();
- syncSummary(summaries[i]);
- primary.hidden=i===0;primary.style.setProperty('display',i===0?'none':'inline-flex','important');
+ syncSummary(i===0?converterCards():summaries[i]);
+ const archive=i===0 && by('converterTab').classList.contains('cp-history-conversion');
+ primary.hidden=i===0&&!archive;
+ primary.style.setProperty('display',primary.hidden?'none':'inline-flex','important');
+ if(archive){
+   desc.textContent='납품 실적 조회';
+   primary.textContent=outputWb?'작업으로 돌아가기':'업로드 화면으로';
+   primary.onclick=closeHistoryPreview;
+   return;
+ }
  primary.textContent=['발주 리스트 열기','실적 엑셀 다운로드','품목 엑셀 다운로드','센터 엑셀 다운로드','매출 엑셀 다운로드'][i];
  primary.onclick=()=>[()=>by('fileList').click(),()=>exportDateSummaryToExcel(),()=>exportMasterToExcel(),()=>exportLogisticsInfoToExcel(),()=>centerSales.download()][i]();
  }
  const observer=new MutationObserver(sync);tabs.forEach(id=>observer.observe(by(id),{attributes:true,attributeFilter:['class']}));
+ // Loading a file also changes the toolbar without switching tabs.
+ observer.observe(document.querySelector('#converterTab .cp-order-panel'),{attributes:true,attributeFilter:['hidden']});
  sync();root.classList.add('cp-ready');
  if(by('centerSalesTab').classList.contains('active'))centerSales.refresh();
  syncMenuTitles();

@@ -1,5 +1,6 @@
 function deleteDateRecord(dateStr) {
  showConfirmModal('일자별 실적 삭제', `[${dateStr}] 일자의 납품 실적 기록을 삭제하시겠습니까?`, () => {
+  if(historyPreviewRecord?.rec.date===dateStr)closeHistoryPreview();
   dateLedgerRecords = dateLedgerRecords.filter(r => r.date !== dateStr);
   saveDateLedger();
   showToast(`🗑️ [${dateStr}] 기록이 삭제되었습니다.`);
@@ -7,6 +8,7 @@ function deleteDateRecord(dateStr) {
  }
  function clearAllDateRecords() {
  showConfirmModal('납품 실적 데이터 초기화', '모든 기간의 납품 실적을 삭제합니다. 센터별 매출 집계에서도 사라집니다. 작업 중인 발주서와 재고는 유지됩니다. 계속하시겠습니까?', () => {
+  closeHistoryPreview();
   dateLedgerRecords = [];
   currentRunDateRecords = [];
   saveDateLedger();
